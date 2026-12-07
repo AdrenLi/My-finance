@@ -421,10 +421,67 @@ pointer-events: none;
 /* === Prevent iOS Safari / WKWebView Auto-Zoom on Input Focus === */
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  select,
+  select:not(.compact-pill-select),
   textarea {
     font-size: 16px !important;
   }
+}
+.compact-pill-select {
+  font-size: 11px !important;
+  height: 2rem !important;
+  line-height: 1 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  padding-right: 1.55rem !important;
+}
+.phone-dark .compact-pill-select,
+body.dark-mode .compact-pill-select {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #f3e8ff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e9d5ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+}
+.ledger-type-pills {
+  background-color: rgba(241, 245, 249, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.75);
+}
+.ledger-type-pill {
+  color: #64748b;
+}
+.ledger-type-pill.is-active {
+  background-color: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+.phone-dark .ledger-type-pills,
+body.dark-mode .ledger-type-pills {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.phone-dark .ledger-type-pill,
+body.dark-mode .ledger-type-pill {
+  color: #e9d5ff !important;
+  background-color: transparent !important;
+}
+.phone-dark .ledger-type-pill.is-active,
+body.dark-mode .ledger-type-pill.is-active {
+  background: linear-gradient(135deg, #f472b6 0%, #c084fc 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px -2px rgba(244, 114, 182, 0.48) !important;
+}
+.phone-dark .ledger-ctrl-btn,
+body.dark-mode .ledger-ctrl-btn {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #f3e8ff !important;
 }
 .phone-dark .bg-red-50,
 .phone-dark .bg-teal-50,
@@ -4367,7 +4424,7 @@ ${subSeg}
 <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-dashed ${filtNet >= 0 ? 'bg-emerald-50/70 border-emerald-300 text-emerald-700' : 'bg-rose-50/70 border-rose-300 text-rose-600'}">${filtNet >= 0 ? '✦ 盈餘手帳' : '✦ 節流提醒'} · ${filtered.length} 筆</span>
 </div>
 
-<div class="flex items-end justify-between gap-3 pb-3 border-b border-dashed border-amber-200/80">
+<div class="flex items-end justify-between gap-3 pb-1">
 <div>
 <div class="text-[10px] font-semibold text-slate-400 tracking-wide">期間淨結餘 (${base})</div>
 <div class="text-[28px] leading-tight font-extrabold tabular-nums tracking-tight mt-0.5 ${filtNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">${fmtSigned(filtNet)}</div>
@@ -4424,17 +4481,17 @@ ${state.ledgerFilterCategory ? `<button type="button" data-ledger-cat="" class="
 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>記一筆</span>
 </button>
 </div>
-<div class="flex items-center justify-between gap-1.5 flex-wrap">
-<div class="inline-flex bg-slate-100/90 rounded-full p-0.5 text-[11px]">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="ledger-type-pills inline-flex items-center rounded-full p-0.5 text-[11px]">
 ${['all:全部', 'expense:支出', 'income:收入', 'transfer:轉帳'].map(item => {
 const [val, label] = item.split(':');
 const active = state.ledgerFilterType === val;
-return `<button type="button" data-filter-type="${val}" class="px-2.5 py-1 rounded-full font-semibold transition ${active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">${label}</button>`;
+return `<button type="button" data-filter-type="${val}" class="ledger-type-pill tap-scale px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition ${active ? 'is-active' : ''}">${label}</button>`;
 }).join('')}
 </div>
-<div class="flex items-center gap-1.5">
-<button type="button" id="ledgerSortBtn" class="tap-scale px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-600 transition">${isAmountSort ? '💰 金額高→低' : '🕒 最新優先'}</button>
-<select id="ledgerCurrencySelect" class="px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-700">
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" id="ledgerSortBtn" class="ledger-ctrl-btn tap-scale h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] leading-none font-bold text-slate-600 inline-flex items-center justify-center whitespace-nowrap transition">${isAmountSort ? '💰 金額高→低' : '🕒 最新優先'}</button>
+<select id="ledgerCurrencySelect" class="compact-pill-select h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] leading-none font-bold text-slate-700 align-middle">
 <option value="all" ${state.ledgerFilterCurrency === 'all' ? 'selected' : ''}>全部幣別</option>
 <option value="MOP" ${state.ledgerFilterCurrency === 'MOP' ? 'selected' : ''}>MOP</option>
 <option value="HKD" ${state.ledgerFilterCurrency === 'HKD' ? 'selected' : ''}>HKD</option>
