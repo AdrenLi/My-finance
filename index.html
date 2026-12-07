@@ -10555,7 +10555,124 @@ try {
 const params = new URLSearchParams(window.location.search);
 const action = (params.get('action') || (params.get('amt') ? 'quickadd' : '')).toLowerCase();
 if (action) {
-if (action === 'quickadd') {
+if (action === 'smartocr') {
+const rawOcr = (params.get('text') || params.get('ocr') || '').trim();
+if (window.history && window.history.replaceState) {
+window.history.replaceState({}, document.title, window.location.pathname);
+}
+if (rawOcr) {
+const parseMacauReceiptLocal = (txt) => {
+const clean = String(txt || '').replace(/\r/g, '\n');
+let currency = state.baseCurrency || 'MOP';
+if (/HKD|HK\$|港幣|港元/i.test(clean)) currency = 'HKD';
+else if (/CNY|RMB|人民幣|微信支付|支付寶/i.test(clean) && !/MOP|澳門/i.test(clean)) currency = 'CNY';
+else if (/USD|US\$|美元/i.test(clean)) currency = 'USD';
+else if (/MOP|澳門元|MPay|中銀澳門/i.test(clean)) currency = 'MOP';
+
+let rebate = 0;
+const rebMatch = clean.match(/(?:立減|優惠|折扣|回贈|紅包|抵扣|減免)[^\d\n]{0,12}(?:MOP|HKD|CNY|RMB|USD|HK\$|US\$|¥|\$)?\s*[-－]?\s*(\d{1,6}(?:\.\d{1,2})?)/i);
+if (rebMatch) rebate = parseFloat(rebMatch[1]) || 0;
+
+let amount = 0;
+const paidMatch = clean.match(/(?:實付|實際支付|實付金額|支付金額|付款金額|交易金額|合計|總計|成功付款)[^\d\n]{0,14}(?:MOP|HKD|CNY|RMB|USD|HK\$|US\$|¥|\$)?\s*[-－]?\s*(\d{1,6}(?:,\d{3})*(?:\.\d{1,2})?)/i);
+if (paidMatch) {
+amount = parseFloat(paidMatch[1].replace(/,/g, '')) || 0;
+} else {
+const curMatch = clean.match(/(?:MOP\$?|HKD|HK\$|CNY|RMB|USD|US\$|¥|\$)\s*[-－]?\s*(\d{1,6}(?:,\d{3})*(?:\.\d{1,2})?)/i);
+if (curMatch) {
+amount = parseFloat(curMatch[1].replace(/,/g, '')) || 0;
+} else {
+const nums = (clean.match(/\b\d{1,6}(?:\.\d{1,2})\b/g) || []).map(Number).filter(n => n > 0 && n < 500000);
+if (nums.length) amount = nums[0];
+}
+}
+
+let note = '';
+const merchMatch = clean.match(/(?:商戶|收款方|付款給|向|商家)[：:\s]+([^\n]{2,24})/);
+if (merchMatch) {
+note = merchMatch[1].trim();
+} else {
+const lines = clean.split('\n').map(s => s.trim()).filter(s => s.length >= 2 && s.length <= 24 && !/^\d[\d\s:\/.-]*$/.test(s) && !/^(付款成功|支付成功|交易成功|完成|返回|MPay|支付寶|微信支付|澳門元|MOP|HKD|CNY)$/i.test(s));
+note = lines[0] || '電子支付消費';
+}
+let category = '日常購物';
+if (/starbucks|coffee|cafe|咖啡|茶|餐|麵|飯|麥當勞|mcdonald|kfc|壽司|麵包|蛋糕|奶茶|飲|燒味|火鍋|燒烤|酸菜魚|外賣|澳覓/i.test(clean)) category = '餐飲美食';
+else if (/bus|巴士|輕軌|taxi|的士|uber|停車|油站|電召/i.test(clean)) category = '交通出行';
+else if (/電費|水費|寬頻|ctm|電訊|房租|管理費/i.test(clean)) category = '居住帳單';
+else if (/電影|戲院|steam|psn|遊戲|ktv|旅遊|機票|酒店/i.test(clean)) category = '娛樂休閒';
+return { amount, rebate, currency, note, category, type: 'expense' };
+};
+
+(async () => {
+showToast('🤖 布可醬正在分析付款截圖...');
+let resObj = null;
+const gKey = getGeminiKey();
+if (gKey) {
+try {
+const prompt = `你是澳門個人理財助手。請從以下電子支付（MPay/澳門中銀/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
+const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+});
+if (r.ok) {
+const d = await r.json();
+const rawTxt = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+const m = rawTxt.match(/\{[\s\S]*\}/);
+if (m) {
+const parsedAi = JSON.parse(m[0]);
+if (Number(parsedAi.amount) > 0) resObj = parsedAi;
+}
+}
+} catch (err) {}
+}
+if (!resObj) resObj = parseMacauReceiptLocal(rawOcr);
+const amt = Number(parseFloat(resObj.amount || 0).toFixed(2));
+const rebate = Number(parseFloat(resObj.rebate || 0).toFixed(2));
+const curr = ['MOP', 'HKD', 'USD', 'CNY'].includes(String(resObj.currency || '').toUpperCase()) ? String(resObj.currency).toUpperCase() : (state.baseCurrency || 'MOP');
+const note = String(resObj.note || '電子支付消費').trim().slice(0, 40);
+const cat = String(resObj.category || '日常購物').trim();
+const txType = resObj.type === 'income' ? 'income' : 'expense';
+if (amt > 0) {
+const defAcc = (state.accounts || []).find(a => a.currency === curr) || (state.accounts || [])[0] || null;
+const txId = 'tx_ai_' + Date.now();
+const prevBal = defAcc ? defAcc.balance : null;
+const txObj = {
+id: txId,
+type: txType,
+amount: amt,
+rebate: rebate > 0 ? rebate : 0,
+currency: curr,
+category: cat,
+note,
+date: getLocalIsoDate(),
+accountId: defAcc ? defAcc.id : null,
+methodLabel: gKey ? '🤖 AI 截圖秒記' : '⚡ 截圖自動秒記',
+lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
+};
+state.transactions.unshift(txObj);
+if (defAcc) {
+const delta = convertCurrency(amt, curr, defAcc.currency);
+defAcc.balance = Number((txType === 'income' ? defAcc.balance + delta : defAcc.balance - delta).toFixed(2));
+}
+launchSparkleBurst();
+saveStateToStorage();
+renderApp();
+const rebTxt = rebate > 0 ? `（省 ${formatMoney(rebate, curr)}）` : '';
+showToast(`✨ 已自動入帳：${note} ${txType === 'income' ? '+' : '-'}${formatMoney(amt, curr)}${rebTxt}`, () => {
+state.transactions = state.transactions.filter(x => x.id !== txId);
+if (defAcc && prevBal !== null) defAcc.balance = prevBal;
+saveStateToStorage();
+renderApp();
+showToast('已復原剛才的截圖入帳');
+});
+} else {
+showToast('未在截圖中辨識出金額，請手動補記');
+if (window.openQuickAddModal) window.openQuickAddModal();
+}
+})();
+}
+} else if (action === 'quickadd') {
 const pType = params.get('type') === 'income' ? 'income' : 'expense';
 const pAmtRaw = params.get('amount') || params.get('amt') || '';
 const pAmtClean = String(pAmtRaw).replace(/[^0-9.]/g, '');
