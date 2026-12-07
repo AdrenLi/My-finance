@@ -2740,6 +2740,11 @@ const k = String(key || '').trim();
 if (!k) return '';
 return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 }
+function getVertexExpressEndpoint(key, model = 'gemini-2.5-flash') {
+const k = String(key || '').trim();
+if (!k) return '';
+return `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`;
+}
 function getGeminiHeaders(key) {
 const headers = { 'Content-Type': 'application/json' };
 const k = String(key || '').trim();
@@ -2757,7 +2762,45 @@ const txt = (await res.text() || '').trim();
 if (txt) detail = txt.slice(0, 160);
 } catch (e2) {}
 }
-return detail ? `HTTP ${res.status}：${detail}` : `HTTP ${res.status}`;
+const isRegionBlocked = /location is not supported|not available in your|country|region/i.test(detail);
+const regionHint = isRegionBlocked ? '（目前連線地區受限，建議開啟 VPN 或設定雲端小秘書代理）' : '';
+return detail ? `HTTP ${res.status}：${detail}${regionHint}` : `HTTP ${res.status}`;
+}
+async function callGeminiGenerateContent(bodyObj, opts = {}) {
+const key = String(opts.key !== undefined ? opts.key : getGeminiKey()).trim();
+const proxy = String(opts.proxy !== undefined ? opts.proxy : getProxyUrl()).trim();
+const proxyPath = opts.proxyPath || '/gemini';
+const model = opts.model || 'gemini-2.5-flash';
+const timeoutMs = opts.timeoutMs || 12000;
+const bodyStr = JSON.stringify(bodyObj);
+const doReq = (url, headers) => fetchWithTimeout(url, { method: 'POST', headers, body: bodyStr }, timeoutMs);
+if (!key) {
+return doReq(`${proxy}${proxyPath}`, { 'Content-Type': 'application/json' });
+}
+const primaryUrl = getGeminiEndpoint(key, model);
+let res;
+let primaryErr = '';
+try {
+res = await doReq(primaryUrl, getGeminiHeaders(key));
+if (res.ok || !key.startsWith('AQ.')) return res;
+primaryErr = await readGeminiErrorMessage(res);
+} catch (e) {
+if (!key.startsWith('AQ.')) throw e;
+primaryErr = e && e.message ? e.message : '網路連線失敗';
+}
+const vertexUrl = getVertexExpressEndpoint(key, model);
+try {
+const retryRes = await doReq(vertexUrl, { 'Content-Type': 'application/json' });
+if (retryRes.ok) return retryRes;
+const retryErr = await readGeminiErrorMessage(retryRes);
+const err = new Error(`Vertex AI 端點失敗（${retryErr}）；主端點：${primaryErr}`);
+err.isGeminiCombined = true;
+throw err;
+} catch (retryEx) {
+if (retryEx && retryEx.isGeminiCombined) throw retryEx;
+const retryMsg = retryEx && retryEx.message ? retryEx.message : '網路連線失敗';
+throw new Error(`Vertex AI 端點無法連線（${retryMsg}）；主端點：${primaryErr}`);
+}
 }
 function getLocalApiKeysObj() {
 return {
@@ -6688,11 +6731,7 @@ try {
 const dataUrl = ev.target.result;
 const [meta, b64] = dataUrl.split(',');
 const mimeType = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
-const endpoint = key ? getGeminiEndpoint(key) : `${proxy}/ai`;
-const res = await fetchWithTimeout(endpoint, {
-method: 'POST',
-headers: getGeminiHeaders(key),
-body: JSON.stringify({
+const res = await callGeminiGenerateContent({
 contents: [{
 role: 'user',
 parts: [
@@ -6700,8 +6739,7 @@ parts: [
 { inlineData: { mimeType, data: b64 } }
 ]
 }]
-})
-});
+}, { key, proxy, proxyPath: '/ai', timeoutMs: 15000 });
 if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -10291,12 +10329,10 @@ try {
 const snap = computeAiBudgetSnap();
 const nick = (state.theme?.nickname && state.theme.nickname.trim()) ? state.theme.nickname.trim() : '雄力';
 const prompt = `你是貼心理財管家，請用繁體中文回答「${nick}」的問題。目前數據(${snap.base})：淨資產 ${snap.netWorth.toFixed(0)}、本月收入 ${snap.monthIncome.toFixed(0)}、本月支出 ${snap.monthExpense.toFixed(0)}、剩餘預算 ${snap.remaining.toFixed(0)}、距結算 ${snap.daysLeft} 天、每日安心額度 ${snap.dailySafe.toFixed(0)}、最高支出分類 ${snap.topCat}。問題：${q}。請簡潔溫柔回答在 120 字內。`;
-const aiEndpoint = key ? getGeminiEndpoint(key) : `${proxy}/gemini`;
-const res = await fetchWithTimeout(aiEndpoint, {
-method: 'POST',
-headers: getGeminiHeaders(key),
-body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
-}, 8000);
+const res = await callGeminiGenerateContent(
+{ contents: [{ role: 'user', parts: [{ text: prompt }] }] },
+{ key, proxy, proxyPath: '/gemini', timeoutMs: 10000 }
+);
 if (res.ok) {
 const data = await res.json();
 const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -10632,16 +10668,9 @@ ${newsSummary}
 ${stockSummary}
 請結合負債安全度、VIX 恐慌指數與近期財經新聞風險，給予精簡、客觀的選股與配置思路（附註僅供研究參考，非投資建議）。`;
 try {
-const url = key
-  ? getGeminiEndpoint(key)
-  : `${proxy}/gemini`;
-const res = await fetchWithTimeout(url, {
-method: 'POST',
-headers: getGeminiHeaders(key),
-body: JSON.stringify({
+const res = await callGeminiGenerateContent({
 contents: [{ role: 'user', parts: [{ text: prompt }] }]
-})
-});
+}, { key, proxy, proxyPath: '/gemini', timeoutMs: 12000 });
 if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.reply;
@@ -10864,11 +10893,10 @@ const gKey = getGeminiKey();
 if (gKey) {
 try {
 const prompt = `你是澳門個人理財助手。請從以下電子支付或銀行消費簡訊（MPay/澳門中銀/Visa/Mastercard/信用卡/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income","isCard":true或false,"last4":"4位卡號末碼(無則空字串)"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
-const r = await fetch(getGeminiEndpoint(gKey), {
-method: 'POST',
-headers: getGeminiHeaders(gKey),
-body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
-});
+const r = await callGeminiGenerateContent(
+{ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } },
+{ key: gKey, timeoutMs: 12000 }
+);
 if (r.ok) {
 const d = await r.json();
 const rawTxt = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
