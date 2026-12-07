@@ -1716,9 +1716,9 @@ html, body {
 <div class="space-y-2.5 pt-2 border-t border-slate-100">
 <div class="space-y-2 pt-2 border-t border-slate-100">
 <div class="text-xs font-bold text-slate-900">☁️ 雲端小秘書網址（選填，免填 API 金鑰）</div>
-<p class="text-[11px] text-slate-500">貼上你的 Cloudflare Worker 網址後，AI 小助手與美股報價免填任何金鑰即可開箱即用。</p>
+<p class="text-[11px] text-slate-500">貼上你的 Google Apps Script（script.google.com）或 Cloudflare Worker 網址後，AI 小助手、收據辨識與截圖捷徑免填金鑰即可穩定使用。</p>
 <div class="flex gap-1.5">
-<input id="proxyUrlInput" type="url" placeholder="https://buckme-api.xxx.workers.dev" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
+<input id="proxyUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
 <button id="saveProxyUrlBtn" type="button" class="px-3 py-1.5 rounded-xl bg-pink-500 text-white text-[11px] font-bold shrink-0">儲存</button>
 </div>
 </div>
@@ -2766,12 +2766,52 @@ const isRegionBlocked = /location is not supported|not available in your|country
 const regionHint = isRegionBlocked ? '（目前連線地區受限，建議開啟 VPN 或設定雲端小秘書代理）' : '';
 return detail ? `HTTP ${res.status}：${detail}${regionHint}` : `HTTP ${res.status}`;
 }
+function isAppsScriptProxy(url) {
+return String(url || '').includes('script.google.com');
+}
 async function callGeminiGenerateContent(bodyObj, opts = {}) {
 const key = String(opts.key !== undefined ? opts.key : getGeminiKey()).trim();
 const proxy = String(opts.proxy !== undefined ? opts.proxy : getProxyUrl()).trim();
 const proxyPath = opts.proxyPath || '/gemini';
 const model = opts.model || 'gemini-2.5-flash';
 const timeoutMs = opts.timeoutMs || 12000;
+if (proxy && isAppsScriptProxy(proxy)) {
+const parts = bodyObj?.contents?.[0]?.parts || [];
+const textPart = parts.find(p => p && typeof p.text === 'string');
+const imgPart = parts.find(p => p && p.inlineData);
+const gasPayload = {
+prompt: opts.prompt !== undefined ? String(opts.prompt) : (textPart ? textPart.text : ''),
+imageBase64: opts.imageBase64 !== undefined ? String(opts.imageBase64) : (imgPart?.inlineData?.data || ''),
+mimeType: opts.mimeType !== undefined ? String(opts.mimeType) : (imgPart?.inlineData?.mimeType || ''),
+jsonMode: opts.jsonMode !== undefined ? !!opts.jsonMode : (bodyObj?.generationConfig?.responseMimeType === 'application/json')
+};
+const gasRes = await fetchWithTimeout(proxy, {
+method: 'POST',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify(gasPayload)
+}, Math.max(timeoutMs, 25000));
+if (!gasRes.ok) throw new Error(await readGeminiErrorMessage(gasRes));
+let gasData = null;
+try {
+gasData = await gasRes.json();
+} catch (parseErr) {
+throw new Error('雲端小秘書回傳非 JSON 格式，請確認 Apps Script 已部署為「所有人」可存取');
+}
+if (gasData && gasData.ok === true) {
+const gasText = String(gasData.text || '');
+return {
+ok: true,
+status: 200,
+json: async () => ({
+ok: true,
+text: gasText,
+reply: gasText,
+candidates: [{ content: { parts: [{ text: gasText }] } }]
+})
+};
+}
+throw new Error((gasData && gasData.error) ? String(gasData.error) : '雲端小秘書回傳錯誤');
+}
 const bodyStr = JSON.stringify(bodyObj);
 const doReq = (url, headers) => fetchWithTimeout(url, { method: 'POST', headers, body: bodyStr }, timeoutMs);
 if (!key) {
@@ -2806,7 +2846,8 @@ function getLocalApiKeysObj() {
 return {
 gemini: getGeminiKey(),
 finnhub: getFinnhubKey(),
-twelve: getTwelveKey()
+twelve: getTwelveKey(),
+proxyUrl: getProxyUrl()
 };
 }
 function applySyncedApiKeys(keys, allowClear = false) {
@@ -2815,7 +2856,8 @@ let changed = false;
 const pairs = [
 ['gemini', GEMINI_CFG_KEY],
 ['finnhub', FINNHUB_CFG_KEY],
-['twelve', TWELVE_CFG_KEY]
+['twelve', TWELVE_CFG_KEY],
+['proxyUrl', 'buckme_proxy_url']
 ];
 pairs.forEach(([field, storageKey]) => {
 if (keys[field] === undefined) return;
@@ -6739,7 +6781,7 @@ parts: [
 { inlineData: { mimeType, data: b64 } }
 ]
 }]
-}, { key, proxy, proxyPath: '/ai', timeoutMs: 15000 });
+}, { key, proxy, proxyPath: '/ai', jsonMode: true, timeoutMs: 25000 });
 if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -9450,8 +9492,13 @@ return new TextDecoder().decode(pt);
 }
 document.getElementById('saveProxyUrlBtn')?.addEventListener('click', () => {
 const val = (document.getElementById('proxyUrlInput')?.value || '').trim().replace(/\/+$/, '');
-try { localStorage.setItem('buckme_proxy_url', val); } catch (e) {}
-showToast(val ? '☁️ 已綁定雲端小秘書，可免金鑰使用 AI 與報價！' : '已清除雲端小秘書網址');
+try {
+if (val) localStorage.setItem('buckme_proxy_url', val);
+else localStorage.removeItem('buckme_proxy_url');
+} catch (e) {}
+if (typeof window.scheduleCloudAutoSync === 'function') window.scheduleCloudAutoSync();
+showToast(val ? (fbCurrentUser ? '☁️ 已綁定並同步雲端小秘書至個人雲端！' : '☁️ 已綁定雲端小秘書，可免金鑰使用 AI 與報價！') : '已清除雲端小秘書網址');
+renderApp();
 });
 document.getElementById('copySyncCodeBtn').addEventListener('click', async () => {
 const json = JSON.stringify(pickPersistable(state));
@@ -10292,7 +10339,7 @@ if (dayEl) dayEl.textContent = formatMoney(snap.dailySafe, snap.base);
 const topEl = document.getElementById('aiSnapTopCat');
 if (topEl) topEl.textContent = snap.sortedCats[0] ? snap.sortedCats[0][0] : '--';
 const keyLbl = document.getElementById('aiGeminiStatusLabel');
-if (keyLbl) keyLbl.textContent = getGeminiKey() ? '已連接 Gemini ✨' : 'Gemini 金鑰設定';
+if (keyLbl) keyLbl.textContent = (getGeminiKey() || getProxyUrl()) ? '已連接 Gemini ✨' : 'Gemini 金鑰設定';
 document.getElementById('aiAssistantModal')?.classList.remove('hidden');
 if (window.lucide) window.lucide.createIcons();
 };
@@ -10331,7 +10378,7 @@ const nick = (state.theme?.nickname && state.theme.nickname.trim()) ? state.them
 const prompt = `你是貼心理財管家，請用繁體中文回答「${nick}」的問題。目前數據(${snap.base})：淨資產 ${snap.netWorth.toFixed(0)}、本月收入 ${snap.monthIncome.toFixed(0)}、本月支出 ${snap.monthExpense.toFixed(0)}、剩餘預算 ${snap.remaining.toFixed(0)}、距結算 ${snap.daysLeft} 天、每日安心額度 ${snap.dailySafe.toFixed(0)}、最高支出分類 ${snap.topCat}。問題：${q}。請簡潔溫柔回答在 120 字內。`;
 const res = await callGeminiGenerateContent(
 { contents: [{ role: 'user', parts: [{ text: prompt }] }] },
-{ key, proxy, proxyPath: '/gemini', timeoutMs: 10000 }
+{ key, proxy, proxyPath: '/gemini', jsonMode: false, timeoutMs: 20000 }
 );
 if (res.ok) {
 const data = await res.json();
@@ -10533,6 +10580,7 @@ document.getElementById('unlockErrorMsg').classList.remove('hidden');
 }
 });
 function fillUnifiedApiInputs() {
+const p = document.getElementById('proxyUrlInput'); if (p) p.value = getProxyUrl();
 const g = document.getElementById('geminiKeyInput'); if (g) g.value = getGeminiKey();
 const f = document.getElementById('finnhubKeyInput'); if (f) f.value = getFinnhubKey();
 const t = document.getElementById('twelveKeyInput'); if (t) t.value = getTwelveKey();
@@ -10670,7 +10718,7 @@ ${stockSummary}
 try {
 const res = await callGeminiGenerateContent({
 contents: [{ role: 'user', parts: [{ text: prompt }] }]
-}, { key, proxy, proxyPath: '/gemini', timeoutMs: 12000 });
+}, { key, proxy, proxyPath: '/gemini', jsonMode: false, timeoutMs: 25000 });
 if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.reply;
@@ -10890,12 +10938,13 @@ return { amount, rebate, currency, note, category, type: 'expense', isCard, last
 showToast('🤖 布可醬正在分析付款截圖...');
 let resObj = null;
 const gKey = getGeminiKey();
-if (gKey) {
+const gProxy = getProxyUrl();
+if (gKey || gProxy) {
 try {
 const prompt = `你是澳門個人理財助手。請從以下電子支付或銀行消費簡訊（MPay/澳門中銀/Visa/Mastercard/信用卡/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income","isCard":true或false,"last4":"4位卡號末碼(無則空字串)"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
 const r = await callGeminiGenerateContent(
 { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } },
-{ key: gKey, timeoutMs: 12000 }
+{ key: gKey, proxy: gProxy, proxyPath: '/gemini', jsonMode: true, timeoutMs: 20000 }
 );
 if (r.ok) {
 const d = await r.json();
@@ -10948,7 +10997,7 @@ note,
 date: getLocalIsoDate(),
 accountId: matchedCard ? null : (defAcc ? defAcc.id : null),
 creditCardId: matchedCard ? matchedCard.id : null,
-methodLabel: matchedCard ? `💳 ${matchedCard.bank} •••• ${matchedCard.last4}` : (gKey ? '🤖 AI 截圖秒記' : '⚡ 截圖自動秒記'),
+methodLabel: matchedCard ? `💳 ${matchedCard.bank} •••• ${matchedCard.last4}` : ((gKey || gProxy) ? '🤖 AI 截圖秒記' : '⚡ 截圖自動秒記'),
 lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
 };
 state.transactions.unshift(txObj);
