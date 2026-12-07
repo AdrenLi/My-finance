@@ -2738,10 +2738,26 @@ return '';
 function getGeminiEndpoint(key, model = 'gemini-2.5-flash') {
 const k = String(key || '').trim();
 if (!k) return '';
-if (k.startsWith('AQ.')) {
-return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`;
+return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 }
-return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`;
+function getGeminiHeaders(key) {
+const headers = { 'Content-Type': 'application/json' };
+const k = String(key || '').trim();
+if (k) headers['x-goog-api-key'] = k;
+return headers;
+}
+async function readGeminiErrorMessage(res) {
+let detail = '';
+try {
+const errJson = await res.json();
+detail = errJson?.error?.message || errJson?.message || '';
+} catch (e) {
+try {
+const txt = (await res.text() || '').trim();
+if (txt) detail = txt.slice(0, 160);
+} catch (e2) {}
+}
+return detail ? `HTTP ${res.status}：${detail}` : `HTTP ${res.status}`;
 }
 function getLocalApiKeysObj() {
 return {
@@ -6675,7 +6691,7 @@ const mimeType = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
 const endpoint = key ? getGeminiEndpoint(key) : `${proxy}/ai`;
 const res = await fetchWithTimeout(endpoint, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: getGeminiHeaders(key),
 body: JSON.stringify({
 contents: [{
 role: 'user',
@@ -6686,7 +6702,7 @@ parts: [
 }]
 })
 });
-if (!res.ok) throw new Error('HTTP ' + res.status);
+if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 const jsonMatch = txt.match(/\{[\s\S]*\}/);
@@ -6705,7 +6721,8 @@ if (parsed.note) document.getElementById('txNote').value = parsed.note;
 populateTxCategories();
 showToast('✨ 收據辨識完成，請確認金額後儲存');
 } catch (err) {
-showToast('收據辨識失敗，請手動輸入或檢查 Gemini 金鑰');
+const reason = err && err.message ? err.message : '網路或金鑰錯誤';
+showToast(`收據辨識失敗（${reason}）`);
 }
 };
 reader.readAsDataURL(file);
@@ -10277,15 +10294,25 @@ const prompt = `你是貼心理財管家，請用繁體中文回答「${nick}」
 const aiEndpoint = key ? getGeminiEndpoint(key) : `${proxy}/gemini`;
 const res = await fetchWithTimeout(aiEndpoint, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: getGeminiHeaders(key),
 body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
 }, 8000);
 if (res.ok) {
 const data = await res.json();
 const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 if (txt) { box.textContent = txt.trim(); return; }
+} else {
+const errReason = await readGeminiErrorMessage(res);
+showToast(`Gemini 回應失敗（${errReason}）`);
+box.textContent = `${buildLocalAiReply(q)}\n\n⚠️ 雲端 Gemini 錯誤（${errReason}），已改用本機試算回覆。`;
+return;
 }
-} catch (e) {}
+} catch (e) {
+const errReason = e && e.message ? e.message : '網路連線失敗';
+showToast(`Gemini 連線失敗（${errReason}）`);
+box.textContent = `${buildLocalAiReply(q)}\n\n⚠️ 雲端 Gemini 無法連線（${errReason}），已改用本機試算回覆。`;
+return;
+}
 }
 box.textContent = buildLocalAiReply(q);
 }
@@ -10610,12 +10637,12 @@ const url = key
   : `${proxy}/gemini`;
 const res = await fetchWithTimeout(url, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: getGeminiHeaders(key),
 body: JSON.stringify({
 contents: [{ role: 'user', parts: [{ text: prompt }] }]
 })
 });
-if (!res.ok) throw new Error('HTTP ' + res.status);
+if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.reply;
 if (!reply) throw new Error('Empty response');
@@ -10624,8 +10651,9 @@ if (outEl) outEl.textContent = state.lastGeminiAdvice;
 saveStateToStorage();
 showToast('✨ Gemini AI 深度診斷已更新');
 } catch (err) {
-if (outEl) outEl.textContent = '無法連線至 Gemini API，請確認你的 API Key 或雲端秘書網址是否正確。';
-showToast('Gemini AI 連線失敗，請檢查設定');
+const reason = err && err.message ? err.message : '網路連線失敗';
+if (outEl) outEl.textContent = `Gemini API 請求失敗：${reason}`;
+showToast(`Gemini 錯誤：${reason}`);
 }
 };
 window.fetchLiveStocks = async (manual = false) => {
@@ -10833,7 +10861,7 @@ try {
 const prompt = `你是澳門個人理財助手。請從以下電子支付（MPay/澳門中銀/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
 const r = await fetch(getGeminiEndpoint(gKey), {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: getGeminiHeaders(gKey),
 body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
 });
 if (r.ok) {
@@ -10844,8 +10872,14 @@ if (m) {
 const parsedAi = JSON.parse(m[0]);
 if (Number(parsedAi.amount) > 0) resObj = parsedAi;
 }
+} else {
+const errReason = await readGeminiErrorMessage(r);
+showToast(`Gemini 辨識失敗（${errReason}），改用本機規則解析`);
 }
-} catch (err) {}
+} catch (err) {
+const errReason = err && err.message ? err.message : '網路錯誤';
+showToast(`Gemini 連線失敗（${errReason}），改用本機規則解析`);
+}
 }
 if (!resObj) resObj = parseMacauReceiptLocal(rawOcr);
 const amt = Number(parseFloat(resObj.amount || 0).toFixed(2));
