@@ -14,6 +14,9 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
 body {
 font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", "Microsoft JhengHei", system-ui, sans-serif;
@@ -1539,14 +1542,67 @@ html, body {
 <i data-lucide="x" class="w-5 h-5"></i>
 </button>
 </div>
-<div class="space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+<div class="space-y-3 bg-gradient-to-br from-pink-50/90 via-white to-purple-50/80 rounded-2xl p-4 border border-pink-200/70 shadow-sm">
 <div class="flex items-center justify-between">
-<span class="text-xs font-bold text-slate-900">方案一：私人雲端空間（GitHub Gist）</span>
-<span id="cloudLastSyncBadge" class="text-[10px] text-slate-500">尚未同步</span>
+<span class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5"><span>☁️</span><span>Google 帳號即時雲端同步</span></span>
+<span id="cloudLastSyncBadge" class="text-[10px] font-semibold text-slate-500">尚未登入</span>
 </div>
+<div id="fbSignedOutView" class="space-y-3 text-center py-2">
 <p class="text-[11px] text-slate-500 leading-relaxed">
-使用你自己的免費 GitHub Token（僅需勾選 <code class="px-1 bg-slate-200 rounded">gist</code> 權限）即可建立私人雲端帳本，在電腦、iPhone、Android 間雙向同步。
+登入你的 Google 帳號一次即可永久記住，iPhone 與電腦記帳 <b>1 秒即時雙向同步</b>，完全免填金鑰或設定網址。
 </p>
+<button id="fbGoogleLoginBtn" type="button" class="tap-scale w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 shadow-sm text-slate-800 text-xs font-bold flex items-center justify-center gap-2.5 transition">
+<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09c.95-2.84 3.6-4.96 6.72-4.96z"/></svg>
+<span>使用 Google 帳號登入</span>
+</button>
+</div>
+<div id="fbSignedInView" class="hidden space-y-3">
+<div class="flex items-center gap-3 bg-white/90 rounded-2xl p-3 border border-pink-100">
+<img id="fbUserAvatar" alt="頭像" class="w-10 h-10 rounded-full object-cover ring-2 ring-pink-200 shrink-0 bg-pink-50" />
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5">
+<span id="fbUserName" class="text-xs font-extrabold text-slate-900 truncate">已登入用戶</span>
+<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[9px] font-bold shrink-0">● 即時同步中</span>
+</div>
+<div id="fbUserEmail" class="text-[10px] text-slate-500 truncate mt-0.5"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button id="fbForceSyncBtn" type="button" class="tap-scale py-2 px-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>立即同步</span>
+</button>
+<button id="fbLogoutBtn" type="button" class="tap-scale py-2 px-3 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+<i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>登出帳號</span>
+</button>
+</div>
+</div>
+<div id="cloudStatusMsg" class="hidden text-[11px] rounded-xl px-3 py-2"></div>
+</div>
+<details class="group bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+<summary class="list-none cursor-pointer px-3.5 py-2.5 flex items-center justify-between text-[11px] font-bold text-slate-600">
+<span>🛠️ 進階：手動備份空間（Google Drive / GitHub Gist）</span>
+<span class="text-[10px] text-pink-600 group-open:hidden">展開</span>
+<span class="text-[10px] text-slate-400 hidden group-open:inline">收合</span>
+</summary>
+<div class="p-3.5 pt-1 space-y-2.5 border-t border-slate-200/70">
+<div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 rounded-xl">
+<button id="cloudProvGdriveBtn" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-white text-pink-600 shadow-sm">☁️ Google Drive</button>
+<button id="cloudProvGithubBtn" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600">🐙 GitHub Gist</button>
+</div>
+<div id="cloudGdrivePanel" class="space-y-2">
+<div>
+<label class="block text-[11px] font-medium text-slate-600 mb-1" for="gdriveUrlInput">Google Apps Script 同步網址</label>
+<input id="gdriveUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+</div>
+<div>
+<label class="block text-[11px] font-medium text-slate-600 mb-1" for="gdriveSecretInput">專屬安全密鑰</label>
+<input id="gdriveSecretInput" type="password" placeholder="自訂密碼" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+</div>
+<button id="copyGdriveScriptBtn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-pink-600 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+<span>📋 一鍵複製 Google Apps Script 橋接腳本</span>
+</button>
+</div>
+<div id="cloudGithubPanel" class="space-y-2 hidden">
 <div>
 <label class="block text-[11px] font-medium text-slate-600 mb-1" for="gistTokenInput">GitHub Personal Access Token</label>
 <input id="gistTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -1554,6 +1610,7 @@ html, body {
 <div>
 <label class="block text-[11px] font-medium text-slate-600 mb-1" for="gistIdInput">Gist ID（首次上傳可留空自動建立）</label>
 <input id="gistIdInput" type="text" placeholder="貼上既有 Gist ID 或留空" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
 </div>
 <div class="space-y-1.5 pt-1">
 <label class="flex items-center justify-between bg-white rounded-xl px-3 py-2 border border-slate-200 cursor-pointer">
@@ -1565,7 +1622,6 @@ html, body {
 <input id="cloudAutoPullToggle" type="checkbox" class="w-4 h-4 accent-pink-500" />
 </label>
 </div>
-<div id="cloudStatusMsg" class="hidden text-[11px] rounded-xl px-3 py-2"></div>
 <div class="grid grid-cols-2 gap-2 pt-1">
 <button id="cloudUploadBtn" type="button" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
 <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i><span>上傳至雲端</span>
@@ -1575,6 +1631,7 @@ html, body {
 </button>
 </div>
 </div>
+</details>
 <div class="space-y-2.5 pt-2 border-t border-slate-100">
 <div class="space-y-2 pt-2 border-t border-slate-100">
 <div class="text-xs font-bold text-slate-900">☁️ 雲端小秘書網址（選填，免填 API 金鑰）</div>
@@ -3338,7 +3395,7 @@ return stInfo.streak > 0
 ${(() => {
 let cfg = {};
 try { cfg = JSON.parse(localStorage.getItem('flowwealth_cloud_sync_v1') || '{}'); } catch (e) {}
-const bound = !!(cfg.token && cfg.gistId);
+const bound = !!window.__fbCurrentUser || !!(cfg.provider === 'gdrive' ? (cfg.gdriveUrl && cfg.gdriveSecret) : (cfg.token && cfg.gistId));
 const label = bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : '雲端已綁定') : '雲端同步';
 const dotCls = bound ? 'bg-emerald-300' : 'bg-white/55';
 return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立即從雲端同步最新帳本' : '點擊設定免費 GitHub 雲端自動同步'}" class="tap-scale inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[9px] font-bold text-white shrink-0 whitespace-nowrap transition"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span></button>`;
@@ -5544,7 +5601,7 @@ const activeDays = new Set((state.transactions || []).map(tx => tx.date).filter(
 let isCloudAuto = false;
 try {
 const c = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-isCloudAuto = !!(c.autoSync && c.gistId);
+isCloudAuto = !!(c.autoSync !== false && (c.provider === 'gdrive' ? (c.gdriveUrl && c.gdriveSecret) : (c.token && c.gistId)));
 } catch (e) {}
 const currFlag = (currOpts.find(([c]) => c === state.baseCurrency) || ['MOP', '🇲🇴 MOP'])[1];
 const base = state.baseCurrency || 'MOP';
@@ -8516,17 +8573,211 @@ renderApp();
 const cloudModal = document.getElementById('cloudModal');
 const cloudStatusMsg = document.getElementById('cloudStatusMsg');
 const cloudLastSyncBadge = document.getElementById('cloudLastSyncBadge');
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBKBz0kKVy4FI7LK7uGz8GugCFVEeJUmmE",
+  authDomain: "baceme-finance-12eaa.firebaseapp.com",
+  projectId: "baceme-finance-12eaa",
+  storageBucket: "baceme-finance-12eaa.firebasestorage.app",
+  messagingSenderId: "886595008796",
+  appId: "1:886595008796:web:fe4b290d6c9bcfd2d4a2d9"
+};
+const CLIENT_DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+let fbAuth = null;
+let fbDb = null;
+let fbCurrentUser = null;
+let fbUnsubSnapshot = null;
+let fbLastSyncTime = '';
+let fbLastRemoteTs = 0;
+
+function initFirebaseBackend() {
+  try {
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
+    if (!firebase.apps || !firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    fbAuth = firebase.auth();
+    fbDb = firebase.firestore();
+    fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    fbAuth.getRedirectResult().catch(() => {});
+    fbAuth.onAuthStateChanged(user => {
+      fbCurrentUser = user || null;
+      window.__fbCurrentUser = fbCurrentUser;
+      updateFirebaseAuthUI();
+      if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+      if (fbCurrentUser) {
+        startFirestoreRealtimeSync(fbCurrentUser);
+      } else {
+        if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
+      }
+    });
+  } catch (err) {
+    console.warn('Firebase init skipped:', err);
+  }
+}
+
+function updateFirebaseAuthUI() {
+  const outEl = document.getElementById('fbSignedOutView');
+  const inEl = document.getElementById('fbSignedInView');
+  if (!outEl || !inEl) return;
+  if (fbCurrentUser) {
+    outEl.classList.add('hidden');
+    inEl.classList.remove('hidden');
+    const av = document.getElementById('fbUserAvatar');
+    const nm = document.getElementById('fbUserName');
+    const em = document.getElementById('fbUserEmail');
+    if (av) av.src = fbCurrentUser.photoURL || getMascotAvatarUrl();
+    if (nm) nm.textContent = fbCurrentUser.displayName || 'Google 用戶';
+    if (em) em.textContent = fbCurrentUser.email || '';
+    if (cloudLastSyncBadge) cloudLastSyncBadge.textContent = fbLastSyncTime ? `即時同步：${fbLastSyncTime}` : '即時同步中';
+  } else {
+    outEl.classList.remove('hidden');
+    inEl.classList.add('hidden');
+    const cfg = loadCloudCfg();
+    if (cloudLastSyncBadge) cloudLastSyncBadge.textContent = cfg.lastSync ? `上次：${cfg.lastSync}` : '尚未登入';
+  }
+}
+
+function getFirestoreLedgerRef(uid) {
+  return fbDb.collection('users').doc(uid).collection('buckme').doc('ledger');
+}
+
+async function pushToFirestoreNow(silent = true) {
+  if (!fbCurrentUser || !fbDb) return false;
+  isPushingCloud = true;
+  if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(true);
+  try {
+    const ts = Date.now();
+    await getFirestoreLedgerRef(fbCurrentUser.uid).set({
+      payload: JSON.stringify(pickPersistable(state)),
+      updatedAt: ts,
+      updatedBy: CLIENT_DEVICE_ID
+    });
+    fbLastRemoteTs = ts;
+    fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+    updateFirebaseAuthUI();
+    if (!silent) showToast(`☁️ 已同步至雲端 (${fbLastSyncTime})`);
+    return true;
+  } catch (err) {
+    if (!silent) setCloudStatus('雲端寫入失敗，請確認 Firestore 安全規則已發佈且網路正常', true);
+    return false;
+  } finally {
+    isPushingCloud = false;
+    if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+  }
+}
+
+function startFirestoreRealtimeSync(user) {
+  if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
+  const docRef = getFirestoreLedgerRef(user.uid);
+  let firstSnap = true;
+  fbUnsubSnapshot = docRef.onSnapshot(snap => {
+    if (!snap.exists) {
+      if (firstSnap) {
+        firstSnap = false;
+        pushToFirestoreNow(true);
+      }
+      return;
+    }
+    const data = snap.data() || {};
+    const remoteTs = Number(data.updatedAt || 0);
+    const isFromOtherDevice = data.updatedBy !== CLIENT_DEVICE_ID;
+    const isNewer = remoteTs > fbLastRemoteTs;
+    if ((firstSnap || isFromOtherDevice) && isNewer && data.payload) {
+      try {
+        const parsed = JSON.parse(data.payload);
+        isPullingCloud = true;
+        PERSIST_KEYS.forEach(k => { if (parsed[k] !== undefined) state[k] = parsed[k]; });
+        fbLastRemoteTs = remoteTs;
+        fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+        try {
+          const localPayload = pickPersistable(state);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(localPayload));
+          idbSaveState(localPayload);
+        } catch (e) {}
+        renderApp();
+        isPullingCloud = false;
+        updateFirebaseAuthUI();
+        if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+        showToast(firstSnap ? `☁️ 已自動載入雲端帳本 (${fbLastSyncTime})` : `⚡ 已即時同步最新帳本 (${fbLastSyncTime})`);
+      } catch (e) {
+        isPullingCloud = false;
+      }
+    } else if (firstSnap) {
+      fbLastRemoteTs = Math.max(fbLastRemoteTs, remoteTs);
+      fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+      updateFirebaseAuthUI();
+      if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+    }
+    firstSnap = false;
+  }, err => {
+    console.warn('Firestore snapshot error:', err);
+  });
+}
+
+document.getElementById('fbGoogleLoginBtn')?.addEventListener('click', async () => {
+  if (!fbAuth) {
+    setCloudStatus('雲端元件尚未載入完成，請檢查網路連線後重試', true);
+    return;
+  }
+  setCloudStatus('正在開啟 Google 登入...', false);
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await fbAuth.signInWithPopup(provider);
+    cloudStatusMsg.classList.add('hidden');
+    showToast('✨ Google 帳號登入成功，已開啟即時雲端同步！');
+  } catch (err) {
+    const code = err && err.code || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      try {
+        await fbAuth.signInWithRedirect(provider);
+      } catch (reErr) {
+        setCloudStatus('登入失敗：' + (reErr.message || code), true);
+      }
+    } else if (code === 'auth/unauthorized-domain') {
+      setCloudStatus('網域尚未放行：請到 Firebase Authentication → 設定 → 授權網域加入 adrenli.github.io', true);
+    } else if (code !== 'auth/popup-closed-by-user') {
+      setCloudStatus('Google 登入失敗：' + (err.message || code), true);
+    } else {
+      cloudStatusMsg.classList.add('hidden');
+    }
+  }
+});
+
+document.getElementById('fbForceSyncBtn')?.addEventListener('click', async () => {
+  if (!fbCurrentUser) return;
+  await pushToFirestoreNow(false);
+});
+
+document.getElementById('fbLogoutBtn')?.addEventListener('click', async () => {
+  if (!fbAuth) return;
+  if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
+  await fbAuth.signOut();
+  fbLastSyncTime = '';
+  fbLastRemoteTs = 0;
+  updateFirebaseAuthUI();
+  if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+  showToast('已登出 Google 雲端帳號');
+});
+
 function loadCloudCfg() {
 try {
 const raw = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+const inferredProvider = raw.provider || (raw.gdriveUrl ? 'gdrive' : (raw.token && raw.gistId ? 'github' : 'gdrive'));
 return {
+provider: inferredProvider,
 autoSync: raw.autoSync !== undefined ? !!raw.autoSync : true,
 autoPull: raw.autoPull !== undefined ? !!raw.autoPull : true,
 ...raw
 };
 } catch (err) {
-return { autoSync: true, autoPull: true };
+return { provider: 'gdrive', autoSync: true, autoPull: true };
 }
+}
+function isCloudBound(cfg) {
+if (!cfg) return false;
+if (cfg.provider === 'gdrive') return !!(cfg.gdriveUrl && cfg.gdriveSecret);
+return !!(cfg.token && cfg.gistId);
 }
 function saveCloudCfg(cfg) {
 try {
@@ -8542,51 +8793,187 @@ cloudStatusMsg.textContent = text;
 cloudStatusMsg.className = `text-[11px] rounded-xl px-3 py-2 ${isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
 cloudStatusMsg.classList.remove('hidden');
 }
+let activeCloudProvider = 'gdrive';
+function switchCloudProviderUI(prov) {
+activeCloudProvider = prov === 'github' ? 'github' : 'gdrive';
+const gPanel = document.getElementById('cloudGdrivePanel');
+const ghPanel = document.getElementById('cloudGithubPanel');
+const gBtn = document.getElementById('cloudProvGdriveBtn');
+const ghBtn = document.getElementById('cloudProvGithubBtn');
+if (gPanel && ghPanel) {
+gPanel.classList.toggle('hidden', activeCloudProvider !== 'gdrive');
+ghPanel.classList.toggle('hidden', activeCloudProvider !== 'github');
+}
+if (gBtn && ghBtn) {
+gBtn.className = activeCloudProvider === 'gdrive'
+? 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-white text-pink-600 shadow-sm'
+: 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600';
+ghBtn.className = activeCloudProvider === 'github'
+? 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-white text-emerald-600 shadow-sm'
+: 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600';
+}
+}
+document.getElementById('cloudProvGdriveBtn')?.addEventListener('click', () => switchCloudProviderUI('gdrive'));
+document.getElementById('cloudProvGithubBtn')?.addEventListener('click', () => switchCloudProviderUI('github'));
+document.getElementById('copyGdriveScriptBtn')?.addEventListener('click', async () => {
+const secretVal = (document.getElementById('gdriveSecretInput')?.value || '').trim() || 'buckme2026';
+const gsCode = `const SECRET_KEY = '${secretVal.replace(/'/g, "\\'")}';
+const FOLDER_NAME = 'Buckme 理財雲端備份';
+const FILE_NAME = 'Buckme_Ledger_Sync.json';
+
+function getOrCreateFile_() {
+  const folders = DriveApp.getFoldersByName(FOLDER_NAME);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(FOLDER_NAME);
+  const files = folder.getFilesByName(FILE_NAME);
+  if (files.hasNext()) return files.next();
+  return null;
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const key = (e && e.parameter && e.parameter.key) || '';
+  if (key !== SECRET_KEY) return jsonOut_({ ok: false, error: 'Unauthorized' });
+  const file = getOrCreateFile_();
+  if (!file) return jsonOut_({ ok: true, empty: true });
+  return jsonOut_({
+    ok: true,
+    updatedAt: file.getLastUpdated().toISOString(),
+    data: JSON.parse(file.getBlob().getDataAsString())
+  });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    if (!body || body.key !== SECRET_KEY) return jsonOut_({ ok: false, error: 'Unauthorized' });
+    const folders = DriveApp.getFoldersByName(FOLDER_NAME);
+    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(FOLDER_NAME);
+    const files = folder.getFilesByName(FILE_NAME);
+    const content = JSON.stringify(body.data || {}, null, 2);
+    let file;
+    if (files.hasNext()) {
+      file = files.next();
+      file.setContent(content);
+    } else {
+      file = folder.createFile(FILE_NAME, content, MimeType.PLAIN_TEXT);
+    }
+    return jsonOut_({ ok: true, updatedAt: file.getLastUpdated().toISOString() });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}`;
+try {
+await navigator.clipboard.writeText(gsCode);
+showToast('📋 已複製 Google Apps Script 腳本！');
+} catch (err) {
+setCloudStatus('無法自動複製，請手動複製對話中的腳本貼到 Google Apps Script', true);
+}
+});
 window.openCloudModalFromTab = () => {
 const pEl = document.getElementById('proxyUrlInput'); if (pEl) pEl.value = getProxyUrl();
 fillUnifiedApiInputs();
 const cfg = loadCloudCfg();
+switchCloudProviderUI(cfg.provider || 'gdrive');
+const gUrlEl = document.getElementById('gdriveUrlInput');
+const gSecEl = document.getElementById('gdriveSecretInput');
+if (gUrlEl) gUrlEl.value = cfg.gdriveUrl || '';
+if (gSecEl) gSecEl.value = cfg.gdriveSecret || '';
 document.getElementById('gistTokenInput').value = cfg.token || '';
 document.getElementById('gistIdInput').value = cfg.gistId || '';
 document.getElementById('cloudAutoSyncToggle').checked = cfg.autoSync !== false;
 document.getElementById('cloudAutoPullToggle').checked = cfg.autoPull !== false;
 cloudLastSyncBadge.textContent = cfg.lastSync ? `上次：${cfg.lastSync}` : '尚未同步';
 cloudStatusMsg.classList.add('hidden');
+updateFirebaseAuthUI();
 cloudModal.classList.remove('hidden');
 if (window.lucide) window.lucide.createIcons();
 };
 let autoSyncTimer = null;
 let isPullingCloud = false;
 let isPushingCloud = false;
+async function pushCloudPayload(cfg) {
+const payloadObj = pickPersistable(state);
+if (cfg.provider === 'gdrive') {
+const res = await fetch(cfg.gdriveUrl, {
+method: 'POST',
+cache: 'no-store',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ key: cfg.gdriveSecret, data: payloadObj })
+});
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+if (!data.ok) throw new Error(data.error || 'Google Drive 驗證失敗');
+return { updatedAt: data.updatedAt || '' };
+}
+const payload = {
+description: 'Buckme 理財 App 跨平台同步帳本',
+public: false,
+files: { 'buckme_data.json': { content: JSON.stringify(payloadObj, null, 2) } }
+};
+const url = cfg.gistId ? `https://api.github.com/gists/${cfg.gistId}` : 'https://api.github.com/gists';
+const method = cfg.gistId ? 'PATCH' : 'POST';
+const res = await fetch(url, {
+method,
+cache: 'no-store',
+headers: {
+'Authorization': `Bearer ${cfg.token}`,
+'Accept': 'application/vnd.github+json',
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(payload)
+});
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+return { gistId: data.id, updatedAt: data.updated_at || '' };
+}
+async function fetchCloudPayload(cfg) {
+if (cfg.provider === 'gdrive') {
+const sep = cfg.gdriveUrl.includes('?') ? '&' : '?';
+const res = await fetch(`${cfg.gdriveUrl}${sep}key=${encodeURIComponent(cfg.gdriveSecret)}&_t=${Date.now()}`, {
+cache: 'no-store'
+});
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+if (!data.ok) throw new Error(data.error || '密鑰錯誤或尚未部署');
+if (data.empty) return { empty: true, updatedAt: '' };
+return { parsed: data.data, updatedAt: data.updatedAt || '' };
+}
+const res = await fetch(`https://api.github.com/gists/${cfg.gistId}?_t=${Date.now()}`, {
+cache: 'no-store',
+headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+});
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+const fileObj = data.files && data.files['buckme_data.json'];
+if (!fileObj || !fileObj.content) throw new Error('找不到帳本檔案');
+return { parsed: JSON.parse(fileObj.content), updatedAt: data.updated_at || '' };
+}
 window.scheduleCloudAutoSync = () => {
 if (isPullingCloud) return;
+if (fbCurrentUser && fbDb) {
+clearTimeout(autoSyncTimer);
+autoSyncTimer = setTimeout(() => {
+autoSyncTimer = null;
+pushToFirestoreNow(true);
+}, 800);
+return;
+}
 const cfg = loadCloudCfg();
-if (cfg.autoSync === false || !cfg.token || !cfg.gistId) return;
+if (cfg.autoSync === false || !isCloudBound(cfg)) return;
 clearTimeout(autoSyncTimer);
 autoSyncTimer = setTimeout(async () => {
 autoSyncTimer = null;
 const latestCfg = loadCloudCfg();
-if (latestCfg.autoSync === false || !latestCfg.token || !latestCfg.gistId) return;
+if (latestCfg.autoSync === false || !isCloudBound(latestCfg)) return;
 isPushingCloud = true;
 if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(true);
 try {
-const res = await fetch(`https://api.github.com/gists/${latestCfg.gistId}`, {
-method: 'PATCH',
-cache: 'no-store',
-headers: {
-'Authorization': `Bearer ${latestCfg.token}`,
-'Accept': 'application/vnd.github+json',
-'Content-Type': 'application/json'
-},
-body: JSON.stringify({
-files: { 'buckme_data.json': { content: JSON.stringify(pickPersistable(state), null, 2) } }
-})
-});
-if (res.ok) {
-const data = await res.json();
+const result = await pushCloudPayload(latestCfg);
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...latestCfg, lastSync: nowStr, lastRemoteUpdatedAt: data.updated_at || latestCfg.lastRemoteUpdatedAt || '' });
-}
+saveCloudCfg({ ...latestCfg, lastSync: nowStr, lastRemoteUpdatedAt: result.updatedAt || latestCfg.lastRemoteUpdatedAt || '' });
 } catch (err) {}
 finally {
 isPushingCloud = false;
@@ -8598,58 +8985,65 @@ window.pullCloudLatest = async (opts = {}) => {
 const { force = false, silent = true } = opts;
 if (isPullingCloud || isPushingCloud || autoSyncTimer) return false;
 const cfg = loadCloudCfg();
-if (!cfg.token || !cfg.gistId) return false;
+if (!isCloudBound(cfg)) return false;
 if (!force && cfg.autoPull === false) return false;
 if (!silent && window.updateHeroSyncBadge) window.updateHeroSyncBadge(true);
 try {
 isPullingCloud = true;
-const res = await fetch(`https://api.github.com/gists/${cfg.gistId}?_t=${Date.now()}`, {
-cache: 'no-store',
-headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
-});
-if (!res.ok) throw new Error('HTTP ' + res.status);
-const data = await res.json();
-const remoteUpdated = data.updated_at || '';
-if (!force && remoteUpdated && cfg.lastRemoteUpdatedAt && remoteUpdated === cfg.lastRemoteUpdatedAt) {
+const remote = await fetchCloudPayload(cfg);
+if (remote.empty) {
 isPullingCloud = false;
 if (!silent && window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
 return false;
 }
-const fileObj = data.files && data.files['buckme_data.json'];
-if (fileObj && fileObj.content) {
-const parsed = JSON.parse(fileObj.content);
-PERSIST_KEYS.forEach(k => { if (parsed[k] !== undefined) state[k] = parsed[k]; });
+if (!force && remote.updatedAt && cfg.lastRemoteUpdatedAt && remote.updatedAt === cfg.lastRemoteUpdatedAt) {
+isPullingCloud = false;
+if (!silent && window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+return false;
+}
+if (remote.parsed) {
+PERSIST_KEYS.forEach(k => { if (remote.parsed[k] !== undefined) state[k] = remote.parsed[k]; });
 }
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...cfg, lastSync: nowStr, lastRemoteUpdatedAt: remoteUpdated });
+saveCloudCfg({ ...cfg, lastSync: nowStr, lastRemoteUpdatedAt: remote.updatedAt });
 renderApp();
 isPullingCloud = false;
 if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
-showToast(silent ? `☁️ 已自動同步雲端更新 (${nowStr})` : `☁️ 已與雲端同步完成 (${nowStr})`);
+const provLabel = cfg.provider === 'gdrive' ? 'Google Drive' : '雲端';
+showToast(silent ? `☁️ 已自動同步 ${provLabel} 更新 (${nowStr})` : `☁️ 已與 ${provLabel} 同步完成 (${nowStr})`);
 return true;
 } catch (err) {
 isPullingCloud = false;
 if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
-if (!silent) showToast('雲端同步失敗，請檢查網路或金鑰設定');
+if (!silent) showToast('雲端同步失敗，請檢查網址、密鑰或網路連線');
 return false;
 }
 };
 window.updateHeroSyncBadge = (syncing = false) => {
 const el = document.getElementById('heroCloudSyncBtn');
 if (!el) return;
-const cfg = loadCloudCfg();
-const bound = !!(cfg.token && cfg.gistId);
 if (syncing) {
 el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span><span>同步中...</span>';
 return;
 }
-const label = bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : '雲端已綁定') : '雲端同步';
+if (fbCurrentUser) {
+const fbLabel = fbLastSyncTime ? `即時同步 ${fbLastSyncTime}` : '即時同步中';
+el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span><span>${fbLabel}</span>`;
+return;
+}
+const cfg = loadCloudCfg();
+const bound = isCloudBound(cfg);
+const label = bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : (cfg.provider === 'gdrive' ? 'Drive 已綁定' : '雲端已綁定')) : '登入同步';
 const dotCls = bound ? 'bg-emerald-300' : 'bg-white/55';
 el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span>`;
 };
 window.triggerQuickCloudSync = async () => {
+if (fbCurrentUser) {
+await pushToFirestoreNow(false);
+return;
+}
 const cfg = loadCloudCfg();
-if (!cfg.token || !cfg.gistId) {
+if (!isCloudBound(cfg)) {
 if (window.openCloudModalFromTab) window.openCloudModalFromTab();
 return;
 }
@@ -8659,8 +9053,8 @@ document.getElementById('cloudAutoSyncToggle').addEventListener('change', e => {
 const cfg = loadCloudCfg();
 cfg.autoSync = e.target.checked;
 saveCloudCfg(cfg);
-if (cfg.autoSync && (!cfg.token || !cfg.gistId)) {
-setCloudStatus('請先填寫 Token 並執行一次「上傳至雲端」以建立 Gist ID', true);
+if (cfg.autoSync && !isCloudBound(cfg)) {
+setCloudStatus('請先填寫同步設定並執行一次「上傳至雲端」', true);
 } else {
 showToast(cfg.autoSync ? '已開啟變更自動同步至雲端' : '已關閉雲端自動上傳');
 }
@@ -8675,43 +9069,44 @@ document.getElementById('closeCloudModalBtn').addEventListener('click', () => {
 cloudModal.classList.add('hidden');
 });
 document.getElementById('cloudUploadBtn').addEventListener('click', async () => {
-const token = document.getElementById('gistTokenInput').value.trim();
-let gistId = document.getElementById('gistIdInput').value.trim();
 const autoSync = document.getElementById('cloudAutoSyncToggle').checked;
 const autoPull = document.getElementById('cloudAutoPullToggle').checked;
+if (activeCloudProvider === 'gdrive') {
+const gdriveUrl = (document.getElementById('gdriveUrlInput')?.value || '').trim();
+const gdriveSecret = (document.getElementById('gdriveSecretInput')?.value || '').trim();
+if (!gdriveUrl || !gdriveSecret) {
+setCloudStatus('請輸入 Google Apps Script 同步網址與專屬安全密鑰', true);
+return;
+}
+setCloudStatus('正在上傳至你的 Google Drive...', false);
+try {
+const nextCfg = { ...loadCloudCfg(), provider: 'gdrive', gdriveUrl, gdriveSecret, autoSync, autoPull };
+const res = await pushCloudPayload(nextCfg);
+const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+saveCloudCfg({ ...nextCfg, lastSync: nowStr, lastRemoteUpdatedAt: res.updatedAt || '' });
+cloudLastSyncBadge.textContent = `上次：${nowStr}`;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+setCloudStatus('同步成功！已存入 Google Drive「Buckme 理財雲端備份」資料夾');
+showToast('☁️ 已成功上傳帳本至 Google Drive');
+} catch (err) {
+setCloudStatus('上傳失敗：請確認 Apps Script 網址結尾為 /exec、已設為「所有人」存取且密鑰相符', true);
+}
+return;
+}
+const token = document.getElementById('gistTokenInput').value.trim();
+let gistId = document.getElementById('gistIdInput').value.trim();
 if (!token) {
 setCloudStatus('請先輸入 GitHub Personal Access Token（需具備 gist 權限）', true);
 return;
 }
 setCloudStatus('正在上傳至私人雲端...', false);
 try {
-const payload = {
-description: 'Buckme 理財 App 跨平台同步帳本',
-public: false,
-files: {
-'buckme_data.json': {
-content: JSON.stringify(pickPersistable(state), null, 2)
-}
-}
-};
-const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
-const method = gistId ? 'PATCH' : 'POST';
-const res = await fetch(url, {
-method,
-cache: 'no-store',
-headers: {
-'Authorization': `Bearer ${token}`,
-'Accept': 'application/vnd.github+json',
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(payload)
-});
-if (!res.ok) throw new Error(`HTTP ${res.status}`);
-const data = await res.json();
-gistId = data.id;
+const nextCfg = { ...loadCloudCfg(), provider: 'github', token, gistId, autoSync, autoPull };
+const res = await pushCloudPayload(nextCfg);
+gistId = res.gistId || gistId;
 document.getElementById('gistIdInput').value = gistId;
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...loadCloudCfg(), token, gistId, autoSync, autoPull, lastSync: nowStr, lastRemoteUpdatedAt: data.updated_at || '' });
+saveCloudCfg({ ...nextCfg, gistId, lastSync: nowStr, lastRemoteUpdatedAt: res.updatedAt || '' });
 cloudLastSyncBadge.textContent = `上次：${nowStr}`;
 if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
 setCloudStatus(`同步成功！Gist ID：${gistId}`);
@@ -8721,10 +9116,42 @@ setCloudStatus('雲端連線失敗，請確認 Token 權限、Gist ID 與網路�
 }
 });
 document.getElementById('cloudDownloadBtn').addEventListener('click', async () => {
-const token = document.getElementById('gistTokenInput').value.trim();
-const gistId = document.getElementById('gistIdInput').value.trim();
 const autoSync = document.getElementById('cloudAutoSyncToggle').checked;
 const autoPull = document.getElementById('cloudAutoPullToggle').checked;
+if (activeCloudProvider === 'gdrive') {
+const gdriveUrl = (document.getElementById('gdriveUrlInput')?.value || '').trim();
+const gdriveSecret = (document.getElementById('gdriveSecretInput')?.value || '').trim();
+if (!gdriveUrl || !gdriveSecret) {
+setCloudStatus('請輸入 Google Apps Script 同步網址與專屬安全密鑰', true);
+return;
+}
+setCloudStatus('正在從 Google Drive 拉取帳本...', false);
+try {
+isPullingCloud = true;
+const nextCfg = { ...loadCloudCfg(), provider: 'gdrive', gdriveUrl, gdriveSecret, autoSync, autoPull };
+const remote = await fetchCloudPayload(nextCfg);
+if (remote.empty) {
+isPullingCloud = false;
+setCloudStatus('Google Drive 尚未有備份檔案，請先按一次「上傳至雲端」', true);
+return;
+}
+PERSIST_KEYS.forEach(k => { if (remote.parsed[k] !== undefined) state[k] = remote.parsed[k]; });
+const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+saveCloudCfg({ ...nextCfg, lastSync: nowStr, lastRemoteUpdatedAt: remote.updatedAt || '' });
+cloudLastSyncBadge.textContent = `上次：${nowStr}`;
+renderApp();
+isPullingCloud = false;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+setCloudStatus('已從 Google Drive 還原最新帳本資料！');
+showToast('☁️ 已從 Google Drive 拉取並更新帳本');
+} catch (err) {
+isPullingCloud = false;
+setCloudStatus('拉取失敗：請確認網址與安全密鑰是否正確', true);
+}
+return;
+}
+const token = document.getElementById('gistTokenInput').value.trim();
+const gistId = document.getElementById('gistIdInput').value.trim();
 if (!token || !gistId) {
 setCloudStatus('請輸入 GitHub Token 與 Gist ID 以拉取雲端帳本', true);
 return;
@@ -8732,23 +9159,11 @@ return;
 setCloudStatus('正在從雲端拉取資料...', false);
 try {
 isPullingCloud = true;
-const res = await fetch(`https://api.github.com/gists/${gistId}?_t=${Date.now()}`, {
-cache: 'no-store',
-headers: {
-'Authorization': `Bearer ${token}`,
-'Accept': 'application/vnd.github+json'
-}
-});
-if (!res.ok) throw new Error(`HTTP ${res.status}`);
-const data = await res.json();
-const fileObj = data.files && data.files['buckme_data.json'];
-if (!fileObj || !fileObj.content) throw new Error('找不到帳本檔案');
-const parsed = JSON.parse(fileObj.content);
-PERSIST_KEYS.forEach(k => {
-if (parsed[k] !== undefined) state[k] = parsed[k];
-});
+const nextCfg = { ...loadCloudCfg(), provider: 'github', token, gistId, autoSync, autoPull };
+const remote = await fetchCloudPayload(nextCfg);
+PERSIST_KEYS.forEach(k => { if (remote.parsed[k] !== undefined) state[k] = remote.parsed[k]; });
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...loadCloudCfg(), token, gistId, autoSync, autoPull, lastSync: nowStr, lastRemoteUpdatedAt: data.updated_at || '' });
+saveCloudCfg({ ...nextCfg, lastSync: nowStr, lastRemoteUpdatedAt: remote.updatedAt || '' });
 cloudLastSyncBadge.textContent = `上次：${nowStr}`;
 renderApp();
 isPullingCloud = false;
@@ -10080,6 +10495,7 @@ if (getFinnhubKey() || getTwelveKey()) {
 window.fetchLiveStocks(false);
 }
 }, 350);
+initFirebaseBackend();
 (async () => {
 try {
 if (!localStorage.getItem(CLOUD_CFG_KEY)) {
@@ -10090,7 +10506,7 @@ const req = tx.objectStore('kv').get(CLOUD_CFG_KEY);
 req.onsuccess = () => res(req.result || null);
 req.onerror = () => res(null);
 });
-if (savedCfg && savedCfg.token && savedCfg.gistId) {
+if (savedCfg && ((savedCfg.gdriveUrl && savedCfg.gdriveSecret) || (savedCfg.token && savedCfg.gistId))) {
 localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(savedCfg));
 if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
 }
