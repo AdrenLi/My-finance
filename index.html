@@ -5638,10 +5638,11 @@ const lockOn = !!(state.security && state.security.lockEnabled);
 const nickDisplay = (state.theme?.nickname && state.theme.nickname.trim()) ? state.theme.nickname.trim() : '雄力';
 const txCount = (state.transactions || []).length;
 const activeDays = new Set((state.transactions || []).map(tx => tx.date).filter(Boolean)).size;
-let isCloudAuto = false;
+const isFbSignedIn = !!window.__fbCurrentUser;
+let isCloudAuto = isFbSignedIn;
 try {
 const c = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-isCloudAuto = !!(c.autoSync !== false && (c.provider === 'gdrive' ? (c.gdriveUrl && c.gdriveSecret) : (c.token && c.gistId)));
+isCloudAuto = isFbSignedIn || !!(c.autoSync !== false && (c.provider === 'gdrive' ? (c.gdriveUrl && c.gdriveSecret) : (c.token && c.gistId)));
 } catch (e) {}
 const currFlag = (currOpts.find(([c]) => c === state.baseCurrency) || ['MOP', '🇲🇴 MOP'])[1];
 const base = state.baseCurrency || 'MOP';
@@ -6028,11 +6029,11 @@ return `<button type="button" data-currency="${code}" class="currency-btn tap-sc
 <button type="button" id="openCloudModalBtn" class="tap-scale text-left rounded-[22px] bg-gradient-to-br from-[#f2fcf8] via-white to-[#effcf6] border border-emerald-100/90 hover:border-emerald-300 p-3.5 card-soft flex flex-col justify-between gap-2.5 transition">
 <div class="flex items-center justify-between w-full">
 <span class="w-9 h-9 rounded-2xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shadow-xs"><i data-lucide="cloud" class="w-4 h-4"></i></span>
-<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isCloudAuto ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-100'}">${isCloudAuto ? '自動中' : '未綁定'}</span>
+<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isCloudAuto ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-100'}">${isFbSignedIn ? '即時同步' : (isCloudAuto ? '自動中' : '未綁定')}</span>
 </div>
 <div>
 <div class="text-xs font-extrabold text-slate-900">${t('setCloudTitle')}</div>
-<div class="text-[10px] text-emerald-600/85 font-semibold mt-0.5">${isCloudAuto ? 'Gist 雲端備份中' : '跨裝置同步與代理'}</div>
+<div class="text-[10px] text-emerald-600/85 font-semibold mt-0.5">${isFbSignedIn ? 'Google 帳號即時同步中' : (isCloudAuto ? 'Gist 雲端備份中' : '跨裝置同步與代理')}</div>
 </div>
 </button>
 
@@ -8658,6 +8659,15 @@ function initFirebaseBackend() {
       window.__fbCurrentUser = fbCurrentUser;
       updateFirebaseAuthUI();
       if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+      if (typeof state !== 'undefined' && state.activeTab === 'settings') {
+        const prevPulling = isPullingCloud;
+        isPullingCloud = true;
+        try {
+          renderApp();
+        } finally {
+          isPullingCloud = prevPulling;
+        }
+      }
       if (fbCurrentUser) {
         startFirestoreRealtimeSync(fbCurrentUser);
       } else {
