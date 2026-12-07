@@ -2286,8 +2286,8 @@ fitFor: '超跌低估值龍頭', reason: '股價觸及 52 週低點附近且本�
 ]
 };
 const PERSIST_KEYS = [
-'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards',
-'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'splitReceivables', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
+'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'liabilities',
+'macauCpf', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'splitReceivables', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
 ];
 function pickPersistable(src) {
 const out = {};
@@ -8615,6 +8615,7 @@ state.savedFromWishlistMOP = 0;
 state.splitReceivables = [];
 state.monthlyBudgetMOP = 0;
 dataModal.classList.add('hidden');
+saveStateToStorage();
 showToast(keepAcc ? '✨ 已開啟真實帳本（保留帳戶名稱，數值全歸零）' : '✨ 已開啟全新空白真實帳本！');
 renderApp();
 });
