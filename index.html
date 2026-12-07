@@ -579,20 +579,101 @@ html, body {
   box-shadow: 0 12px 28px -10px rgba(10, 4, 20, 0.55) !important;
 }
 .tactile-bank-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 24px -10px rgba(236, 72, 153, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 10px 24px -12px rgba(236, 72, 153, 0.22), 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.tactile-bank-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 28px -10px rgba(236, 72, 153, 0.28), 0 4px 10px rgba(15, 23, 42, 0.06);
 }
 .tactile-bank-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(125deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.06) 42%, transparent 60%);
+  background: linear-gradient(125deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.08) 42%, transparent 62%);
   pointer-events: none;
 }
 .phone-dark .tactile-bank-card {
-  box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.16), 0 10px 24px -10px rgba(8, 3, 18, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.22), 0 12px 28px -10px rgba(8, 3, 18, 0.62) !important;
 }
 .phone-dark .tactile-bank-card::before {
-  background: linear-gradient(125deg, rgba(216,180,254,0.12) 0%, rgba(244,114,182,0.03) 40%, transparent 60%);
+  background: linear-gradient(125deg, rgba(255,255,255,0.12) 0%, rgba(244,114,182,0.04) 42%, transparent 62%);
+}
+.phone-dark .tactile-bank-card.bank-tone-pink {
+  background-image: linear-gradient(135deg, rgba(76, 33, 86, 0.94) 0%, rgba(52, 26, 74, 0.96) 55%, rgba(42, 24, 68, 0.98) 100%) !important;
+  border-color: rgba(244, 114, 182, 0.34) !important;
+}
+.phone-dark .tactile-bank-card.bank-tone-emerald {
+  background-image: linear-gradient(135deg, rgba(17, 66, 62, 0.92) 0%, rgba(20, 52, 64, 0.95) 55%, rgba(24, 38, 62, 0.98) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+.phone-dark .tactile-bank-card.bank-tone-blue {
+  background-image: linear-gradient(135deg, rgba(28, 52, 92, 0.94) 0%, rgba(36, 38, 84, 0.96) 55%, rgba(30, 28, 68, 0.98) 100%) !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+}
+.phone-dark .tactile-bank-card.bank-tone-amber {
+  background-image: linear-gradient(135deg, rgba(84, 48, 36, 0.92) 0%, rgba(64, 34, 54, 0.95) 55%, rgba(42, 26, 60, 0.98) 100%) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+.phone-dark .tactile-bank-card.bank-tone-slate {
+  background-image: linear-gradient(135deg, rgba(44, 40, 68, 0.94) 0%, rgba(34, 30, 56, 0.96) 100%) !important;
+  border-color: rgba(196, 181, 253, 0.24) !important;
+}
+.wallets-panel-shell {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 253, 0.94) 100%);
+  border: 1px solid rgba(251, 207, 232, 0.85);
+}
+.phone-dark .wallets-panel-shell {
+  background: linear-gradient(180deg, rgba(36, 24, 58, 0.9) 0%, rgba(28, 18, 48, 0.94) 100%) !important;
+  border-color: rgba(216, 180, 254, 0.2) !important;
+}
+.tactile-credit-card {
+  background: linear-gradient(135deg, #1f1638 0%, #311d5c 48%, #4c1d63 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 30px -12px rgba(49, 29, 92, 0.55);
+  border: 1px solid rgba(216, 180, 254, 0.24);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.tactile-credit-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 18px 34px -12px rgba(76, 29, 99, 0.62);
+}
+.tactile-credit-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 38%, transparent 60%);
+  pointer-events: none;
+}
+.credit-emv-chip {
+  width: 26px;
+  height: 19px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #fef3c7 100%);
+  box-shadow: inset 0 0 0 1px rgba(120, 53, 15, 0.25), 0 1px 3px rgba(0, 0, 0, 0.25);
+  position: relative;
+}
+.credit-emv-chip::after {
+  content: "";
+  position: absolute;
+  inset: 4px 5px;
+  border: 1px solid rgba(120, 53, 15, 0.32);
+  border-radius: 2px;
+}
+.asset-capsule-tile {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 253, 0.95) 100%);
+  border: 1px solid rgba(251, 207, 232, 0.78);
+  box-shadow: 0 6px 18px -10px rgba(236, 72, 153, 0.16);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.asset-capsule-tile:hover {
+  transform: translateY(-1px);
+  border-color: rgba(244, 114, 182, 0.45);
+  box-shadow: 0 10px 22px -10px rgba(236, 72, 153, 0.24);
+}
+.phone-dark .asset-capsule-tile {
+  background: linear-gradient(180deg, rgba(44, 30, 68, 0.9) 0%, rgba(34, 22, 56, 0.94) 100%) !important;
+  border-color: rgba(216, 180, 254, 0.18) !important;
+  box-shadow: 0 8px 20px -10px rgba(8, 3, 18, 0.55) !important;
 }
 @keyframes navIconPop {
   0% { transform: scale(0.86) translateY(1px); }
@@ -3558,39 +3639,39 @@ ${quickPresets.map(p => `
 </div>
 </div>
 
-<div class="space-y-1.5">
+<div class="space-y-2">
 <div class="flex items-center justify-between px-1">
-<span class="text-[11px] font-bold text-slate-400 tracking-wider">資產微膠囊</span>
-<button type="button" id="qaAiBtn" class="text-[11px] font-bold text-emerald-700 hover:underline">✨ AI 選股顧問 →</button>
+<span class="text-[11px] font-extrabold text-slate-500 tracking-wider flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>資產微膠囊</span>
+<button type="button" id="qaAiBtn" class="tap-scale text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 text-emerald-700 transition">✨ AI 選股顧問 →</button>
 </div>
-<div class="grid grid-cols-2 rounded-[20px] bg-white/95 border border-pink-100/80 card-soft overflow-hidden">
-<button type="button" id="nwCashCardBtn" class="tap-scale text-left px-3.5 py-2.5 border-r border-b border-pink-100/60 hover:bg-pink-50/30 transition space-y-0.5">
-<div class="flex items-center justify-between gap-1 text-[10px] font-medium text-slate-400">
-<span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
-<span class="font-semibold text-emerald-600 tabular-nums">${state.accounts.length} 戶 · ${cashRatioPct}%</span>
+<div class="grid grid-cols-2 gap-2.5">
+<button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
+<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 tabular-nums shrink-0">${state.accounts.length}戶 · ${cashRatioPct}%</span>
 </div>
-<div class="text-[15px] font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(cashTotal, base)}</div>
+<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(cashTotal, base)}</div>
 </button>
-<button type="button" id="nwStockCardBtn" class="tap-scale text-left px-3.5 py-2.5 border-b border-pink-100/60 hover:bg-pink-50/30 transition space-y-0.5">
-<div class="flex items-center justify-between gap-1 text-[10px] font-medium text-slate-400">
-<span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
-<span class="font-bold tabular-nums ${pnlPositive ? 'text-emerald-600' : 'text-rose-500'}">${pnlPositive ? '+' : ''}${formatMoney(portfolioPnL, base)}</span>
+<button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
+<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${pnlPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'}">${pnlPositive ? '+' : ''}${formatMoney(portfolioPnL, base)}</span>
 </div>
-<div class="text-[15px] font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(portfolioTotal, base)}</div>
+<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(portfolioTotal, base)}</div>
 </button>
-<button type="button" id="nwGoalCardBtn" class="tap-scale text-left px-3.5 py-2.5 border-r border-pink-100/60 hover:bg-pink-50/30 transition space-y-0.5">
-<div class="flex items-center justify-between gap-1 text-[10px] font-medium text-slate-400">
-<span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
-<span class="font-semibold text-amber-600 tabular-nums">${(state.goals || []).length} 個 · ${goalsAvgPct}%</span>
+<button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
+<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 tabular-nums shrink-0">${(state.goals || []).length}個 · ${goalsAvgPct}%</span>
 </div>
-<div class="text-[15px] font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(goalsSavedTotal, base)}</div>
+<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(goalsSavedTotal, base)}</div>
 </button>
-<button type="button" id="openLiabilityHeroBtn" class="tap-scale text-left px-3.5 py-2.5 hover:bg-pink-50/30 transition space-y-0.5">
-<div class="flex items-center justify-between gap-1 text-[10px] font-medium text-slate-400">
-<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-5 h-5 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>信用卡負債</span>
-<span class="font-semibold tabular-nums whitespace-nowrap truncate ${debtToCashPct >= 50 ? 'text-rose-600' : 'text-slate-400'}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `佔現金 ${debtToCashPct}%`) : '無負債 ✨'}</span>
+<button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
+<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>信用卡負債</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap truncate ${debtToCashPct >= 50 ? 'bg-rose-50 text-rose-600' : (totalLiabilities <= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500')}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `佔 ${debtToCashPct}%`) : '零負債 ✨'}</span>
 </div>
-<div class="text-[15px] font-extrabold text-rose-600 tabular-nums tracking-tight truncate">-${formatMoney(totalLiabilities, base)}</div>
+<div class="text-base font-extrabold ${totalLiabilities > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums tracking-tight truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
 </button>
 </div>
 </div>
@@ -3688,12 +3769,12 @@ extraItems.push(`
 </div>`);
 }
 return `
-<div class="rounded-full bg-white/95 border border-pink-100/85 px-3.5 py-2 card-soft flex items-center justify-between gap-2">
+<div class="rounded-[20px] bg-white/95 border border-pink-100/85 px-3.5 py-2.5 card-soft flex items-center justify-between gap-2.5">
 <div class="flex items-center gap-2 min-w-0">
-<span class="w-1.5 h-1.5 rounded-full ${severityDot} shrink-0"></span>
-<div class="text-[11px] text-slate-600 truncate"><span class="font-bold text-slate-900">提醒 · </span>${adviceText}</div>
+<span class="w-2 h-2 rounded-full ${severityDot} ring-4 ring-pink-100/60 shrink-0"></span>
+<div class="text-[11px] text-slate-600 truncate"><span class="font-extrabold text-slate-900">布可提醒 · </span>${adviceText}</div>
 </div>
-<button type="button" data-nw-advice-action="${actionKind}" class="tap-scale shrink-0 px-2.5 py-0.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 text-[10px] font-bold whitespace-nowrap transition">${actionText}</button>
+<button type="button" data-nw-advice-action="${actionKind}" class="tap-scale shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 border border-pink-200/70 text-pink-600 text-[10px] font-bold whitespace-nowrap transition">${actionText}</button>
 </div>
 `;
 })()}
@@ -3702,72 +3783,113 @@ return `
 <div class="md:col-span-5 space-y-4 min-w-0">
 ${topGoalHtml}
 ${mods.showWallets !== false ? `
-<div>
-<div class="flex items-center justify-between mb-1.5 px-0.5">
-<h2 class="text-xs font-bold text-slate-700">帳戶與卡片</h2>
-<div class="flex items-center gap-2">
-<button type="button" id="openAddAccountModalBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">+ 銀行帳戶</button>
-<button type="button" id="openLiabilityLinkBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 transition">信用卡與負債</button>
+<section class="wallets-panel-shell rounded-[26px] p-3.5 card-soft space-y-3">
+<div class="flex items-center justify-between gap-2 px-0.5">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-7 h-7 rounded-xl bg-gradient-to-br from-pink-100 to-purple-100 text-pink-600 flex items-center justify-center shrink-0 shadow-2xs">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+</span>
+<div class="min-w-0">
+<h2 class="text-xs font-extrabold text-slate-800 leading-tight">帳戶與信用卡</h2>
+<div class="text-[10px] text-slate-400 tabular-nums">${state.accounts.length} 個帳戶 · ${(state.creditCards || []).length} 張卡片</div>
 </div>
 </div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" id="openAddAccountModalBtn" class="tap-scale text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 text-emerald-700 transition whitespace-nowrap">+ 帳戶</button>
+<button type="button" id="openLiabilityLinkBtn" class="tap-scale text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200/70 text-rose-600 transition whitespace-nowrap">信用卡／負債</button>
+</div>
+</div>
+
 <div class="flex gap-2.5 overflow-x-auto snap-x no-scrollbar pb-1 md:grid md:grid-cols-2 md:overflow-visible">
 ${state.accounts.map(acc => {
 const eq = acc.currency !== base ? convertCurrency(acc.balance, acc.currency, base) : null;
 const accValBase = convertCurrency(acc.balance, acc.currency, base);
-const sharePct = cashTotal > 0 ? Math.round((accValBase / cashTotal) * 100) : 0;
+const sharePct = cashTotal > 0 ? Math.max(0, Math.min(100, Math.round((accValBase / cashTotal) * 100))) : 0;
+const toneKey = ['pink', 'emerald', 'blue', 'amber', 'slate'].includes(acc.color) ? acc.color : 'pink';
 const cardTheme = ({
-pink: { bg: 'from-[#fff0f6] via-[#fff7fb] to-[#f8f0ff]', border: 'border-pink-200/80', badge: 'bg-pink-100/80 text-pink-600', accent: 'text-pink-500', bar: 'from-pink-400 to-purple-400' },
-emerald: { bg: 'from-[#ecfdf5] via-[#f5fefb] to-[#effcf6]', border: 'border-emerald-200/80', badge: 'bg-emerald-100/80 text-emerald-700', accent: 'text-emerald-600', bar: 'from-emerald-400 to-teal-500' },
-blue: { bg: 'from-[#eff6ff] via-[#f5f9ff] to-[#eef2ff]', border: 'border-sky-200/80', badge: 'bg-sky-100/80 text-sky-700', accent: 'text-indigo-500', bar: 'from-sky-400 to-indigo-500' },
-amber: { bg: 'from-[#fffbeb] via-[#fffdf4] to-[#fff5f2]', border: 'border-amber-200/80', badge: 'bg-amber-100/80 text-amber-700', accent: 'text-amber-600', bar: 'from-amber-400 to-rose-400' },
-slate: { bg: 'from-[#f8fafc] via-white to-[#f1f5f9]', border: 'border-slate-200', badge: 'bg-slate-200/80 text-slate-700', accent: 'text-slate-600', bar: 'from-slate-600 to-slate-800' }
-})[acc.color || 'pink'] || { bg: 'from-[#fff0f6] via-[#fff7fb] to-[#f8f0ff]', border: 'border-pink-200/80', badge: 'bg-pink-100/80 text-pink-600', accent: 'text-pink-500', bar: 'from-pink-400 to-purple-400' };
-const singleSpan = state.accounts.length === 1 ? ((state.creditCards && state.creditCards.length) ? 'w-56 md:w-auto md:col-span-2' : 'w-full md:col-span-2') : 'w-52 md:w-auto';
+pink: { bg: 'from-[#fff0f7] via-[#fff8fc] to-[#f7efff]', border: 'border-pink-200/80', badge: 'bg-pink-100/90 text-pink-600', accent: 'text-pink-600', bar: 'from-pink-400 to-purple-400', orb: 'bg-pink-300/25' },
+emerald: { bg: 'from-[#ecfdf5] via-[#f5fefb] to-[#e9fbf3]', border: 'border-emerald-200/80', badge: 'bg-emerald-100/90 text-emerald-700', accent: 'text-emerald-600', bar: 'from-emerald-400 to-teal-500', orb: 'bg-emerald-300/25' },
+blue: { bg: 'from-[#eff6ff] via-[#f5f9ff] to-[#ebefff]', border: 'border-sky-200/80', badge: 'bg-sky-100/90 text-sky-700', accent: 'text-indigo-600', bar: 'from-sky-400 to-indigo-500', orb: 'bg-sky-300/25' },
+amber: { bg: 'from-[#fffbeb] via-[#fffdf4] to-[#fff3ee]', border: 'border-amber-200/80', badge: 'bg-amber-100/90 text-amber-700', accent: 'text-amber-600', bar: 'from-amber-400 to-rose-400', orb: 'bg-amber-300/25' },
+slate: { bg: 'from-[#f8fafc] via-white to-[#eef2f6]', border: 'border-slate-200/90', badge: 'bg-slate-200/85 text-slate-700', accent: 'text-slate-600', bar: 'from-slate-500 to-slate-700', orb: 'bg-slate-300/25' }
+})[toneKey];
+const singleSpan = state.accounts.length === 1 ? 'w-full md:col-span-2' : 'w-[228px] md:w-auto';
 return `
-<button type="button" data-open-account="${acc.id}" class="tactile-bank-card tap-scale snap-start shrink-0 ${singleSpan} relative overflow-hidden text-left bg-gradient-to-br ${cardTheme.bg} rounded-[24px] border ${cardTheme.border} p-4 hover:border-pink-300 transition flex flex-col justify-between gap-2.5">
-<div class="bank-card-orb pointer-events-none absolute -right-5 -bottom-5 w-20 h-20 rounded-full blur-lg"></div>
-<div class="pointer-events-none absolute right-3.5 bottom-3 text-pink-300/40 text-sm">✦</div>
+<button type="button" data-open-account="${acc.id}" class="tactile-bank-card bank-tone-${toneKey} tap-scale snap-start shrink-0 ${singleSpan} relative overflow-hidden text-left bg-gradient-to-br ${cardTheme.bg} rounded-[22px] border ${cardTheme.border} p-3.5 hover:border-pink-300 transition flex flex-col justify-between gap-2.5">
+<div class="bank-card-orb ${cardTheme.orb} pointer-events-none absolute -right-6 -bottom-6 w-24 h-24 rounded-full blur-xl"></div>
+<div class="pointer-events-none absolute right-3.5 top-10 text-pink-300/35 text-xs">✦</div>
 <div class="flex items-center justify-between gap-1.5 relative z-10">
-<div class="flex items-center gap-2 min-w-0">
-<span class="w-7 h-7 rounded-xl ${cardTheme.badge} flex items-center justify-center shrink-0 shadow-xs">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-7 h-7 rounded-xl ${cardTheme.badge} flex items-center justify-center shrink-0 shadow-2xs">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h4"/><path d="M6 14h2"/><circle cx="17" cy="13" r="1.5"/></svg>
 </span>
 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/85 border border-white text-slate-600 shadow-2xs whitespace-nowrap shrink-0">${flagMap[acc.currency] || ''} ${acc.currency}</span>
 </div>
-<span class="text-[10px] font-bold ${cardTheme.accent} bg-white/75 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
+<span class="text-[10px] font-bold ${cardTheme.accent} bg-white/80 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
 </div>
 <div class="relative z-10">
-<div class="text-xl font-extrabold text-slate-900 tabular-nums tracking-tight leading-tight">${formatMoney(acc.balance, acc.currency)}</div>
-${eq !== null ? `<div class="text-[10px] text-slate-400 tabular-nums mt-0.5">≈ ${formatMoney(eq, base)}</div>` : ''}
+<div class="text-[11px] text-slate-500 font-bold truncate">${acc.bank ? `${acc.bank} · ` : ''}${acc.name}</div>
+<div class="text-[21px] font-extrabold text-slate-900 tabular-nums tracking-tight leading-snug mt-0.5 truncate">${formatMoney(acc.balance, acc.currency)}</div>
+${eq !== null ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(eq, base)}</div>` : ''}
 </div>
-<div class="flex items-center justify-between gap-2 pt-0.5 relative z-10">
-<span class="text-[11px] text-slate-700 font-bold truncate">${acc.bank ? `${acc.bank} · ` : ''}${acc.name}</span>
-<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-white/85 text-slate-500 tabular-nums shrink-0">現金 ${sharePct}%</span>
+<div class="space-y-1 relative z-10">
+<div class="flex items-center justify-between text-[9px] font-bold text-slate-400 tabular-nums">
+<span>現金佔比</span>
+<span class="${cardTheme.accent}">${sharePct}%</span>
+</div>
+<div class="h-1.5 w-full rounded-full bg-white/75 overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r ${cardTheme.bar} transition-all" style="width:${Math.max(sharePct > 0 ? 6 : 0, sharePct)}%"></div>
+</div>
 </div>
 </button>`;
 }).join('')}
+</div>
+
+${(state.creditCards && state.creditCards.length) ? `
+<div class="space-y-2 pt-0.5">
+<div class="flex items-center justify-between px-0.5">
+<span class="text-[10px] font-extrabold text-slate-400 tracking-wider">💳 信用卡帳單</span>
+<span class="text-[10px] font-bold text-slate-400 tabular-nums">共 ${state.creditCards.length} 張</span>
+</div>
+<div class="flex gap-2.5 overflow-x-auto snap-x no-scrollbar pb-0.5 md:grid md:grid-cols-1 md:overflow-visible">
 ${state.creditCards.map(cc => {
 const utilPct = cc.limit > 0 ? Math.min(100, Math.round((cc.used / cc.limit) * 100)) : 0;
-return `
-<div class="snap-start shrink-0 w-56 md:w-auto md:col-span-2 bg-gradient-to-br from-slate-800 via-indigo-900 to-purple-900 text-white rounded-[20px] p-3.5 shadow-sm flex flex-col justify-between gap-2">
-<div class="flex items-center justify-between gap-1">
-<button type="button" data-open-card="${cc.id}" class="text-[11px] font-semibold text-indigo-100 hover:underline truncate">${cc.bank} •••• ${cc.last4}</button>
-<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 font-semibold shrink-0">${cc.dueDay || 5}日還款</span>
-</div>
-<div>
-<div class="flex items-end justify-between gap-2">
-<div class="min-w-0 flex-1">
-${(() => {
+const availLimit = Math.max(0, (Number(cc.limit) || 0) - (Number(cc.used) || 0));
 const sp = getCardCycleSplit(cc);
-return `<div class="text-[10px] text-indigo-200 truncate">本期應繳 ${formatMoney(sp.billed, cc.currency)}</div>
-<div class="text-sm font-extrabold tabular-nums truncate">${formatMoney(cc.used, cc.currency)}</div>
-${sp.unbilled > 0 ? `<div class="text-[9px] text-indigo-200/90 tabular-nums truncate">未出帳 ${formatMoney(sp.unbilled, cc.currency)}</div>` : ''}`;
-})()}
+const ccWidthCls = state.creditCards.length === 1 ? 'w-full' : 'w-[264px] md:w-auto';
+return `
+<div class="tactile-credit-card snap-start shrink-0 ${ccWidthCls} relative overflow-hidden text-white rounded-[22px] p-4 flex flex-col justify-between gap-3">
+<div class="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-pink-500/20 blur-2xl"></div>
+<div class="pointer-events-none absolute -left-8 -bottom-10 w-28 h-28 rounded-full bg-indigo-400/20 blur-2xl"></div>
+<div class="flex items-center justify-between gap-2 relative z-10">
+<button type="button" data-open-card="${cc.id}" class="flex items-center gap-2 min-w-0 text-left group">
+<span class="credit-emv-chip shrink-0"></span>
+<div class="min-w-0">
+<div class="text-xs font-extrabold text-white group-hover:underline truncate">${cc.bank || '信用卡'}${cc.name ? ` · ${cc.name}` : ''}</div>
+<div class="text-[10px] text-indigo-200/85 font-mono tracking-widest">•••• ${cc.last4 || '0000'}</div>
 </div>
-${cc.used > 0 ? `<button type="button" data-pay-card="${cc.id}" class="tap-scale shrink-0 whitespace-nowrap px-3 py-1 rounded-full bg-white/25 hover:bg-white/35 border border-white/25 text-white text-[10px] font-bold transition">繳清</button>` : `<button type="button" data-open-card="${cc.id}" class="tap-scale shrink-0 whitespace-nowrap px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-[10px] font-semibold transition">管理</button>`}
+</button>
+<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur border border-white/15 font-bold text-pink-100 shrink-0">每月 ${cc.dueDay || 5} 日還款</span>
 </div>
-<div class="h-1.5 w-full rounded-full bg-white/15 mt-2 overflow-hidden">
-<div class="h-full rounded-full bg-gradient-to-r from-amber-300 to-rose-400" style="width:${utilPct}%"></div>
+
+<div class="flex items-end justify-between gap-3 relative z-10">
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5 text-[10px] text-indigo-200/90 flex-wrap">
+<span>本期應繳 ${formatMoney(sp.billed, cc.currency)}</span>
+${sp.unbilled > 0 ? `<span class="opacity-60">·</span><span class="text-pink-200/90">未出帳 ${formatMoney(sp.unbilled, cc.currency)}</span>` : ''}
+</div>
+<div class="text-[22px] font-extrabold tabular-nums tracking-tight leading-tight mt-0.5 truncate">${formatMoney(cc.used, cc.currency)}</div>
+</div>
+${cc.used > 0 ? `<button type="button" data-pay-card="${cc.id}" class="tap-scale shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 hover:opacity-95 text-white text-[11px] font-extrabold shadow-sm transition">立即繳清</button>` : `<button type="button" data-open-card="${cc.id}" class="tap-scale shrink-0 whitespace-nowrap px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[10px] font-bold transition">卡片管理</button>`}
+</div>
+
+<div class="space-y-1 relative z-10">
+<div class="flex items-center justify-between text-[9px] font-semibold text-indigo-200/90 tabular-nums">
+<span>額度使用 ${utilPct}%</span>
+<span>可用 ${formatMoney(availLimit, cc.currency)}</span>
+</div>
+<div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+<div class="h-full rounded-full ${utilPct >= 75 ? 'bg-gradient-to-r from-rose-400 to-amber-300' : 'bg-gradient-to-r from-pink-300 via-fuchsia-300 to-amber-200'} transition-all" style="width:${Math.max(utilPct > 0 ? 4 : 0, utilPct)}%"></div>
 </div>
 </div>
 </div>`;
@@ -3775,11 +3897,13 @@ ${cc.used > 0 ? `<button type="button" data-pay-card="${cc.id}" class="tap-scale
 </div>
 </div>
 ` : ''}
+</section>
+` : ''}
 ${mods.showRecent !== false ? `
-<div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-4 card-soft">
-<div class="flex items-center justify-between mb-1">
-<span class="text-xs font-bold text-slate-800">最近動態</span>
-<button type="button" data-go-tab="ledger" class="text-[11px] font-semibold text-pink-600 hover:underline">查看帳本 &gt;</button>
+<div class="bg-white/95 rounded-[26px] border border-pink-100/85 p-4 card-soft">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>最近動態</span>
+<button type="button" data-go-tab="ledger" class="text-[11px] font-bold text-pink-600 hover:underline">查看帳本 &gt;</button>
 </div>
 <div>${recentTxHtml || `<div class="py-5 text-center space-y-2"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-12 h-12 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">還沒有紀錄，點上方「記一筆」或「澳門快記」開始吧</div></div>`}</div>
 </div>
