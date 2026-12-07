@@ -8493,9 +8493,14 @@ const cloudStatusMsg = document.getElementById('cloudStatusMsg');
 const cloudLastSyncBadge = document.getElementById('cloudLastSyncBadge');
 function loadCloudCfg() {
 try {
-return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+const raw = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+return {
+autoSync: raw.autoSync !== undefined ? !!raw.autoSync : true,
+autoPull: raw.autoPull !== undefined ? !!raw.autoPull : true,
+...raw
+};
 } catch (err) {
-return {};
+return { autoSync: true, autoPull: true };
 }
 }
 function saveCloudCfg(cfg) {
@@ -8514,8 +8519,8 @@ fillUnifiedApiInputs();
 const cfg = loadCloudCfg();
 document.getElementById('gistTokenInput').value = cfg.token || '';
 document.getElementById('gistIdInput').value = cfg.gistId || '';
-document.getElementById('cloudAutoSyncToggle').checked = !!cfg.autoSync;
-document.getElementById('cloudAutoPullToggle').checked = !!cfg.autoPull;
+document.getElementById('cloudAutoSyncToggle').checked = cfg.autoSync !== false;
+document.getElementById('cloudAutoPullToggle').checked = cfg.autoPull !== false;
 cloudLastSyncBadge.textContent = cfg.lastSync ? `上次：${cfg.lastSync}` : '尚未同步';
 cloudStatusMsg.classList.add('hidden');
 cloudModal.classList.remove('hidden');
@@ -8523,17 +8528,24 @@ if (window.lucide) window.lucide.createIcons();
 };
 let autoSyncTimer = null;
 let isPullingCloud = false;
+let isPushingCloud = false;
 window.scheduleCloudAutoSync = () => {
 if (isPullingCloud) return;
 const cfg = loadCloudCfg();
-if (!cfg.autoSync || !cfg.token || !cfg.gistId) return;
+if (cfg.autoSync === false || !cfg.token || !cfg.gistId) return;
 clearTimeout(autoSyncTimer);
 autoSyncTimer = setTimeout(async () => {
+autoSyncTimer = null;
+const latestCfg = loadCloudCfg();
+if (latestCfg.autoSync === false || !latestCfg.token || !latestCfg.gistId) return;
+isPushingCloud = true;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(true);
 try {
-const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+const res = await fetch(`https://api.github.com/gists/${latestCfg.gistId}`, {
 method: 'PATCH',
+cache: 'no-store',
 headers: {
-'Authorization': `Bearer ${cfg.token}`,
+'Authorization': `Bearer ${latestCfg.token}`,
 'Accept': 'application/vnd.github+json',
 'Content-Type': 'application/json'
 },
@@ -8542,12 +8554,56 @@ files: { 'buckme_data.json': { content: JSON.stringify(pickPersistable(state), n
 })
 });
 if (res.ok) {
+const data = await res.json();
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...cfg, lastSync: nowStr });
-if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+saveCloudCfg({ ...latestCfg, lastSync: nowStr, lastRemoteUpdatedAt: data.updated_at || latestCfg.lastRemoteUpdatedAt || '' });
 }
 } catch (err) {}
-}, 2500);
+finally {
+isPushingCloud = false;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+}
+}, 1200);
+};
+window.pullCloudLatest = async (opts = {}) => {
+const { force = false, silent = true } = opts;
+if (isPullingCloud || isPushingCloud || autoSyncTimer) return false;
+const cfg = loadCloudCfg();
+if (!cfg.token || !cfg.gistId) return false;
+if (!force && cfg.autoPull === false) return false;
+if (!silent && window.updateHeroSyncBadge) window.updateHeroSyncBadge(true);
+try {
+isPullingCloud = true;
+const res = await fetch(`https://api.github.com/gists/${cfg.gistId}?_t=${Date.now()}`, {
+cache: 'no-store',
+headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+});
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+const remoteUpdated = data.updated_at || '';
+if (!force && remoteUpdated && cfg.lastRemoteUpdatedAt && remoteUpdated === cfg.lastRemoteUpdatedAt) {
+isPullingCloud = false;
+if (!silent && window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+return false;
+}
+const fileObj = data.files && data.files['buckme_data.json'];
+if (fileObj && fileObj.content) {
+const parsed = JSON.parse(fileObj.content);
+PERSIST_KEYS.forEach(k => { if (parsed[k] !== undefined) state[k] = parsed[k]; });
+}
+const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+saveCloudCfg({ ...cfg, lastSync: nowStr, lastRemoteUpdatedAt: remoteUpdated });
+renderApp();
+isPullingCloud = false;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+showToast(silent ? `☁️ 已自動同步雲端更新 (${nowStr})` : `☁️ 已與雲端同步完成 (${nowStr})`);
+return true;
+} catch (err) {
+isPullingCloud = false;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+if (!silent) showToast('雲端同步失敗，請檢查網路或金鑰設定');
+return false;
+}
 };
 window.updateHeroSyncBadge = (syncing = false) => {
 const el = document.getElementById('heroCloudSyncBtn');
@@ -8568,29 +8624,7 @@ if (!cfg.token || !cfg.gistId) {
 if (window.openCloudModalFromTab) window.openCloudModalFromTab();
 return;
 }
-if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(true);
-try {
-isPullingCloud = true;
-const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
-headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
-});
-if (!res.ok) throw new Error('HTTP ' + res.status);
-const data = await res.json();
-const fileObj = data.files && data.files['buckme_data.json'];
-if (fileObj && fileObj.content) {
-const parsed = JSON.parse(fileObj.content);
-PERSIST_KEYS.forEach(k => { if (parsed[k] !== undefined) state[k] = parsed[k]; });
-}
-const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...cfg, lastSync: nowStr });
-isPullingCloud = false;
-showToast(`☁️ 已與雲端同步完成 (${nowStr})`);
-renderApp();
-} catch (err) {
-isPullingCloud = false;
-if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
-showToast('雲端同步失敗，請檢查網路或金鑰設定');
-}
+await window.pullCloudLatest({ force: true, silent: false });
 };
 document.getElementById('cloudAutoSyncToggle').addEventListener('change', e => {
 const cfg = loadCloudCfg();
@@ -8606,7 +8640,7 @@ document.getElementById('cloudAutoPullToggle').addEventListener('change', e => {
 const cfg = loadCloudCfg();
 cfg.autoPull = e.target.checked;
 saveCloudCfg(cfg);
-showToast(cfg.autoPull ? '已開啟啟動時自動從雲端拉取' : '已關閉啟動自動拉取');
+showToast(cfg.autoPull ? '已開啟自動從雲端拉取最新帳本' : '已關閉雲端自動拉取');
 });
 document.getElementById('closeCloudModalBtn').addEventListener('click', () => {
 cloudModal.classList.add('hidden');
@@ -8614,6 +8648,8 @@ cloudModal.classList.add('hidden');
 document.getElementById('cloudUploadBtn').addEventListener('click', async () => {
 const token = document.getElementById('gistTokenInput').value.trim();
 let gistId = document.getElementById('gistIdInput').value.trim();
+const autoSync = document.getElementById('cloudAutoSyncToggle').checked;
+const autoPull = document.getElementById('cloudAutoPullToggle').checked;
 if (!token) {
 setCloudStatus('請先輸入 GitHub Personal Access Token（需具備 gist 權限）', true);
 return;
@@ -8633,6 +8669,7 @@ const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.git
 const method = gistId ? 'PATCH' : 'POST';
 const res = await fetch(url, {
 method,
+cache: 'no-store',
 headers: {
 'Authorization': `Bearer ${token}`,
 'Accept': 'application/vnd.github+json',
@@ -8645,8 +8682,9 @@ const data = await res.json();
 gistId = data.id;
 document.getElementById('gistIdInput').value = gistId;
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...loadCloudCfg(), token, gistId, lastSync: nowStr });
+saveCloudCfg({ ...loadCloudCfg(), token, gistId, autoSync, autoPull, lastSync: nowStr, lastRemoteUpdatedAt: data.updated_at || '' });
 cloudLastSyncBadge.textContent = `上次：${nowStr}`;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
 setCloudStatus(`同步成功！Gist ID：${gistId}`);
 showToast('已成功上傳帳本至雲端');
 } catch (err) {
@@ -8656,13 +8694,17 @@ setCloudStatus('雲端連線失敗，請確認 Token 權限、Gist ID 與網路�
 document.getElementById('cloudDownloadBtn').addEventListener('click', async () => {
 const token = document.getElementById('gistTokenInput').value.trim();
 const gistId = document.getElementById('gistIdInput').value.trim();
+const autoSync = document.getElementById('cloudAutoSyncToggle').checked;
+const autoPull = document.getElementById('cloudAutoPullToggle').checked;
 if (!token || !gistId) {
 setCloudStatus('請輸入 GitHub Token 與 Gist ID 以拉取雲端帳本', true);
 return;
 }
 setCloudStatus('正在從雲端拉取資料...', false);
 try {
-const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+isPullingCloud = true;
+const res = await fetch(`https://api.github.com/gists/${gistId}?_t=${Date.now()}`, {
+cache: 'no-store',
 headers: {
 'Authorization': `Bearer ${token}`,
 'Accept': 'application/vnd.github+json'
@@ -8677,12 +8719,15 @@ PERSIST_KEYS.forEach(k => {
 if (parsed[k] !== undefined) state[k] = parsed[k];
 });
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...loadCloudCfg(), token, gistId, lastSync: nowStr });
+saveCloudCfg({ ...loadCloudCfg(), token, gistId, autoSync, autoPull, lastSync: nowStr, lastRemoteUpdatedAt: data.updated_at || '' });
 cloudLastSyncBadge.textContent = `上次：${nowStr}`;
+renderApp();
+isPullingCloud = false;
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
 setCloudStatus('已從雲端還原最新帳本資料！');
 showToast('已從雲端拉取並更新帳本');
-renderApp();
 } catch (err) {
+isPullingCloud = false;
 setCloudStatus('拉取失敗，請確認 Gist ID 與 Token 是否正確', true);
 }
 });
@@ -10025,27 +10070,8 @@ window.fetchLiveStocks(false);
 }
 }, 350);
 (async () => {
-const cfg = loadCloudCfg();
-if (cfg.autoPull && cfg.token && cfg.gistId) {
-try {
-const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
-headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
-});
-if (!res.ok) return;
-const data = await res.json();
-const content = data?.files?.['buckme_data.json']?.content;
-if (!content) return;
-const parsed = JSON.parse(content);
-isPullingCloud = true;
-PERSIST_KEYS.forEach(k => { if (parsed[k] !== undefined) state[k] = parsed[k]; });
-const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-saveCloudCfg({ ...cfg, lastSync: nowStr });
-renderApp();
-isPullingCloud = false;
-showToast('☁️ 已自動同步雲端最新帳本');
-} catch (err) {
-isPullingCloud = false;
-}
+if (typeof window.pullCloudLatest === 'function') {
+await window.pullCloudLatest({ force: false, silent: true });
 }
 })();
 try {
@@ -10220,8 +10246,23 @@ splashEl.addEventListener('click', dismissSplash);
 setTimeout(dismissSplash, 900);
 }
 setInterval(() => syncAutoNightMode(false), 60000);
+setInterval(() => {
+if (!document.hidden && typeof window.pullCloudLatest === 'function') {
+window.pullCloudLatest({ force: false, silent: true });
+}
+}, 20000);
 document.addEventListener('visibilitychange', () => {
-if (!document.hidden) syncAutoNightMode(false);
+if (!document.hidden) {
+syncAutoNightMode(false);
+if (typeof window.pullCloudLatest === 'function') {
+window.pullCloudLatest({ force: false, silent: true });
+}
+}
+});
+window.addEventListener('focus', () => {
+if (typeof window.pullCloudLatest === 'function') {
+window.pullCloudLatest({ force: false, silent: true });
+}
 });
 } catch (err) {}
 });
