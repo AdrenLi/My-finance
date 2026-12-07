@@ -2511,6 +2511,31 @@ return true;
 return false;
 }
 const STORAGE_KEY = 'buckme_wealth_state_v1';
+const CLOUD_CFG_KEY = 'flowwealth_cloud_sync_v1';
+const GEMINI_CFG_KEY = 'buckme_gemini_key_v1';
+const FINNHUB_CFG_KEY = 'buckme_finnhub_key_v1';
+const TWELVE_CFG_KEY = 'buckme_twelve_key_v1';
+const EXPENSE_CATEGORIES = ['餐飲美食', '交通出行', '日常購物', '居住帳單', '娛樂休閒'];
+const INCOME_CATEGORIES = ['薪資收入', '投資股息', '兼職獎金', '其他收入'];
+function launchSparkleBurst(cx, cy) {
+const emojis = ['✨', '🌸', '💫', '⭐', '💖'];
+const x0 = cx || window.innerWidth / 2;
+const y0 = cy || window.innerHeight * 0.42;
+for (let i = 0; i < 12; i++) {
+const el = document.createElement('span');
+el.className = 'buckme-sparkle';
+el.textContent = emojis[i % emojis.length];
+const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.3);
+const dist = 42 + Math.random() * 58;
+el.style.left = x0 + 'px';
+el.style.top = y0 + 'px';
+el.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+el.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 20) + 'px');
+document.body.appendChild(el);
+setTimeout(() => el.remove(), 800);
+}
+}
+window.launchSparkleBurst = launchSparkleBurst;
 function idbOpen() {
 return new Promise((resolve, reject) => {
 try {
@@ -7206,7 +7231,7 @@ const heroWishBtn = document.getElementById('heroWishGotoBtn');
 if (heroWishBtn) {
 heroWishBtn.addEventListener('click', () => {
 state.portfolioSubTab = 'goals';
-setTab('portfolio');
+state.activeTab = 'portfolio'; renderApp();
 });
 }
 }
@@ -8506,6 +8531,10 @@ return { autoSync: true, autoPull: true };
 function saveCloudCfg(cfg) {
 try {
 localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+idbOpen().then(db => {
+const tx = db.transaction('kv', 'readwrite');
+tx.objectStore('kv').put(cfg, CLOUD_CFG_KEY);
+}).catch(() => {});
 } catch (err) {}
 }
 function setCloudStatus(text, isError = false) {
@@ -9682,24 +9711,6 @@ state.privacyMode = nextPriv;
 showToast(state.theme.hideAmounts ? '已隱藏金額（隱私模式）' : '已顯示金額');
 renderApp();
 });
-function launchSparkleBurst(cx, cy) {
-const emojis = ['✨', '🌸', '💫', '⭐', '💖'];
-const x0 = cx || window.innerWidth / 2;
-const y0 = cy || window.innerHeight * 0.42;
-for (let i = 0; i < 12; i++) {
-const el = document.createElement('span');
-el.className = 'buckme-sparkle';
-el.textContent = emojis[i % emojis.length];
-const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.3);
-const dist = 42 + Math.random() * 58;
-el.style.left = x0 + 'px';
-el.style.top = y0 + 'px';
-el.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
-el.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 20) + 'px');
-document.body.appendChild(el);
-setTimeout(() => el.remove(), 800);
-}
-}
 const qDarkBtnEl = document.getElementById('quickDarkToggleBtn');
 if (qDarkBtnEl) {
 qDarkBtnEl.addEventListener('click', e => {
@@ -10070,6 +10081,21 @@ window.fetchLiveStocks(false);
 }
 }, 350);
 (async () => {
+try {
+if (!localStorage.getItem(CLOUD_CFG_KEY)) {
+const db = await idbOpen();
+const savedCfg = await new Promise(res => {
+const tx = db.transaction('kv', 'readonly');
+const req = tx.objectStore('kv').get(CLOUD_CFG_KEY);
+req.onsuccess = () => res(req.result || null);
+req.onerror = () => res(null);
+});
+if (savedCfg && savedCfg.token && savedCfg.gistId) {
+localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(savedCfg));
+if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
+}
+}
+} catch (e) {}
 if (typeof window.pullCloudLatest === 'function') {
 await window.pullCloudLatest({ force: false, silent: true });
 }
