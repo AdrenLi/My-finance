@@ -2755,7 +2755,7 @@ async function readGeminiErrorMessage(res) {
 let detail = '';
 try {
 const errJson = await res.json();
-detail = errJson?.error?.message || errJson?.message || '';
+detail = (typeof errJson?.error === 'string' ? errJson.error : (errJson?.error?.message || errJson?.message || ''));
 } catch (e) {
 try {
 const txt = (await res.text() || '').trim();
@@ -2766,58 +2766,54 @@ const isRegionBlocked = /location is not supported|not available in your|country
 const regionHint = isRegionBlocked ? '（目前連線地區受限，建議開啟 VPN 或設定雲端小秘書代理）' : '';
 return detail ? `HTTP ${res.status}：${detail}${regionHint}` : `HTTP ${res.status}`;
 }
-function isAppsScriptProxy(url) {
-return String(url || '').includes('script.google.com');
-}
 async function callGeminiGenerateContent(bodyObj, opts = {}) {
 const key = String(opts.key !== undefined ? opts.key : getGeminiKey()).trim();
 const proxy = String(opts.proxy !== undefined ? opts.proxy : getProxyUrl()).trim();
-const proxyPath = opts.proxyPath || '/gemini';
 const model = opts.model || 'gemini-3.8-flash';
 const timeoutMs = opts.timeoutMs || 12000;
-if (proxy && isAppsScriptProxy(proxy)) {
+if (proxy) {
 const parts = bodyObj?.contents?.[0]?.parts || [];
 const textPart = parts.find(p => p && typeof p.text === 'string');
 const imgPart = parts.find(p => p && p.inlineData);
-const gasPayload = {
+const proxyPayload = {
 prompt: opts.prompt !== undefined ? String(opts.prompt) : (textPart ? textPart.text : ''),
 imageBase64: opts.imageBase64 !== undefined ? String(opts.imageBase64) : (imgPart?.inlineData?.data || ''),
 mimeType: opts.mimeType !== undefined ? String(opts.mimeType) : (imgPart?.inlineData?.mimeType || ''),
 jsonMode: opts.jsonMode !== undefined ? !!opts.jsonMode : (bodyObj?.generationConfig?.responseMimeType === 'application/json')
 };
-const gasRes = await fetchWithTimeout(proxy, {
+const proxyRes = await fetchWithTimeout(proxy, {
 method: 'POST',
 redirect: 'follow',
 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-body: JSON.stringify(gasPayload)
+body: JSON.stringify(proxyPayload)
 }, Math.max(timeoutMs, 25000));
-if (!gasRes.ok) throw new Error(await readGeminiErrorMessage(gasRes));
-let gasData = null;
+if (!proxyRes.ok) throw new Error(await readGeminiErrorMessage(proxyRes));
+let proxyData = null;
 try {
-gasData = await gasRes.json();
+proxyData = await proxyRes.json();
 } catch (parseErr) {
-throw new Error('雲端小秘書回傳非 JSON 格式，請確認 Apps Script 已部署為「所有人」可存取');
+throw new Error('雲端小秘書回傳非 JSON 格式，請確認代理網址與部署權限設定正確');
 }
-if (gasData && gasData.ok === true) {
-const gasText = String(gasData.text || '');
+if (proxyData && proxyData.ok === true) {
+const proxyText = String(proxyData.text || '');
 return {
 ok: true,
 status: 200,
 json: async () => ({
 ok: true,
-text: gasText,
-reply: gasText,
-candidates: [{ content: { parts: [{ text: gasText }] } }]
+text: proxyText,
+reply: proxyText,
+candidates: [{ content: { parts: [{ text: proxyText }] } }]
 })
 };
 }
-throw new Error((gasData && gasData.error) ? String(gasData.error) : '雲端小秘書回傳錯誤');
+throw new Error((proxyData && proxyData.error) ? String(proxyData.error) : '雲端小秘書回傳錯誤');
+}
+if (!key) {
+throw new Error('尚未設定雲端小秘書網址或 Gemini API Key');
 }
 const bodyStr = JSON.stringify(bodyObj);
 const doReq = (url, headers) => fetchWithTimeout(url, { method: 'POST', headers, body: bodyStr }, timeoutMs);
-if (!key) {
-return doReq(`${proxy}${proxyPath}`, { 'Content-Type': 'application/json' });
-}
 const primaryUrl = getGeminiEndpoint(key, model);
 let res;
 let primaryErr = '';
