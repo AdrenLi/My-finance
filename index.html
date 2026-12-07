@@ -2735,12 +2735,12 @@ return (localStorage.getItem(GEMINI_CFG_KEY) || '').trim();
 return '';
 }
 }
-function getGeminiEndpoint(key, model = 'gemini-2.5-flash') {
+function getGeminiEndpoint(key, model = 'gemini-3.8-flash') {
 const k = String(key || '').trim();
 if (!k) return '';
 return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 }
-function getVertexExpressEndpoint(key, model = 'gemini-2.5-flash') {
+function getVertexExpressEndpoint(key, model = 'gemini-3.8-flash') {
 const k = String(key || '').trim();
 if (!k) return '';
 return `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`;
@@ -2773,7 +2773,7 @@ async function callGeminiGenerateContent(bodyObj, opts = {}) {
 const key = String(opts.key !== undefined ? opts.key : getGeminiKey()).trim();
 const proxy = String(opts.proxy !== undefined ? opts.proxy : getProxyUrl()).trim();
 const proxyPath = opts.proxyPath || '/gemini';
-const model = opts.model || 'gemini-2.5-flash';
+const model = opts.model || 'gemini-3.8-flash';
 const timeoutMs = opts.timeoutMs || 12000;
 if (proxy && isAppsScriptProxy(proxy)) {
 const parts = bodyObj?.contents?.[0]?.parts || [];
@@ -2787,6 +2787,7 @@ jsonMode: opts.jsonMode !== undefined ? !!opts.jsonMode : (bodyObj?.generationCo
 };
 const gasRes = await fetchWithTimeout(proxy, {
 method: 'POST',
+redirect: 'follow',
 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
 body: JSON.stringify(gasPayload)
 }, Math.max(timeoutMs, 25000));
