@@ -1648,7 +1648,7 @@ html, body {
 <span class="text-[10px] text-slate-400 hidden group-open:inline">收合</span>
 </summary>
 <div class="p-3 pt-1 space-y-2 border-t border-slate-200/70">
-<input id="geminiKeyInput" type="password" placeholder="Gemini API Key (AIzaSy...，用於收據辨識與深度對話)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
+<input id="geminiKeyInput" type="password" placeholder="Gemini / Vertex AI Key（支援 AIzaSy... 與 AQ....，登入後自動同步）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
 <input id="finnhubKeyInput" type="password" placeholder="Finnhub API Key（即時美股報價）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
 <input id="twelveKeyInput" type="password" placeholder="Twelve Data API Key（選填，52週高低與進階報價）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
 <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -2649,10 +2649,50 @@ if (!state.theme.nickname || !String(state.theme.nickname).trim()) state.theme.n
 }
 function getGeminiKey() {
 try {
-return localStorage.getItem(GEMINI_CFG_KEY) || '';
+return (localStorage.getItem(GEMINI_CFG_KEY) || '').trim();
 } catch (err) {
 return '';
 }
+}
+function getGeminiEndpoint(key, model = 'gemini-2.5-flash') {
+const k = String(key || '').trim();
+if (!k) return '';
+if (k.startsWith('AQ.')) {
+return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`;
+}
+return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`;
+}
+function getLocalApiKeysObj() {
+return {
+gemini: getGeminiKey(),
+finnhub: getFinnhubKey(),
+twelve: getTwelveKey()
+};
+}
+function applySyncedApiKeys(keys, allowClear = false) {
+if (!keys || typeof keys !== 'object') return false;
+let changed = false;
+const pairs = [
+['gemini', GEMINI_CFG_KEY],
+['finnhub', FINNHUB_CFG_KEY],
+['twelve', TWELVE_CFG_KEY]
+];
+pairs.forEach(([field, storageKey]) => {
+if (keys[field] === undefined) return;
+const nextVal = String(keys[field] || '').trim();
+let curVal = '';
+try { curVal = (localStorage.getItem(storageKey) || '').trim(); } catch (e) {}
+if (nextVal) {
+if (curVal !== nextVal) {
+try { localStorage.setItem(storageKey, nextVal); } catch (e) {}
+changed = true;
+}
+} else if (allowClear && curVal) {
+try { localStorage.removeItem(storageKey); } catch (e) {}
+changed = true;
+}
+});
+return changed;
 }
 function getFinnhubKey() {
 try {
@@ -6496,12 +6536,13 @@ try {
 const dataUrl = ev.target.result;
 const [meta, b64] = dataUrl.split(',');
 const mimeType = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
-const endpoint = key ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}` : `${proxy}/ai`;
+const endpoint = key ? getGeminiEndpoint(key) : `${proxy}/ai`;
 const res = await fetchWithTimeout(endpoint, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
 contents: [{
+role: 'user',
 parts: [
 { text: '請辨識這張收據，並只回傳純 JSON（不要 markdown）：{"amount": 數字, "currency": "MOP或HKD或USD或CNY", "category": "餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒", "note": "簡短商戶名稱"}' },
 { inlineData: { mimeType, data: b64 } }
@@ -8649,6 +8690,7 @@ async function pushToFirestoreNow(silent = true) {
     const ts = Date.now();
     await getFirestoreLedgerRef(fbCurrentUser.uid).set({
       payload: JSON.stringify(pickPersistable(state)),
+      apiKeys: getLocalApiKeysObj(),
       updatedAt: ts,
       updatedBy: CLIENT_DEVICE_ID
     });
@@ -8687,6 +8729,7 @@ function startFirestoreRealtimeSync(user) {
         const parsed = JSON.parse(data.payload);
         isPullingCloud = true;
         PERSIST_KEYS.forEach(k => { if (parsed[k] !== undefined) state[k] = parsed[k]; });
+        applySyncedApiKeys(data.apiKeys, isFromOtherDevice);
         fbLastRemoteTs = remoteTs;
         fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
         try {
@@ -8694,6 +8737,7 @@ function startFirestoreRealtimeSync(user) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(localPayload));
           idbSaveState(localPayload);
         } catch (e) {}
+        if (typeof fillUnifiedApiInputs === 'function') fillUnifiedApiInputs();
         renderApp();
         isPullingCloud = false;
         updateFirebaseAuthUI();
@@ -8703,8 +8747,13 @@ function startFirestoreRealtimeSync(user) {
         isPullingCloud = false;
       }
     } else if (firstSnap) {
+      const keysUpdated = applySyncedApiKeys(data.apiKeys, false);
       fbLastRemoteTs = Math.max(fbLastRemoteTs, remoteTs);
       fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+      if (keysUpdated) {
+        if (typeof fillUnifiedApiInputs === 'function') fillUnifiedApiInputs();
+        renderApp();
+      }
       updateFirebaseAuthUI();
       if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
     }
@@ -10077,10 +10126,11 @@ try {
 const snap = computeAiBudgetSnap();
 const nick = (state.theme?.nickname && state.theme.nickname.trim()) ? state.theme.nickname.trim() : '雄力';
 const prompt = `你是貼心理財管家，請用繁體中文回答「${nick}」的問題。目前數據(${snap.base})：淨資產 ${snap.netWorth.toFixed(0)}、本月收入 ${snap.monthIncome.toFixed(0)}、本月支出 ${snap.monthExpense.toFixed(0)}、剩餘預算 ${snap.remaining.toFixed(0)}、距結算 ${snap.daysLeft} 天、每日安心額度 ${snap.dailySafe.toFixed(0)}、最高支出分類 ${snap.topCat}。問題：${q}。請簡潔溫柔回答在 120 字內。`;
-const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+const aiEndpoint = key ? getGeminiEndpoint(key) : `${proxy}/gemini`;
+const res = await fetchWithTimeout(aiEndpoint, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
 }, 8000);
 if (res.ok) {
 const data = await res.json();
@@ -10297,7 +10347,8 @@ if (g) localStorage.setItem(GEMINI_CFG_KEY, g); else localStorage.removeItem(GEM
 if (f) localStorage.setItem(FINNHUB_CFG_KEY, f); else localStorage.removeItem(FINNHUB_CFG_KEY);
 if (t) localStorage.setItem(TWELVE_CFG_KEY, t); else localStorage.removeItem(TWELVE_CFG_KEY);
 } catch (e) {}
-showToast('🔑 已儲存 API 金鑰設定');
+if (typeof window.scheduleCloudAutoSync === 'function') window.scheduleCloudAutoSync();
+showToast(fbCurrentUser ? '🔑 已儲存並同步 API 金鑰至個人雲端' : '🔑 已儲存 API 金鑰設定');
 if (f || t) window.fetchLiveStocks && window.fetchLiveStocks(true);
 renderApp();
 });
@@ -10308,7 +10359,8 @@ localStorage.removeItem(FINNHUB_CFG_KEY);
 localStorage.removeItem(TWELVE_CFG_KEY);
 } catch (e) {}
 fillUnifiedApiInputs();
-showToast('已清除所有 API 金鑰');
+if (typeof window.scheduleCloudAutoSync === 'function') window.scheduleCloudAutoSync();
+showToast(fbCurrentUser ? '已清除並同步移除雲端 API 金鑰' : '已清除所有 API 金鑰');
 renderApp();
 });
 window.fetchLiveRates = async (manual = false) => {
@@ -10385,13 +10437,13 @@ ${stockSummary}
 請結合負債安全度、VIX 恐慌指數與近期財經新聞風險，給予精簡、客觀的選股與配置思路（附註僅供研究參考，非投資建議）。`;
 try {
 const url = key
-  ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`
+  ? getGeminiEndpoint(key)
   : `${proxy}/gemini`;
 const res = await fetchWithTimeout(url, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
-contents: [{ parts: [{ text: prompt }] }]
+contents: [{ role: 'user', parts: [{ text: prompt }] }]
 })
 });
 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -10610,10 +10662,10 @@ const gKey = getGeminiKey();
 if (gKey) {
 try {
 const prompt = `你是澳門個人理財助手。請從以下電子支付（MPay/澳門中銀/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
-const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
+const r = await fetch(getGeminiEndpoint(gKey), {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
 });
 if (r.ok) {
 const d = await r.json();
