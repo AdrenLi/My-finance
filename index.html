@@ -10671,17 +10671,20 @@ const rankedNow = (state.marketStocks || []).map(st => ({ ...st, aiScore: comput
 const p1 = rankedNow[0];
 const p2 = rankedNow[1];
 const base = state.baseCurrency || 'MOP';
-const totalCashBase = (state.accounts || []).reduce((s, a) => s + convertCurrency(a.balance, a.currency, base), 0);
-const totalDebtBase = (state.creditCards || []).reduce((s, c) => s + convertCurrency(c.used, c.currency, base), 0);
-const debtRatio = totalCashBase > 0 ? Math.round((totalDebtBase / totalCashBase) * 100) : (totalDebtBase > 0 ? 100 : 0);
+const { cashTotal, totalLiabilities, netWorth } = getTotals();
+const totalCashBase = Number(cashTotal || 0);
+const totalDebtBase = Number(totalLiabilities || 0);
+const netWorthBase = Number(netWorth || 0);
+const debtRatio = totalCashBase > 0 ? Math.round((totalDebtBase / totalCashBase) * 100) : (totalDebtBase > 0 ? 999 : 0);
+const debtRatioLabel = totalDebtBase <= 0 ? '0%（目前無負債）' : (totalCashBase > 0 ? `${debtRatio}%` : '高於現金（現金為 0）');
 
 // Offline smart synthesis when neither Gemini key nor proxy is configured
 if (!key && !proxy) {
 const riskMap = { conservative: '保守穩健型', moderate: '平衡成長型', aggressive: '積極進取型' };
 const stratMap = { balanced: '綜合最優', value: '價值低估', defensive: '穩健防禦', growth: '成長動能' };
-const line1 = debtRatio >= 50
-  ? `1️⃣ 資金體質優先：目前信用卡負債約佔現金 ${debtRatio}%，建議先優先清償帳單、保留 3 個月生活預備金，再以小額定期定額切入市場。`
-  : `1️⃣ 資金體質健康：目前現金負債比約 ${debtRatio}%，適合依「${riskMap[state.aiRisk] || '平衡型'}」節奏，每月固定撥出閒錢分批建倉。`;
+const line1 = (netWorthBase < 0 || totalDebtBase > totalCashBase || debtRatio >= 50)
+  ? `1️⃣ 現金流與還債優先：目前總負債 ${formatMoney(totalDebtBase, base)}、現金 ${formatMoney(totalCashBase, base)}（負債佔現金比 ${debtRatioLabel}），建議優先清償信用卡與分期負債、守住日常現金流，暫緩高風險加碼。`
+  : `1️⃣ 資金體質健康：目前實盤淨資產 ${formatMoney(netWorthBase, base)}、負債佔現金比約 ${debtRatio}%，適合依「${riskMap[state.aiRisk] || '平衡型'}」節奏，每月固定撥出閒錢分批建倉。`;
 const line2 = vixNow >= 25
   ? `2️⃣ 市場氣象 (VIX ${vixNow.toFixed(2)})：波動偏高，避免單筆重壓，建議拉長分批買入週期並提高防禦型 ETF 權重。`
   : `2️⃣ 市場氣象 (VIX ${vixNow.toFixed(2)})：情緒處於平穩區間，適合採「定期定額」穩定累積股數，不必過度猜測短線高低點。`;
@@ -10695,7 +10698,7 @@ showToast('✨ 已生成個人化財務與選股診斷');
 return;
 }
 
-if (outEl) outEl.textContent = '✨ Gemini AI 正在分析你的持倉、負債比與最新 VIX 數據，請稍候...';
+if (outEl) outEl.textContent = '✨ Gemini AI 正在分析你的淨資產、總負債與最新 VIX 數據，請稍候...';
 const stockSummary = state.marketStocks.slice(0, 10).map(st =>
 `${st.symbol} (${st.kind === 'etf' ? 'ETF' : '個股'}): 價格 $${st.price}, 日漲跌 ${st.changePct}%, P/E ${st.pe}, 殖利率 ${st.divYield}%`
 ).join('\n');
@@ -10703,15 +10706,20 @@ const holdSummary = state.holdings.map(h =>
 `${h.symbol} (${h.assetClass}): 市值 ${h.value} ${h.currency}`
 ).join(', ') || '目前無持倉';
 const newsSummary = (state.marketSentiment?.news || []).slice(0, 3).map(n => `- [${n.tag}] ${n.title}`).join('\n');
-const prompt = `你是一位${state.theme?.aiTone === 'strict' ? '嚴格直接的省錢與風險控管教練' : state.theme?.aiTone === 'analyst' ? '冷靜客觀的數據量化分析師' : '溫柔鼓勵型的個人理財夥伴'}（繁體中文回答，約 160 字以內，條列 3 點）。
-使用者目前投資性格：${state.aiRisk}，偏好策略：${state.aiStrategy}，基準幣別：${base}，信用卡負債佔現金比：${debtRatio}%。
+const prompt = `你是一位${state.theme?.aiTone === 'strict' ? '嚴格直接的省錢與風險控管教練' : state.theme?.aiTone === 'analyst' ? '冷靜客觀的數據量化分析師' : '溫柔鼓勵型的個人理財夥伴'}（繁體中文純文字回答，約 180 字以內，條列 3 點，請勿使用 ** 或 * 等 Markdown 語法）。
+使用者目前投資性格：${state.aiRisk}，偏好策略：${state.aiStrategy}，基準幣別：${base}。
+真實財務現況：
+- 實盤總淨資產：${netWorthBase.toFixed(0)} ${base}
+- 現金餘額：${totalCashBase.toFixed(0)} ${base}
+- 總負債金額（含信用卡與分期／貸款）：${totalDebtBase.toFixed(0)} ${base}
+- 負債佔現金比：${debtRatioLabel}
 目前市場恐慌指數 VIX：${vixNow}。
 近期財經新聞：
 ${newsSummary}
 目前持倉：${holdSummary}。
 追蹤標的最新數據：
 ${stockSummary}
-請結合負債安全度、VIX 恐慌指數與近期財經新聞風險，給予精簡、客觀的選股與配置思路（附註僅供研究參考，非投資建議）。`;
+重要原則：當實盤總淨資產為負或總負債高於現金時，請務必優先給出還債與現金流守衛建議（暫緩加碼投資），絕對不可說「無負債」或忽略負債壓力。請結合上述真實財務安全度、VIX 恐慌指數與近期財經新聞風險，給予精簡、客觀的理財與配置思路（附註僅供研究參考，非投資建議）。`;
 try {
 const res = await callGeminiGenerateContent({
 contents: [{ role: 'user', parts: [{ text: prompt }] }]
@@ -10720,7 +10728,14 @@ if (!res.ok) throw new Error(await readGeminiErrorMessage(res));
 const data = await res.json();
 const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.reply;
 if (!reply) throw new Error('Empty response');
-state.lastGeminiAdvice = reply.trim();
+const cleanReply = String(reply)
+  .replace(/\*\*(.*?)\*\*/g, '$1')
+  .replace(/\*\*/g, '')
+  .replace(/^[\t ]*\*\s+/gm, '• ')
+  .replace(/^[\t ]*#{1,6}\s+/gm, '')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+state.lastGeminiAdvice = cleanReply;
 if (outEl) outEl.textContent = state.lastGeminiAdvice;
 saveStateToStorage();
 showToast('✨ Gemini AI 深度診斷已更新');
