@@ -10849,7 +10849,12 @@ if (/starbucks|coffee|cafe|咖啡|茶|餐|麵|飯|麥當勞|mcdonald|kfc|壽司|
 else if (/bus|巴士|輕軌|taxi|的士|uber|停車|油站|電召/i.test(clean)) category = '交通出行';
 else if (/電費|水費|寬頻|ctm|電訊|房租|管理費/i.test(clean)) category = '居住帳單';
 else if (/電影|戲院|steam|psn|遊戲|ktv|旅遊|機票|酒店/i.test(clean)) category = '娛樂休閒';
-return { amount, rebate, currency, note, category, type: 'expense' };
+const isCard = /visa|mastercard|信用卡|刷卡|apple\s*pay|尾號|末碼/i.test(clean);
+let last4 = '';
+const last4Match = clean.match(/(?:尾號|末碼|卡號|ending\s*in|[•·*]{2,4})\s*[:：#]?\s*(\d{4})\b/i)
+  || clean.match(/(?:visa|mastercard|信用卡|apple\s*pay)[^\d\n]{0,16}(\d{4})\b/i);
+if (last4Match) last4 = last4Match[1];
+return { amount, rebate, currency, note, category, type: 'expense', isCard, last4 };
 };
 
 (async () => {
@@ -10858,7 +10863,7 @@ let resObj = null;
 const gKey = getGeminiKey();
 if (gKey) {
 try {
-const prompt = `你是澳門個人理財助手。請從以下電子支付（MPay/澳門中銀/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
+const prompt = `你是澳門個人理財助手。請從以下電子支付或銀行消費簡訊（MPay/澳門中銀/Visa/Mastercard/信用卡/支付寶/微信/Apple Pay）截圖 OCR 文字中，精準擷取實付消費資訊，僅回傳純 JSON（不要 markdown 標記）：\n{"amount":實付數字,"rebate":立減或回贈數字(無則0),"currency":"MOP或HKD或CNY或USD","note":"簡短商戶名稱","category":"餐飲美食或交通出行或日常購物或居住帳單或娛樂休閒","type":"expense或income","isCard":true或false,"last4":"4位卡號末碼(無則空字串)"}\n\nOCR 文字：\n${rawOcr.slice(0, 1500)}`;
 const r = await fetch(getGeminiEndpoint(gKey), {
 method: 'POST',
 headers: getGeminiHeaders(gKey),
@@ -10888,10 +10893,22 @@ const curr = ['MOP', 'HKD', 'USD', 'CNY'].includes(String(resObj.currency || '')
 const note = String(resObj.note || '電子支付消費').trim().slice(0, 40);
 const cat = String(resObj.category || '日常購物').trim();
 const txType = resObj.type === 'income' ? 'income' : 'expense';
+const isCard = resObj.isCard === true || resObj.isCard === 'true';
+let last4 = String(resObj.last4 || '').replace(/\D/g, '').slice(-4);
+if (isCard && !last4) {
+const fallbackLast4 = rawOcr.match(/(?:尾號|末碼|卡號|ending\s*in|[•·*]{2,4})\s*[:：#]?\s*(\d{4})\b/i)
+  || rawOcr.match(/(?:visa|mastercard|信用卡|apple\s*pay)[^\d\n]{0,16}(\d{4})\b/i);
+if (fallbackLast4) last4 = fallbackLast4[1];
+}
 if (amt > 0) {
-const defAcc = (state.accounts || []).find(a => a.currency === curr) || (state.accounts || [])[0] || null;
+const cards = state.creditCards || [];
+const matchedCard = (txType === 'expense' && isCard && cards.length > 0)
+  ? ((last4 ? cards.find(c => String(c.last4 || '').trim() === last4) : null) || cards[0])
+  : null;
+const defAcc = matchedCard ? null : ((state.accounts || []).find(a => a.currency === curr) || (state.accounts || [])[0] || null);
 const txId = 'tx_ai_' + Date.now();
 const prevBal = defAcc ? defAcc.balance : null;
+const prevCardUsed = matchedCard ? Number(matchedCard.used || 0) : null;
 const txObj = {
 id: txId,
 type: txType,
@@ -10901,12 +10918,16 @@ currency: curr,
 category: cat,
 note,
 date: getLocalIsoDate(),
-accountId: defAcc ? defAcc.id : null,
-methodLabel: gKey ? '🤖 AI 截圖秒記' : '⚡ 截圖自動秒記',
+accountId: matchedCard ? null : (defAcc ? defAcc.id : null),
+creditCardId: matchedCard ? matchedCard.id : null,
+methodLabel: matchedCard ? `💳 ${matchedCard.bank} •••• ${matchedCard.last4}` : (gKey ? '🤖 AI 截圖秒記' : '⚡ 截圖自動秒記'),
 lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
 };
 state.transactions.unshift(txObj);
-if (defAcc) {
+if (matchedCard) {
+const cardDelta = convertCurrency(amt, curr, matchedCard.currency);
+matchedCard.used = Number((prevCardUsed + cardDelta).toFixed(2));
+} else if (defAcc) {
 const delta = convertCurrency(amt, curr, defAcc.currency);
 defAcc.balance = Number((txType === 'income' ? defAcc.balance + delta : defAcc.balance - delta).toFixed(2));
 }
@@ -10914,9 +10935,13 @@ launchSparkleBurst();
 saveStateToStorage();
 renderApp();
 const rebTxt = rebate > 0 ? `（省 ${formatMoney(rebate, curr)}）` : '';
-showToast(`✨ 已自動入帳：${note} ${txType === 'income' ? '+' : '-'}${formatMoney(amt, curr)}${rebTxt}`, () => {
+const toastPrefix = matchedCard
+  ? `💳 已掛帳至 ${matchedCard.bank} •••• ${matchedCard.last4}：`
+  : '✨ 已自動入帳：';
+showToast(`${toastPrefix}${note} ${txType === 'income' ? '+' : '-'}${formatMoney(amt, curr)}${rebTxt}`, () => {
 state.transactions = state.transactions.filter(x => x.id !== txId);
-if (defAcc && prevBal !== null) defAcc.balance = prevBal;
+if (matchedCard && prevCardUsed !== null) matchedCard.used = prevCardUsed;
+else if (defAcc && prevBal !== null) defAcc.balance = prevBal;
 saveStateToStorage();
 renderApp();
 showToast('已復原剛才的截圖入帳');
