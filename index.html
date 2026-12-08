@@ -805,12 +805,29 @@ html, body {
   50% { transform: translateY(-2.5px); }
 }
 .hero-aurora-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 18px 38px -14px rgba(236, 72, 153, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 20px 42px -14px rgba(236, 72, 153, 0.38);
 }
+.hero-aurora-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 35%, rgba(255, 255, 255, 0.96) 50%, rgba(255, 255, 255, 0.72) 65%, transparent 100%);
+  pointer-events: none;
+  z-index: 20;
+}
+body.dark-mode .hero-aurora-card,
 .phone-dark .hero-aurora-card {
   background: linear-gradient(135deg, #3b1c63 0%, #5b2178 48%, #28164a 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.25), 0 18px 40px -14px rgba(139, 92, 246, 0.42) !important;
-  border: 1px solid rgba(216, 180, 254, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 214, 255, 0.32), 0 22px 46px -14px rgba(139, 92, 246, 0.45) !important;
+  border: 1px solid rgba(216, 180, 254, 0.28) !important;
+}
+body.dark-mode .hero-aurora-card::before,
+.phone-dark .hero-aurora-card::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(249, 168, 212, 0.55) 35%, rgba(243, 232, 255, 0.85) 50%, rgba(216, 180, 254, 0.55) 65%, transparent 100%);
 }
 .hero-aurora-orb {
   animation: auroraDrift 7s ease-in-out infinite;
@@ -924,57 +941,123 @@ html, body {
   border-radius: 2px;
 }
 .asset-capsule-tile {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 253, 0.95) 100%);
-  border: 1px solid rgba(251, 207, 232, 0.78);
-  box-shadow: 0 6px 18px -10px rgba(236, 72, 153, 0.16);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 254, 0.94) 100%);
+  border: 1px solid rgba(251, 207, 232, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px -10px rgba(236, 72, 153, 0.18), 0 2px 5px rgba(59, 40, 56, 0.03);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.asset-capsule-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
 }
 .asset-capsule-tile:hover {
-  transform: translateY(-1px);
-  border-color: rgba(244, 114, 182, 0.45);
-  box-shadow: 0 10px 22px -10px rgba(236, 72, 153, 0.24);
+  transform: translateY(-2px);
+  border-color: rgba(244, 114, 182, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 12px 26px -10px rgba(236, 72, 153, 0.26);
 }
+body.dark-mode .asset-capsule-tile,
 .phone-dark .asset-capsule-tile {
-  background: linear-gradient(180deg, rgba(44, 30, 68, 0.9) 0%, rgba(34, 22, 56, 0.94) 100%) !important;
-  border-color: rgba(216, 180, 254, 0.18) !important;
-  box-shadow: 0 8px 20px -10px rgba(8, 3, 18, 0.55) !important;
+  background: linear-gradient(180deg, rgba(44, 28, 72, 0.84) 0%, rgba(30, 19, 52, 0.92) 100%) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(216, 180, 254, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.24), 0 10px 26px -10px rgba(8, 3, 18, 0.62) !important;
+}
+body.dark-mode .asset-capsule-tile::before,
+.phone-dark .asset-capsule-tile::before {
+  background: linear-gradient(90deg, transparent, rgba(244, 214, 255, 0.52), transparent);
+}
+.ledger-hero-card,
+.ledger-toolbar-card {
+  background: linear-gradient(180deg, rgba(255, 254, 252, 0.97) 0%, rgba(255, 249, 253, 0.94) 100%);
+  border: 1px solid rgba(251, 207, 232, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px -10px rgba(244, 114, 182, 0.16);
+}
+body.dark-mode .ledger-hero-card,
+body.dark-mode .ledger-toolbar-card,
+.phone-dark .ledger-hero-card,
+.phone-dark .ledger-toolbar-card {
+  background: linear-gradient(180deg, rgba(38, 24, 62, 0.86) 0%, rgba(27, 17, 46, 0.92) 100%) !important;
+  border-color: rgba(216, 180, 254, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.2), 0 14px 32px -10px rgba(7, 3, 18, 0.64) !important;
+}
+body.dark-mode .ledger-search-input,
+.phone-dark .ledger-search-input {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #fdf2f8 !important;
+}
+body.dark-mode .ledger-search-input::placeholder,
+.phone-dark .ledger-search-input::placeholder {
+  color: rgba(216, 180, 254, 0.6) !important;
 }
 @keyframes navIconPop {
-  0% { transform: scale(0.86) translateY(1px); }
-  60% { transform: scale(1.12) translateY(-1.5px); }
+  0% { transform: scale(0.82) translateY(2px); }
+  55% { transform: scale(1.16) translateY(-2px); }
+  80% { transform: scale(0.97) translateY(0.5px); }
   100% { transform: scale(1) translateY(0); }
+}
+@keyframes navTabSpring {
+  0% { transform: scale(0.94); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
 }
 @media (max-width: 767px) {
   .app-bottomnav {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 244, 250, 0.74) 100%) !important;
-    backdrop-filter: blur(26px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.88) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(244, 114, 182, 0.14), 0 14px 36px -8px rgba(219, 39, 119, 0.22), 0 4px 12px -2px rgba(15, 23, 42, 0.06) !important;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 244, 250, 0.76) 100%) !important;
+    backdrop-filter: blur(28px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(244, 114, 182, 0.14), 0 16px 38px -8px rgba(219, 39, 119, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.06) !important;
     padding: 5px 6px !important;
     border-radius: 30px !important;
   }
+  .app-bottomnav::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.98) 50%, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+  body.dark-mode .app-bottomnav,
   .phone-dark .app-bottomnav {
-    background: linear-gradient(180deg, rgba(46, 25, 76, 0.82) 0%, rgba(24, 13, 44, 0.88) 100%) !important;
-    border: 1px solid rgba(216, 180, 254, 0.24) !important;
-    box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.26), inset 0 -1px 0 rgba(167, 139, 250, 0.12), 0 18px 40px -8px rgba(6, 2, 16, 0.78) !important;
+    background: linear-gradient(180deg, rgba(46, 25, 76, 0.82) 0%, rgba(22, 12, 42, 0.9) 100%) !important;
+    border: 1px solid rgba(216, 180, 254, 0.26) !important;
+    box-shadow: inset 0 1px 0 rgba(243, 232, 255, 0.3), inset 0 -1px 0 rgba(167, 139, 250, 0.14), 0 20px 44px -8px rgba(6, 2, 16, 0.82) !important;
+  }
+  body.dark-mode .app-bottomnav::before,
+  .phone-dark .app-bottomnav::before {
+    background: linear-gradient(90deg, transparent, rgba(249, 168, 212, 0.65) 35%, rgba(243, 232, 255, 0.9) 50%, rgba(192, 132, 252, 0.65) 65%, transparent);
   }
 }
 .app-bottomnav .nav-tab {
   position: relative;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, color 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.26s ease, color 0.22s ease, box-shadow 0.26s ease;
 }
 .app-bottomnav .nav-tab:active {
-  transform: scale(0.93);
+  transform: scale(0.91);
 }
 .app-bottomnav .nav-tab.is-active {
   background: linear-gradient(135deg, rgba(244, 114, 182, 0.18) 0%, rgba(167, 139, 250, 0.18) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 12px -4px rgba(236, 72, 153, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 12px -4px rgba(236, 72, 153, 0.24) !important;
   color: #db2777 !important;
+  animation: navTabSpring 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+body.dark-mode .app-bottomnav .nav-tab.is-active,
 .phone-dark .app-bottomnav .nav-tab.is-active {
-  background: linear-gradient(135deg, rgba(244, 114, 182, 0.26) 0%, rgba(139, 92, 246, 0.32) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(249, 168, 212, 0.32), 0 4px 14px -4px rgba(168, 85, 247, 0.42) !important;
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.28) 0%, rgba(139, 92, 246, 0.34) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(249, 168, 212, 0.38), 0 4px 16px -4px rgba(168, 85, 247, 0.46) !important;
   color: #fbcfe8 !important;
 }
 .app-bottomnav .nav-tab .nav-icon-svg .duotone-fill {
@@ -982,7 +1065,7 @@ html, body {
   transition: opacity 0.25s ease;
 }
 .app-bottomnav .nav-tab.is-active .nav-icon-svg {
-  animation: navIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: navIconPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .app-bottomnav .nav-tab.is-active .nav-icon-svg .duotone-fill {
   opacity: 0.26;
@@ -3742,6 +3825,46 @@ saveStateToStorage();
 renderApp();
 });
 }
+let lastHeroNetWorthVal = null;
+let lastHeroNetWorthBase = null;
+let heroNetWorthRafId = null;
+function animateHeroNetWorthDisplay(targetVal, baseCurr) {
+const el = document.getElementById('heroNetWorthValue');
+const isHidden = !!(state.privacyMode || (state.theme && state.theme.hideAmounts));
+if (heroNetWorthRafId) {
+cancelAnimationFrame(heroNetWorthRafId);
+heroNetWorthRafId = null;
+}
+if (!el || isHidden || !Number.isFinite(targetVal)) {
+lastHeroNetWorthVal = targetVal;
+lastHeroNetWorthBase = baseCurr;
+return;
+}
+const fromVal = lastHeroNetWorthVal;
+const sameCurr = lastHeroNetWorthBase === baseCurr;
+lastHeroNetWorthVal = targetVal;
+lastHeroNetWorthBase = baseCurr;
+if (fromVal === null || !sameCurr || Math.abs(targetVal - fromVal) < 0.005) {
+el.textContent = formatMoney(targetVal, baseCurr);
+return;
+}
+const duration = 350;
+const startTs = performance.now();
+const step = (nowTs) => {
+const progress = Math.min(1, (nowTs - startTs) / duration);
+const eased = 1 - Math.pow(1 - progress, 3);
+const curVal = fromVal + (targetVal - fromVal) * eased;
+el.textContent = formatMoney(curVal, baseCurr);
+if (progress < 1) {
+heroNetWorthRafId = requestAnimationFrame(step);
+} else {
+el.textContent = formatMoney(targetVal, baseCurr);
+heroNetWorthRafId = null;
+}
+};
+el.textContent = formatMoney(fromVal, baseCurr);
+heroNetWorthRafId = requestAnimationFrame(step);
+}
 function renderOverview(container) {
 const ovSeg = `
 <div class="v6-seg-bar grid grid-cols-2 gap-1.5 bg-pink-50/90 p-1 rounded-2xl border border-pink-100">
@@ -3900,15 +4023,15 @@ return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立�
 </div>
 
 <div id="heroSwipeTrack" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth relative z-10">
-<div class="w-full shrink-0 snap-center px-4 py-3 text-center space-y-1.5">
-<div class="text-[10px] text-white/85 font-semibold tracking-wider uppercase">實盤總淨資產 (${base})</div>
-<div class="text-[36px] leading-tight font-extrabold tracking-tight tabular-nums text-white drop-shadow-xs">${formatMoney(netWorth, base)}</div>
-<div class="text-[11px] font-semibold text-white/90 tabular-nums tracking-wide">
+<div class="w-full shrink-0 snap-center px-5 py-4 text-center space-y-2">
+<div class="text-[10px] text-white/85 font-bold tracking-[0.12em] uppercase">實盤總淨資產 (${base})</div>
+<div id="heroNetWorthValue" class="text-[38px] leading-none font-black tracking-tight tabular-nums text-white drop-shadow-xs">${formatMoney(netWorth, base)}</div>
+<div class="text-[11px] font-semibold text-white/90 tabular-nums tracking-wide pt-0.5">
 總資產 ${formatMoney(totalAssets, base)} <span class="opacity-60 mx-1">·</span> 負債 ${formatMoney(totalLiabilities, base)}
 </div>
 
-<div class="pt-0.5 flex items-center justify-center gap-1.5 flex-wrap">
-<button type="button" id="heroJumpRingBtn" class="tap-scale inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[10px] font-bold text-white transition">
+<div class="pt-1 flex items-center justify-center gap-1.5 flex-wrap">
+<button type="button" id="heroJumpRingBtn" class="tap-scale inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[10px] font-bold text-white transition">
 <span>${budgetLimit <= 0 ? '📝 尚未設定本月預算 · 點此查看' : `☕ 今日可花 ${formatMoney(dailySafe, base)}`}</span>
 ${budgetLimit > 0 ? `<span class="opacity-85">· 今日已花 ${formatMoney(todayExpense, base)}</span>` : ''}
 </button>
@@ -4005,39 +4128,39 @@ ${quickPresets.map(p => `
 </div>
 </div>
 
-<div class="space-y-2">
+<div class="space-y-2.5">
 <div class="flex items-center justify-between px-1">
 <span class="text-[11px] font-extrabold text-slate-500 tracking-wider flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>資產微膠囊</span>
 <button type="button" id="qaAiBtn" class="tap-scale text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 text-emerald-700 transition">✨ AI 選股顧問 →</button>
 </div>
-<div class="grid grid-cols-2 gap-2.5">
-<button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<div class="grid grid-cols-2 gap-3">
+<button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
 <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
+<span class="flex items-center gap-1.5"><span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 tabular-nums shrink-0">${state.accounts.length}戶 · ${cashRatioPct}%</span>
 </div>
-<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(cashTotal, base)}</div>
+<div class="text-[17px] font-black text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(cashTotal, base)}</div>
 </button>
-<button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
 <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
+<span class="flex items-center gap-1.5"><span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${pnlPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'}">${pnlPositive ? '+' : ''}${formatMoney(portfolioPnL, base)}</span>
 </div>
-<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(portfolioTotal, base)}</div>
+<div class="text-[17px] font-black text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(portfolioTotal, base)}</div>
 </button>
-<button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
 <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
+<span class="flex items-center gap-1.5"><span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 tabular-nums shrink-0">${(state.goals || []).length}個 · ${goalsAvgPct}%</span>
 </div>
-<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(goalsSavedTotal, base)}</div>
+<div class="text-[17px] font-black text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(goalsSavedTotal, base)}</div>
 </button>
-<button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[20px] px-3.5 py-3 space-y-1.5 relative overflow-hidden">
+<button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
 <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>信用卡負債</span>
+<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>信用卡負債</span>
 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap truncate ${debtToCashPct >= 50 ? 'bg-rose-50 text-rose-600' : (totalLiabilities <= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500')}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `佔 ${debtToCashPct}%`) : '零負債 ✨'}</span>
 </div>
-<div class="text-base font-extrabold ${totalLiabilities > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums tracking-tight truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
+<div class="text-[17px] font-black ${totalLiabilities > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums tracking-tight truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
 </button>
 </div>
 </div>
@@ -4277,6 +4400,7 @@ ${mods.showRecent !== false ? `
 </div>
 </div>
 `;
+animateHeroNetWorthDisplay(netWorth, base);
 }
 function renderLedgerCalendar(container, prefixHtml = '') {
 const base = state.baseCurrency;
@@ -4622,7 +4746,7 @@ container.innerHTML = `
 ${subSeg}
 <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
 <div class="md:col-span-5 space-y-4 min-w-0">
-<div class="relative rounded-[22px] bg-[#FFFDF9] border border-amber-200/75 p-4 card-soft space-y-3">
+<div class="ledger-hero-card relative rounded-[24px] p-4 card-soft space-y-3">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-1.5">
 <div class="inline-flex items-center gap-1 bg-amber-50/90 border border-amber-200/70 text-slate-800 rounded-full px-2 py-0.5 text-xs font-extrabold">
@@ -4632,7 +4756,7 @@ ${subSeg}
 </div>
 <button type="button" id="ledgerAllMonthsBtn" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${state.ledgerAllMonths ? 'bg-gradient-to-r from-pink-400 to-rose-400 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">${state.ledgerAllMonths ? '看單月' : '全部'}</button>
 </div>
-<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-dashed ${filtNet >= 0 ? 'bg-emerald-50/70 border-emerald-300 text-emerald-700' : 'bg-rose-50/70 border-rose-300 text-rose-600'}">${filtNet >= 0 ? '✦ 盈餘手帳' : '✦ 節流提醒'} · ${filtered.length} 筆</span>
+<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${filtNet >= 0 ? 'bg-emerald-50/75 border-emerald-200 text-emerald-700' : 'bg-rose-50/75 border-rose-200 text-rose-600'}">${filtNet >= 0 ? '✦ 盈餘手帳' : '✦ 節流提醒'} · ${filtered.length} 筆</span>
 </div>
 
 <div class="flex items-end justify-between gap-3 pb-1">
@@ -4685,15 +4809,15 @@ ${state.ledgerFilterCategory ? `<button type="button" data-ledger-cat="" class="
 </div>
 </div>
 
-<div class="bg-white/90 rounded-[18px] border border-pink-100/80 p-3 card-soft space-y-2">
+<div class="ledger-toolbar-card rounded-[22px] p-3.5 card-soft space-y-2.5">
 <div class="flex items-center gap-2">
-<input id="ledgerSearchInput" type="text" value="${state.ledgerSearch}" placeholder="搜尋備註、商店或分類..." class="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-pink-100 bg-[#FFFDF9] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
-<button type="button" id="ledgerAddBtn" class="tap-scale px-3.5 py-2 rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400 hover:opacity-95 text-white text-xs font-bold flex items-center gap-1 shrink-0 shadow-xs transition">
+<input id="ledgerSearchInput" type="text" value="${state.ledgerSearch}" placeholder="搜尋備註、商店或分類..." class="ledger-search-input flex-1 min-w-0 h-9 px-3.5 rounded-full border border-pink-100 bg-[#FFFDF9] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
+<button type="button" id="ledgerAddBtn" class="bm-primary-pill tap-scale h-9 px-4 rounded-full text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>記一筆</span>
 </button>
 </div>
 <div class="flex items-center justify-between gap-2 flex-wrap">
-<div class="ledger-type-pills inline-flex items-center rounded-full p-0.5 text-[11px]">
+<div class="ledger-type-pills h-8 inline-flex items-center rounded-full p-0.5 text-[11px]">
 ${['all:全部', 'expense:支出', 'income:收入', 'transfer:轉帳'].map(item => {
 const [val, label] = item.split(':');
 const active = state.ledgerFilterType === val;
