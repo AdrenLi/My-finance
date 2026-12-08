@@ -997,6 +997,56 @@ body.dark-mode .ledger-search-input::placeholder,
 .phone-dark .ledger-search-input::placeholder {
   color: rgba(216, 180, 254, 0.6) !important;
 }
+/* === Buckme 6.5 Stage 4: Portfolio & AI Glass Cards === */
+.ai-diagnosis-glass {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(253, 244, 255, 0.92) 55%, rgba(240, 253, 250, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(244, 166, 200, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 30px -12px rgba(217, 70, 239, 0.22);
+}
+.ai-diagnosis-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.65) 35%, rgba(255, 255, 255, 0.95) 50%, rgba(192, 132, 252, 0.65) 65%, transparent);
+  pointer-events: none;
+}
+body.dark-mode .ai-diagnosis-glass,
+.phone-dark .ai-diagnosis-glass {
+  background: linear-gradient(155deg, rgba(44, 26, 74, 0.86) 0%, rgba(30, 18, 54, 0.92) 55%, rgba(22, 20, 52, 0.94) 100%) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border: 1px solid rgba(216, 180, 254, 0.3) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 214, 255, 0.3), 0 16px 36px -12px rgba(139, 92, 246, 0.36) !important;
+}
+body.dark-mode .ai-diagnosis-glass::before,
+.phone-dark .ai-diagnosis-glass::before {
+  background: linear-gradient(90deg, transparent, rgba(249, 168, 212, 0.7) 35%, rgba(243, 232, 255, 0.95) 50%, rgba(192, 132, 252, 0.7) 65%, transparent);
+}
+.wealth-stock-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 250, 253, 0.95) 100%);
+  border: 1px solid rgba(251, 207, 232, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 10px 26px -12px rgba(236, 72, 153, 0.16);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.wealth-stock-card:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(244, 114, 182, 0.45);
+}
+body.dark-mode .wealth-stock-card,
+.phone-dark .wealth-stock-card {
+  background: linear-gradient(180deg, rgba(40, 25, 66, 0.86) 0%, rgba(28, 17, 48, 0.92) 100%) !important;
+  border-color: rgba(216, 180, 254, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.22), 0 14px 32px -12px rgba(7, 3, 18, 0.65) !important;
+}
 @keyframes navIconPop {
   0% { transform: scale(0.82) translateY(2px); }
   55% { transform: scale(1.16) translateY(-2px); }
@@ -3754,7 +3804,15 @@ ${seniorBonusOn ? `
 <div class="text-xs font-bold text-slate-800 mb-1">🎯 財務目標達成預估</div>
 ${goalsEtaHtml || '<div class="text-xs text-slate-400 py-2">尚未設定儲蓄目標</div>'}
 </div>`;
-const ctxLt = document.getElementById('longTermChart').getContext('2d');
+const ltCanvas = document.getElementById('longTermChart');
+if (ltCanvas && typeof Chart !== 'undefined') {
+const ctxLt = ltCanvas.getContext('2d');
+const isDarkLt = !!(state.theme && state.theme.darkMode);
+const ltGrad = ctxLt.createLinearGradient(0, 0, 0, 200);
+ltGrad.addColorStop(0, isDarkLt ? 'rgba(244, 114, 182, 0.34)' : 'rgba(236, 72, 153, 0.2)');
+ltGrad.addColorStop(1, isDarkLt ? 'rgba(139, 92, 246, 0.02)' : 'rgba(236, 72, 153, 0.01)');
+const ltTickColor = isDarkLt ? '#e9d5ff' : '#64748b';
+const ltGridColor = isDarkLt ? 'rgba(216, 180, 254, 0.15)' : 'rgba(148, 163, 184, 0.14)';
 longTermChartInstance = new Chart(ctxLt, {
 type: 'line',
 data: {
@@ -3763,22 +3821,25 @@ datasets: [
 {
 label: '預估淨資產（含複利）',
 data: netSeries,
-borderColor: '#ec4899',
-backgroundColor: 'rgba(236, 72, 153, 0.12)',
+borderColor: isDarkLt ? '#f9a8d4' : '#ec4899',
+backgroundColor: ltGrad,
 fill: true,
-tension: 0.35,
-pointRadius: 2.5,
-borderWidth: 2.5
+tension: 0.38,
+pointRadius: 2.8,
+pointBackgroundColor: isDarkLt ? '#fdf2f8' : '#ec4899',
+pointBorderColor: isDarkLt ? '#f472b6' : '#ffffff',
+pointBorderWidth: 1.5,
+borderWidth: 2.8
 },
 {
 label: '純儲蓄本金累積',
 data: contribSeries,
-borderColor: '#94a3b8',
+borderColor: isDarkLt ? '#a78bfa' : '#94a3b8',
 borderDash: [4, 4],
 fill: false,
-tension: 0.3,
+tension: 0.32,
 pointRadius: 0,
-borderWidth: 1.5
+borderWidth: 1.8
 }
 ]
 },
@@ -3786,14 +3847,15 @@ options: {
 responsive: true,
 maintainAspectRatio: false,
 plugins: {
-legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+legend: { position: 'bottom', labels: { boxWidth: 10, color: ltTickColor, font: { size: 10, weight: '600' } } }
 },
 scales: {
-x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 7 } },
-y: { grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { font: { size: 9 } } }
+x: { grid: { display: false }, ticks: { color: ltTickColor, font: { size: 9 }, maxTicksLimit: 7 } },
+y: { grid: { color: ltGridColor }, ticks: { color: ltTickColor, font: { size: 9 } } }
 }
 }
 });
+}
 document.querySelectorAll('[data-lt-years]').forEach(btn => {
 btn.addEventListener('click', () => {
 state.longTermYears = Number(btn.dataset.ltYears);
@@ -4744,8 +4806,8 @@ const otherPct = topCats.length ? Math.max(0, 100 - topCats.reduce((s, [, a]) =>
 
 container.innerHTML = `
 ${subSeg}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="ledger-hero-card relative rounded-[24px] p-4 card-soft space-y-3">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-1.5">
@@ -5077,8 +5139,8 @@ ${remBase >= 0 ? `剩餘 ${formatMoney(remBase, base)}` : `超支 ${formatMoney(
 }).join('');
 
 bodyViewHtml = `
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
 <div class="flex items-start justify-between gap-2">
 <div class="min-w-0">
@@ -5232,8 +5294,8 @@ const yearExp = yearTx.filter(t => t.type === 'expense').reduce((s, t) => s + co
 const yearNet = yearInc - yearExp;
 
 bodyViewHtml = `
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
 <div>
 <div class="text-xs font-extrabold text-slate-900">優惠回贈與年度圖卡中心</div>
@@ -5288,7 +5350,7 @@ ${bodyViewHtml}
 
 const catCanvas = document.getElementById('categoryChart');
 const trendCanvas = document.getElementById('trendChart');
-if (catCanvas && trendCanvas) {
+if (catCanvas && trendCanvas && typeof Chart !== 'undefined') {
 const legendColor = isDark ? '#e9d5ff' : '#475569';
 const gridColor = isDark ? 'rgba(216,180,254,0.12)' : 'rgba(244,114,182,0.12)';
 const catSums = {};
@@ -5462,8 +5524,8 @@ const macauTab = state.macauBenefitTab || 'bonus';
 
 container.innerHTML = `
 ${prefixHtml}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#fff0f6] via-[#fdf2ff] to-[#f3e8ff] border border-pink-200/80 p-4 card-soft space-y-3">
 <div class="flex items-center justify-between gap-2">
 <span class="text-xs font-extrabold text-pink-700 flex items-center gap-1.5"><span>🎀</span><span>夢想存錢玻璃罐</span></span>
@@ -5736,23 +5798,23 @@ estAnnualDivBase += vb * (yPct / 100);
 });
 const maxHoldPct = portfolioTotal > 0 ? Math.round((maxHoldVal / portfolioTotal) * 100) : 0;
 
-const holdingsHtml = sortedHoldings.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">${sortedHoldings.map(h => {
+const holdingsHtml = sortedHoldings.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2.5">${sortedHoldings.map(h => {
 const valBase = convertCurrency(h.value, h.currency, base);
 const weightPct = portfolioTotal > 0 ? Math.round((valBase / portfolioTotal) * 100) : 0;
 const hGainAmt = h.value - h.cost;
 const hGainPct = h.cost > 0 ? ((hGainAmt / h.cost) * 100).toFixed(1) : '0.0';
 const positive = hGainAmt >= 0;
 return `
-<div class="rounded-[20px] bg-[#fff9fb] border border-pink-100/90 p-3.5 space-y-2.5 hover:border-emerald-200 transition">
+<div class="wealth-stock-card rounded-[22px] p-4 space-y-3">
 <div class="flex items-start justify-between gap-2">
 <button type="button" data-edit-holding="${h.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
 ${getBespokeHoldingIcon(h)}
 <div class="min-w-0">
 <div class="flex items-center gap-1.5 flex-nowrap">
-<span class="text-sm font-extrabold text-slate-900 tracking-tight truncate">${h.symbol}</span>
+<span class="text-sm font-black text-slate-900 tracking-tight truncate">${h.symbol}</span>
 <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white border border-pink-100 text-slate-500 font-bold whitespace-nowrap shrink-0">${h.assetClass}</span>
 </div>
-<div class="text-[10px] text-slate-400 truncate mt-0.5">${h.name}</div>
+<div class="text-[11px] text-slate-500 truncate mt-0.5">${h.name}</div>
 </div>
 </button>
 ${getMiniSparklineSvg(positive)}
@@ -5760,17 +5822,17 @@ ${getMiniSparklineSvg(positive)}
 
 <div class="flex items-end justify-between gap-2">
 <div>
-<div class="text-base font-extrabold text-slate-900 tabular-nums tracking-tight">${formatMoney(h.value, h.currency)}</div>
+<div class="text-lg font-black text-slate-900 tabular-nums tracking-tight">${formatMoney(h.value, h.currency)}</div>
 ${h.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(valBase, base)}</div>` : ''}
 </div>
-<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full tabular-nums ${positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">
+<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tabular-nums ${positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">
 ${positive ? '▲ +' : '▼ '}${hGainPct}%
 </span>
 </div>
 
 <div class="flex items-center justify-between gap-2 pt-1">
 <div class="flex items-center gap-1.5 flex-1">
-<div class="flex-1 h-1.5 rounded-full bg-white overflow-hidden"><div class="holding-weight-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${weightPct}%"></div></div>
+<div class="flex-1 h-1.5 rounded-full bg-white/80 overflow-hidden"><div class="holding-weight-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${weightPct}%"></div></div>
 <span class="text-[10px] font-bold text-slate-400 tabular-nums shrink-0">${weightPct}%</span>
 </div>
 <div class="flex items-center gap-1 shrink-0">
@@ -5782,7 +5844,7 @@ ${positive ? '▲ +' : '▼ '}${hGainPct}%
 </div>
 </div>
 `;
-}).join('')}</div>` : `<div class="py-7 text-center space-y-2"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">目前尚無持倉，點右上角「+ 新增」或到 AI 選股加入標的</div></div>`;
+}).join('')}</div>` : `<div class="py-8 text-center space-y-2.5"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">目前尚無持倉，點右上角「+ 新增」或到 AI 選股加入標的</div></div>`;
 
 const radarHtml = state.holdings.length ? `
 <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] ${maxHoldPct >= 45 ? 'text-amber-700' : 'text-emerald-700'}">
@@ -5791,8 +5853,8 @@ const radarHtml = state.holdings.length ? `
 
 container.innerHTML = `
 ${subTabsHtml}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="v6-hero-glass relative overflow-hidden rounded-[26px] wealth-night-hero bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 text-white p-5 shadow-md space-y-3.5">
 <div class="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full wealth-night-orb bg-emerald-400/15 blur-2xl"></div>
 <div class="flex items-center justify-between gap-2">
@@ -5866,9 +5928,9 @@ const val = convertCurrency(h.value, h.currency, base);
 alloc[h.assetClass] = (alloc[h.assetClass] || 0) + val;
 });
 const allocCanvas = document.getElementById('allocationChart');
-if (allocCanvas) {
+if (allocCanvas && typeof Chart !== 'undefined') {
 const isDarkAlloc = !!(state.theme && state.theme.darkMode);
-const allocPalette = isDarkAlloc ? ['#a78bfa', '#f472b6', '#38bdf8', '#fbbf24'] : ['#10b981', '#6366f1', '#f472b6', '#f59e0b'];
+const allocPalette = isDarkAlloc ? ['#c084fc', '#f472b6', '#38bdf8', '#fbbf24'] : ['#10b981', '#6366f1', '#f472b6', '#f59e0b'];
 const ctxAlloc = allocCanvas.getContext('2d');
 allocationChartInstance = new Chart(ctxAlloc, {
 type: 'doughnut',
@@ -5877,15 +5939,17 @@ labels: Object.keys(alloc).length ? Object.keys(alloc) : ['尚無資料'],
 datasets: [{
 data: Object.keys(alloc).length ? Object.values(alloc).map(v => Math.round(v)) : [1],
 backgroundColor: Object.keys(alloc).length ? allocPalette : [isDarkAlloc ? '#3b2458' : '#e2e8f0'],
-borderWidth: 0
+borderColor: isDarkAlloc ? 'rgba(28, 17, 48, 0.9)' : '#ffffff',
+borderWidth: 2,
+hoverOffset: 5
 }]
 },
 options: {
 responsive: true,
 maintainAspectRatio: false,
-cutout: '66%',
+cutout: '68%',
 plugins: {
-legend: { position: 'right', labels: { boxWidth: 10, color: isDarkAlloc ? '#e9d5ff' : '#475569', font: { size: 11 } } }
+legend: { position: 'right', labels: { boxWidth: 10, padding: 12, color: isDarkAlloc ? '#f3e8ff' : '#475569', font: { size: 11, weight: '600' } } }
 }
 }
 });
@@ -5943,54 +6007,49 @@ const pos52Label = pos52Pct <= 30 ? '近 52 週低檔' : (pos52Pct >= 75 ? '近 
 const pos52Cls = pos52Pct <= 30 ? 'text-emerald-600 bg-emerald-50' : (pos52Pct >= 75 ? 'text-amber-600 bg-amber-50' : 'text-slate-500 bg-slate-100');
 const isStarred = starredSet.has(st.symbol);
 return `
-<div class="bg-white/95 rounded-[20px] border ${idx === 0 ? 'border-emerald-200 ring-1 ring-emerald-100' : 'border-pink-100/80'} p-4 card-soft space-y-3">
-<div class="flex items-start justify-between gap-2">
-<div class="min-w-0">
+<div class="wealth-stock-card rounded-[24px] ${idx === 0 ? 'ring-1 ring-pink-300/60' : ''} p-4.5 p-4 card-soft space-y-3.5">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1 space-y-1">
 <div class="flex items-center gap-1.5 flex-wrap">
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${idx === 0 ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white' : 'bg-slate-100 text-slate-600'}">#${idx + 1}</span>
-<span class="text-sm font-extrabold text-slate-900 tracking-tight">${st.symbol}</span>
-<span class="text-[11px] text-slate-500 truncate">${st.name}</span>
+<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${idx === 0 ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white' : 'bg-slate-100 text-slate-600'}">#${idx + 1}</span>
+<span class="text-base font-black text-slate-900 tracking-tight">${st.symbol}</span>
+<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full tabular-nums">AI ${st.aiScore}</span>
 </div>
-<div class="flex items-center gap-1.5 mt-1 flex-wrap">
-<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${st.kind === 'etf' ? 'ETF' : '個股'} · ${st.fitFor || st.sector}</span>
+<div class="text-xs font-semibold text-slate-600 truncate">${st.name}</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-50/70 text-slate-600 font-semibold">${st.kind === 'etf' ? 'ETF' : '個股'} · ${st.fitFor || st.sector}</span>
 ${st.marketCap && st.marketCap !== '-' ? `<span class="text-[10px] text-slate-400">市值 ${st.marketCap}</span>` : ''}
 </div>
 </div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" data-star-stock="${st.symbol}" title="${isStarred ? '取消關注' : '加入關注'}" class="tap-scale w-7 h-7 rounded-full border ${isStarred ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'} flex items-center justify-center text-xs transition">${isStarred ? '★' : '☆'}</button>
-<div class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full tabular-nums">AI ${st.aiScore}</div>
+<div class="text-right shrink-0 space-y-1">
+<div class="text-xl font-black text-slate-900 tabular-nums tracking-tight leading-none">${formatMoney(st.price, st.currency, true)}</div>
+<div class="flex items-center justify-end gap-1.5">
+<span class="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full ${pos ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${pos ? '▲ +' : '▼ '}${st.changePct}%</span>
+<button type="button" data-star-stock="${st.symbol}" title="${isStarred ? '取消關注' : '加入關注'}" class="tap-scale w-6 h-6 rounded-full border ${isStarred ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'} flex items-center justify-center text-xs transition">${isStarred ? '★' : '☆'}</button>
 ${st.isCustom ? `<button type="button" data-remove-stock="${st.symbol}" title="移除自選" class="tap-scale w-6 h-6 rounded-full bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center text-[10px] transition">✕</button>` : ''}
 </div>
-</div>
-
-<div class="flex items-end justify-between gap-3 bg-[#fff9fb] rounded-2xl px-3.5 py-2.5 border border-pink-100/70">
-<div>
-<div class="text-[10px] text-slate-400">最新參考價</div>
-<div class="flex items-baseline gap-2 mt-0.5">
-<span class="text-xl font-extrabold text-slate-900 tabular-nums tracking-tight">${formatMoney(st.price, st.currency, true)}</span>
-<span class="text-xs font-bold tabular-nums px-1.5 py-0.5 rounded-full ${pos ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${pos ? '+' : ''}${st.changePct}%</span>
-</div>
-${st.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums mt-0.5">≈ ${formatMoney(priceBase, base)}</div>` : ''}
-</div>
-<div class="text-right space-y-0.5">
-<div class="text-[11px] font-bold text-slate-700 tabular-nums">P/E ${st.pe}x · 約 ${Math.round(st.pe)} 年回本</div>
-<div class="text-[10px] text-slate-500 tabular-nums">殖利率 <span class="font-bold text-slate-800">${st.divYield}%</span></div>
+${st.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(priceBase, base)}</div>` : ''}
 </div>
 </div>
 
-<div class="space-y-1">
+<div class="flex items-center justify-between gap-2 bg-[#fff9fb] rounded-2xl px-3.5 py-2 border border-pink-100/70 text-[11px] tabular-nums">
+<span class="font-bold text-slate-700">P/E ${st.pe}x <span class="text-slate-400 font-normal">· 約 ${Math.round(st.pe)} 年回本</span></span>
+<span class="text-slate-500">殖利率 <b class="text-slate-800">${st.divYield}%</b></span>
+</div>
+
+<div class="space-y-1.5">
 <div class="flex items-center justify-between text-[10px]">
 <span class="text-slate-400 tabular-nums">52週低 $${Math.round(low52)}</span>
 <span class="px-2 py-0.5 rounded-full font-semibold ${pos52Cls}">${pos52Label} (${pos52Pct}%)</span>
 <span class="text-slate-400 tabular-nums">高 $${Math.round(high52)}</span>
 </div>
 <div class="relative h-1.5 rounded-full bg-slate-100">
-<div class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 opacity-70" style="width:${pos52Pct}%"></div>
+<div class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 opacity-75" style="width:${pos52Pct}%"></div>
 <div class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-white shadow" style="left:calc(${pos52Pct}% - 5px)"></div>
 </div>
 </div>
 
-<div class="grid grid-cols-3 gap-2">
+<div class="grid grid-cols-3 gap-2.5">
 <div>
 <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>估值</span><span class="font-bold tabular-nums">${st.scores.value}</span></div>
 <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-pink-400" style="width:${st.scores.value}%"></div></div>
@@ -6007,11 +6066,11 @@ ${st.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums mt
 
 <p class="text-[11px] text-slate-600 leading-relaxed">${st.reason}</p>
 
-<div class="grid grid-cols-2 gap-2 pt-0.5">
-<button type="button" data-add-dca-stock="${st.symbol}" class="tap-scale py-2 px-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
-+ 設為每月定投
+<div class="grid grid-cols-2 gap-2.5 pt-1">
+<button type="button" data-add-dca-stock="${st.symbol}" class="ledger-ctrl-btn tap-scale py-2 px-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">
++ 每月定投
 </button>
-<button type="button" data-simulate-buy="${st.symbol}" class="tap-scale py-2 px-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white text-[11px] font-bold shadow-sm transition">
+<button type="button" data-simulate-buy="${st.symbol}" class="bm-primary-pill tap-scale py-2 px-3 rounded-full text-white text-[11px] font-bold transition">
 + 納入我的持倉
 </button>
 </div>
@@ -6030,8 +6089,8 @@ const activeMood = (state.aiStrategy === 'defensive' && state.aiRisk === 'conser
 
 container.innerHTML = `
 ${subTabsHtml}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="v6-hero-glass relative overflow-hidden rounded-[26px] wealth-night-hero bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 text-white p-5 shadow-md space-y-3.5">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-1.5">
@@ -6090,82 +6149,89 @@ ${newsHtml}
 </details>
 </div>
 
-<div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-4 card-soft space-y-3">
-<div class="grid grid-cols-3 gap-2">
-<button type="button" data-ai-mood="steady" class="tap-scale py-2 px-2 rounded-2xl border text-center transition ${activeMood === 'steady' ? 'bg-sky-50 border-sky-300 ring-1 ring-sky-200' : 'bg-[#fff9fb] border-pink-100/70 hover:bg-sky-50/50'}">
+<div class="bg-white/95 rounded-[24px] border border-pink-100/80 p-4.5 p-4 card-soft space-y-3.5">
+<div class="grid grid-cols-3 gap-2.5">
+<button type="button" data-ai-mood="steady" class="tap-scale py-2.5 px-2 rounded-2xl border text-center transition ${activeMood === 'steady' ? 'bg-sky-50 border-sky-300 ring-1 ring-sky-200' : 'bg-[#fff9fb] border-pink-100/70 hover:bg-sky-50/50'}">
 <div class="text-sm">🛡️</div>
 <div class="text-[11px] font-bold text-slate-800 mt-0.5">穩穩領息</div>
 </button>
-<button type="button" data-ai-mood="growth" class="tap-scale py-2 px-2 rounded-2xl border text-center transition ${activeMood === 'growth' ? 'bg-pink-50 border-pink-300 ring-1 ring-pink-200' : 'bg-[#fff9fb] border-pink-100/70 hover:bg-pink-50/50'}">
+<button type="button" data-ai-mood="growth" class="tap-scale py-2.5 px-2 rounded-2xl border text-center transition ${activeMood === 'growth' ? 'bg-pink-50 border-pink-300 ring-1 ring-pink-200' : 'bg-[#fff9fb] border-pink-100/70 hover:bg-pink-50/50'}">
 <div class="text-sm">🌸</div>
 <div class="text-[11px] font-bold text-slate-800 mt-0.5">長線複利</div>
 </button>
-<button type="button" data-ai-mood="dip" class="tap-scale py-2 px-2 rounded-2xl border text-center transition ${activeMood === 'dip' ? 'bg-amber-50 border-amber-300 ring-1 ring-amber-200' : 'bg-[#fff9fb] border-pink-100/70 hover:bg-amber-50/50'}">
+<button type="button" data-ai-mood="dip" class="tap-scale py-2.5 px-2 rounded-2xl border text-center transition ${activeMood === 'dip' ? 'bg-amber-50 border-amber-300 ring-1 ring-amber-200' : 'bg-[#fff9fb] border-pink-100/70 hover:bg-amber-50/50'}">
 <div class="text-sm">💎</div>
 <div class="text-[11px] font-bold text-slate-800 mt-0.5">趁低撿便宜</div>
 </button>
 </div>
 
 <div class="flex items-center justify-between gap-2 flex-wrap">
-<div class="inline-flex bg-slate-100 rounded-full p-0.5 text-[11px]">
-<button type="button" data-ai-type="all" class="px-2 py-1 rounded-full font-semibold transition ${state.aiTypeFilter === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">全部</button>
-<button type="button" data-ai-type="etf" class="px-2 py-1 rounded-full font-semibold transition ${state.aiTypeFilter === 'etf' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">ETF</button>
-<button type="button" data-ai-type="stock" class="px-2 py-1 rounded-full font-semibold transition ${state.aiTypeFilter === 'stock' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">美股</button>
-<button type="button" data-ai-type="hk" class="px-2 py-1 rounded-full font-semibold transition ${state.aiTypeFilter === 'hk' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">🇭🇰 港股</button>
-<button type="button" data-ai-type="starred" class="px-2 py-1 rounded-full font-semibold transition ${state.aiTypeFilter === 'starred' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500'}">★ (${starredSet.size})</button>
+<div class="ledger-type-pills h-8 inline-flex items-center rounded-full p-0.5 text-[11px]">
+<button type="button" data-ai-type="all" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'all' ? 'is-active' : ''}">全部</button>
+<button type="button" data-ai-type="etf" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'etf' ? 'is-active' : ''}">ETF</button>
+<button type="button" data-ai-type="stock" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'stock' ? 'is-active' : ''}">美股</button>
+<button type="button" data-ai-type="hk" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'hk' ? 'is-active' : ''}">港股</button>
+<button type="button" data-ai-type="starred" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'starred' ? 'is-active' : ''}">★ ${starredSet.size}</button>
 </div>
 <span class="text-[10px] font-semibold text-slate-400 tabular-nums">${ranked.length} 檔標的</span>
 </div>
 
 <div class="relative">
-<div class="flex gap-1.5">
-<input id="customTickerInput" type="text" autocomplete="off" maxlength="16" placeholder="搜尋美股或 ETF（如 VOO、QQQ、NVDA、輝達）" class="flex-1 px-3.5 py-2 rounded-full border border-pink-100 bg-[#fff9fb] text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-<button type="button" id="addCustomTickerBtn" class="tap-scale px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 transition">+ 追蹤</button>
+<div class="flex gap-2">
+<input id="customTickerInput" type="text" autocomplete="off" maxlength="16" placeholder="搜尋美股或 ETF（如 VOO、QQQ、NVDA）" class="ledger-search-input flex-1 h-9 px-3.5 rounded-full border border-pink-100 bg-[#fff9fb] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
+<button type="button" id="addCustomTickerBtn" class="bm-primary-pill tap-scale h-9 px-4 rounded-full text-white text-[11px] font-bold shrink-0 transition">+ 追蹤</button>
 </div>
 <div id="tickerSuggestBox" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-pink-200 shadow-xl z-30 max-h-56 overflow-y-auto divide-y divide-pink-50"></div>
 </div>
 
-<div class="pt-2 border-t border-slate-100 space-y-2">
+<details class="group pt-2.5 border-t border-pink-100/70">
+<summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-bold text-slate-600">
+<span>⚙️ 細部調整：${(strategies.find(([k]) => k === state.aiStrategy) || strategies[0])[1]} · ${(risks.find(([k]) => k === state.aiRisk) || risks[1])[1]}型</span>
+<span class="text-[10px] text-pink-500 group-open:hidden">展開</span>
+<span class="text-[10px] text-slate-400 hidden group-open:inline">收合</span>
+</summary>
+<div class="pt-3 space-y-2.5">
 <div class="flex flex-wrap gap-1.5">
 ${strategies.map(([k, label]) => `
-<button type="button" data-ai-strategy="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${state.aiStrategy === k ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+<button type="button" data-ai-strategy="${k}" class="px-3 py-1 rounded-full text-[11px] font-semibold transition ${state.aiStrategy === k ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
 ${label}
 </button>
 `).join('')}
 </div>
 <div class="flex items-center justify-between">
 <span class="text-[11px] font-medium text-slate-500">投資性格</span>
-<div class="inline-flex bg-slate-100 rounded-full p-0.5">
+<div class="ledger-type-pills h-8 inline-flex items-center rounded-full p-0.5">
 ${risks.map(([k, label]) => `
-<button type="button" data-ai-risk="${k}" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition ${state.aiRisk === k ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}">
+<button type="button" data-ai-risk="${k}" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full text-[11px] font-semibold transition ${state.aiRisk === k ? 'is-active' : ''}">
 ${label}
 </button>
 `).join('')}
 </div>
 </div>
 </div>
+</details>
 </div>
 
-<div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-4 card-soft space-y-2.5">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-2">
-<span class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shrink-0">
-<i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+<div class="ai-diagnosis-glass rounded-[24px] p-5 space-y-3.5">
+<div class="flex items-center justify-between gap-2.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+<i data-lucide="sparkles" class="w-4 h-4"></i>
 </span>
-<div>
+<div class="min-w-0">
 <div class="text-xs font-extrabold text-slate-900">AI 個人化投資診斷</div>
-<div class="text-[10px] text-slate-400">${(getGeminiKey() || getProxyUrl()) ? '已連線 Gemini 雲端模型' : '免金鑰本機智慧引擎 · 結合負債與 VIX'}</div>
+<div class="text-[10px] text-slate-400 truncate">${(getGeminiKey() || getProxyUrl()) ? '已連線 Gemini 雲端模型' : '免金鑰本機智慧引擎 · 結合負債與 VIX'}</div>
 </div>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-${(!getGeminiKey() && !getProxyUrl()) ? `<button type="button" id="openGeminiModalFromAiBtn" class="tap-scale px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">綁定 Key</button>` : ''}
-<button type="button" id="runGeminiAnalysisBtn" class="tap-scale px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-[11px] font-bold shadow-sm transition">
+${(!getGeminiKey() && !getProxyUrl()) ? `<button type="button" id="openGeminiModalFromAiBtn" class="ledger-ctrl-btn tap-scale h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold transition">綁定 Key</button>` : ''}
+<button type="button" id="runGeminiAnalysisBtn" class="bm-primary-pill tap-scale h-8 px-3.5 rounded-full text-white text-[11px] font-bold transition whitespace-nowrap">
 ✨ 一鍵診斷
 </button>
 </div>
 </div>
-<div id="geminiAnalysisOutput" class="text-[11px] text-slate-600 leading-relaxed whitespace-pre-line bg-[#fff9fb] rounded-2xl p-3 border border-pink-100/70">
-${state.lastGeminiAdvice || '點擊「✨ 一鍵診斷」，系統將立即綜合你的現金負債比、目前 VIX 恐慌指數與投資性格，給出專屬買進節奏與配置思路。'}
+<div id="geminiAnalysisOutput" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-white/75 rounded-2xl p-3.5 border border-pink-100/80">
+${state.lastGeminiAdvice || '點擊「✨ 一鍵診斷」，系統將立即綜合你的真實淨資產、總負債比、目前 VIX 恐慌指數與投資性格，給出專屬買進節奏與配置思路。'}
 </div>
 </div>
 
@@ -6220,7 +6286,7 @@ ${allSt.map(s => `<option value="${s.symbol}" ${s.symbol === sR.symbol ? 'select
 })()}
 
 </div>
-<div class="md:col-span-7 space-y-3 min-w-0">
+<div class="md:col-span-7 space-y-4 min-w-0">
 ${cardsHtml}
 <p class="text-[10px] text-slate-400 text-center px-2 leading-relaxed">
 報價參考公開市場數據（綁定 Finnhub Key 後可即時刷新）；AI 評分僅供個人研究參考，不構成投資建議。
@@ -6336,8 +6402,8 @@ ${items.map(b => `
 if (subTab === 'space') {
 container.innerHTML = `
 ${settingsSeg}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-4 min-w-0">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-5 space-y-5 min-w-0">
 <div class="v6-hero-glass relative overflow-hidden rounded-[28px] theme-hero-grad bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 text-white p-5 space-y-4">
 <div class="hero-starfield pointer-events-none absolute inset-0"></div>
 <div class="hero-aurora-orb pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/25 blur-2xl"></div>
