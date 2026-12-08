@@ -18,17 +18,68 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
+/* === Buckme 6.5 Semantic Design Tokens === */
+:root {
+  /* 日間：櫻花粉 × 薰衣草奶霜瓷感 */
+  --bm-bg-canvas: linear-gradient(180deg, #fff5fa 0%, #fffafd 52%, #f7f1ff 100%);
+  --bm-surface-porcelain: rgba(255, 255, 255, 0.94);
+  --bm-surface-cream: linear-gradient(180deg, #fffbfe 0%, #fdf6ff 100%);
+  --bm-surface-soft: rgba(255, 241, 248, 0.78);
+  --bm-glass-bg: rgba(255, 250, 253, 0.78);
+  --bm-border-subtle: rgba(244, 166, 200, 0.34);
+  --bm-border-glow: rgba(255, 255, 255, 0.88);
+  --bm-inner-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --bm-shadow-card: 0 10px 26px -8px rgba(244, 114, 182, 0.16), 0 2px 6px rgba(59, 40, 56, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --bm-shadow-elevated: 0 16px 36px -12px rgba(217, 70, 239, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --bm-accent-sakura: #f472b6;
+  --bm-accent-lavender: #c084fc;
+  --bm-accent-grad: linear-gradient(135deg, #f98ab5 0%, #f472b6 48%, #c084fc 100%);
+  --bm-text-primary: #3b2838;
+  --bm-text-secondary: #6b5369;
+  --bm-text-muted: #9d869b;
+  --bm-positive: #10b981;
+  --bm-negative: #f43f5e;
+  --bm-blur: 14px;
+}
+body.dark-mode,
+.phone-dark {
+  /* 星月夜間：黑曜石極光玻璃（深紫半透明底 + 1px 微光內邊框） */
+  --bm-bg-canvas: linear-gradient(165deg, #130d21 0%, #1d1333 52%, #150e26 100%);
+  --bm-surface-porcelain: rgba(34, 22, 56, 0.78);
+  --bm-surface-cream: linear-gradient(180deg, rgba(42, 27, 68, 0.84) 0%, rgba(28, 18, 48, 0.9) 100%);
+  --bm-surface-soft: rgba(54, 36, 86, 0.68);
+  --bm-glass-bg: rgba(28, 19, 46, 0.74);
+  --bm-border-subtle: rgba(216, 180, 254, 0.2);
+  --bm-border-glow: rgba(244, 114, 182, 0.28);
+  --bm-inner-rim: inset 0 1px 0 rgba(233, 213, 255, 0.22);
+  --bm-shadow-card: 0 14px 34px -10px rgba(7, 3, 18, 0.62), inset 0 1px 0 rgba(233, 213, 255, 0.16);
+  --bm-shadow-elevated: 0 20px 44px -12px rgba(139, 92, 246, 0.36), inset 0 1px 0 rgba(244, 114, 182, 0.24);
+  --bm-accent-sakura: #f9a8d4;
+  --bm-accent-lavender: #d8b4fe;
+  --bm-accent-grad: linear-gradient(135deg, #3b1c63 0%, #5b2178 48%, #28164a 100%);
+  --bm-text-primary: #fdf2f8;
+  --bm-text-secondary: #e9d5ff;
+  --bm-text-muted: #b8a4e3;
+  --bm-positive: #6ee7b7;
+  --bm-negative: #fda4af;
+  --bm-blur: 18px;
+}
 body {
 font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", "Microsoft JhengHei", system-ui, sans-serif;
-background: linear-gradient(160deg, #fff0f6 0%, #fdf4ff 50%, #fff7fa 100%);
-color: #1e1b4b;
+background: var(--bm-bg-canvas);
+color: var(--bm-text-primary);
 -webkit-tap-highlight-color: transparent;
 touch-action: manipulation;
 }
 .card-soft {
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
-box-shadow: 0 8px 26px -6px rgba(244, 114, 182, 0.14), 0 2px 6px rgba(15, 23, 42, 0.03);
+backdrop-filter: blur(var(--bm-blur));
+-webkit-backdrop-filter: blur(var(--bm-blur));
+box-shadow: var(--bm-shadow-card);
+}
+body.dark-mode .card-soft,
+.phone-dark .card-soft {
+border-color: var(--bm-border-subtle) !important;
+box-shadow: var(--bm-shadow-card) !important;
 }
 @keyframes fadeSlideUp {
 from { opacity: 0; transform: translateY(6px); }
@@ -397,7 +448,7 @@ pointer-events: none;
 .phone-frame.theme-rose .bg-pink-500 { background-color: #f43f5e !important; }
 .hidden { display: none !important; }
 
-/* === Kawaii Sakura-Lavender Pastel Aesthetic (Buckme 6.0) === */
+/* === Kawaii Sakura-Lavender Pastel Aesthetic (Buckme 6.5) === */
 .phone-frame:not(.phone-dark) {
   background: linear-gradient(180deg, #FFF5FA 0%, #FFF9FC 52%, #F8F3FF 100%) !important;
   color: #3B2838;
@@ -882,7 +933,7 @@ html, body {
 <div class="absolute -inset-3 rounded-full bg-gradient-to-tr from-pink-400/40 via-fuchsia-300/35 to-purple-400/40 blur-xl animate-pulse"></div>
 <img id="buckieSplashImg" alt="布可醬" class="relative w-24 h-24 rounded-full object-cover ring-4 ring-white/85 shadow-xl" />
 </div>
-<div class="mt-4 text-xl font-extrabold tracking-tight bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 bg-clip-text text-transparent">Buckme 6.0</div>
+<div class="mt-4 text-xl font-extrabold tracking-tight bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 bg-clip-text text-transparent">Buckme 6.5</div>
 <div class="mt-1 text-xs font-semibold text-slate-500">把每一筆小日常，存成發光的自由 ✨</div>
 </div>
 <div id="appScreenBody" class="flex-1 md:order-2 overflow-y-auto no-scrollbar px-4 md:px-6 pb-32 md:pb-16 space-y-4" style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);">
@@ -902,7 +953,7 @@ html, body {
 <div class="hidden md:flex items-center gap-2.5 px-2 pb-3 mb-2 border-b border-pink-100">
 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white flex items-center justify-center text-sm shadow-xs">🐰</div>
 <div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900 truncate">Buckme 6.0</div>
+<div class="text-xs font-extrabold text-slate-900 truncate">Buckme 6.5</div>
 <div class="text-[10px] text-pink-600 font-semibold truncate">跨裝置理財工作台</div>
 </div>
 </div>
@@ -2560,7 +2611,7 @@ ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
 window.presentPosterInModal = (dataUrl, title, filename) => {
 window.__activePosterFilename = filename || `Buckme_6.0_${getLocalIsoDate()}.png`;
 const titleEl = document.getElementById('posterModalTitle');
-if (titleEl) titleEl.textContent = title || 'Buckme 6.0 理財圖卡';
+if (titleEl) titleEl.textContent = title || 'Buckme 6.5 理財圖卡';
 const imgEl = document.getElementById('monthlyPosterImg');
 if (imgEl) imgEl.src = dataUrl;
 const modalEl = document.getElementById('posterModal');
@@ -2604,7 +2655,7 @@ ctx.beginPath(); ctx.arc(128, 134, 38, 0, Math.PI * 2); ctx.stroke();
 const hx = avatarImg ? 184 : 92;
 ctx.fillStyle = dark ? '#f9a8d4' : '#db2777';
 ctx.font = '800 20px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-ctx.fillText('BUCKME 6.0 · WEEKLY REVIEW', hx, 124);
+ctx.fillText('BUCKME 6.5 · WEEKLY REVIEW', hx, 124);
 ctx.fillStyle = dark ? '#ffffff' : '#0f172a';
 ctx.font = '800 30px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
 ctx.fillText(`${stats.nickName} 的每週財務復盤`, hx, 162);
@@ -2662,7 +2713,7 @@ if (q.length > 24) ctx.fillText(q.slice(24, 48), 116, 832);
 
 ctx.fillStyle = dark ? 'rgba(216,180,254,0.65)' : '#94a3b8';
 ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-ctx.fillText(`Buckme 6.0 · ${getLocalIsoDate()}`, 88, 892);
+ctx.fillText(`Buckme 6.5 · ${getLocalIsoDate()}`, 88, 892);
 
 window.presentPosterInModal(
   cvs.toDataURL('image/png'),
@@ -6396,6 +6447,7 @@ const phoneEl = document.querySelector('.phone-frame');
 if (phoneEl && state.theme) {
 const isDarkNow = !!state.theme.darkMode;
 phoneEl.classList.toggle('phone-dark', isDarkNow);
+document.body.classList.toggle('dark-mode', isDarkNow);
 const statusBg = isDarkNow ? '#160b24' : '#fff5f9';
 const metaTheme = document.getElementById('dynamicThemeColor');
 if (metaTheme) metaTheme.setAttribute('content', statusBg);
@@ -8917,6 +8969,8 @@ let fbAuth = null;
 let fbDb = null;
 let fbCurrentUser = null;
 let fbUnsubSnapshot = null;
+let fbUnsubInbox = null;
+const fbProcessingInboxIds = new Set();
 let fbLastSyncTime = '';
 let fbLastRemoteTs = 0;
 
@@ -8948,6 +9002,7 @@ function initFirebaseBackend() {
         startFirestoreRealtimeSync(fbCurrentUser);
       } else {
         if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
+        if (fbUnsubInbox) { fbUnsubInbox(); fbUnsubInbox = null; }
       }
     });
   } catch (err) {
@@ -9009,13 +9064,99 @@ async function pushToFirestoreNow(silent = true) {
 
 function startFirestoreRealtimeSync(user) {
   if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
+  if (fbUnsubInbox) { fbUnsubInbox(); fbUnsubInbox = null; }
   const docRef = getFirestoreLedgerRef(user.uid);
   let firstSnap = true;
+  let ledgerReady = false;
+  let pendingInboxDocs = [];
+
+  async function processInboxQueueDocs(docs) {
+    if (!docs || !docs.length) return;
+    const processedItems = [];
+    for (const doc of docs) {
+      if (!doc || fbProcessingInboxIds.has(doc.id)) continue;
+      fbProcessingInboxIds.add(doc.id);
+      try {
+        const item = doc.data() || {};
+        const amt = Number(parseFloat(item.amount || 0).toFixed(2));
+        const rebate = Number(parseFloat(item.rebate || 0).toFixed(2));
+        const rawCurr = String(item.currency || state.baseCurrency || 'MOP').toUpperCase();
+        const curr = ['MOP', 'HKD', 'USD', 'CNY'].includes(rawCurr) ? rawCurr : (state.baseCurrency || 'MOP');
+        const note = String(item.note || '背景自動入帳').trim().slice(0, 40);
+        const cat = String(item.category || '日常購物').trim();
+        const txType = item.type === 'income' ? 'income' : 'expense';
+        const isCard = item.isCard === true || item.isCard === 'true';
+        const last4 = String(item.last4 || '').replace(/\D/g, '').slice(-4);
+        const payMethod = String(item.payMethod || '').trim();
+
+        await doc.ref.delete();
+
+        if (amt > 0) {
+          const cards = state.creditCards || [];
+          const matchedCard = (txType === 'expense' && isCard && cards.length > 0)
+            ? ((last4 ? cards.find(c => String(c.last4 || '').trim() === last4) : null) || cards[0])
+            : null;
+          const defAcc = matchedCard ? null : ((state.accounts || []).find(a => a.currency === curr) || (state.accounts || [])[0] || null);
+          const txId = 'tx_inbox_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const txObj = {
+            id: txId,
+            type: txType,
+            amount: amt,
+            rebate: rebate > 0 ? rebate : 0,
+            currency: curr,
+            category: cat,
+            note,
+            date: getLocalIsoDate(),
+            accountId: matchedCard ? null : (defAcc ? defAcc.id : null),
+            creditCardId: matchedCard ? matchedCard.id : null,
+            methodLabel: matchedCard
+              ? `💳 ${matchedCard.bank} •••• ${matchedCard.last4}`
+              : (payMethod || '📥 背景截圖秒記'),
+            lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
+          };
+          state.transactions.unshift(txObj);
+          if (matchedCard) {
+            const cardDelta = convertCurrency(amt, curr, matchedCard.currency);
+            matchedCard.used = Number((Number(matchedCard.used || 0) + cardDelta).toFixed(2));
+          } else if (defAcc) {
+            const delta = convertCurrency(amt, curr, defAcc.currency);
+            defAcc.balance = Number((txType === 'income' ? defAcc.balance + delta : defAcc.balance - delta).toFixed(2));
+          }
+          processedItems.push({ note, amt, curr, rebate, txType, matchedCard });
+        }
+      } catch (inboxErr) {
+        console.warn('inbox_queue item error:', inboxErr);
+      } finally {
+        fbProcessingInboxIds.delete(doc.id);
+      }
+    }
+    if (processedItems.length > 0) {
+      renderApp();
+      launchSparkleBurst();
+      await pushToFirestoreNow(true);
+      if (processedItems.length === 1) {
+        const it = processedItems[0];
+        const rebTxt = it.rebate > 0 ? `（省 ${formatMoney(it.rebate, it.curr)}）` : '';
+        const prefix = it.matchedCard
+          ? `💳 背景掛帳至 ${it.matchedCard.bank} •••• ${it.matchedCard.last4}：`
+          : '📥 背景自動入帳：';
+        showToast(`${prefix}${it.note} ${it.txType === 'income' ? '+' : '-'}${formatMoney(it.amt, it.curr)}${rebTxt}`);
+      } else {
+        showToast(`📥 已從背景收件匣自動入帳 ${processedItems.length} 筆交易 ✨`);
+      }
+    }
+  }
+
   fbUnsubSnapshot = docRef.onSnapshot(snap => {
     if (!snap.exists) {
       if (firstSnap) {
         firstSnap = false;
+        ledgerReady = true;
         pushToFirestoreNow(true);
+        if (pendingInboxDocs.length) {
+          const queued = pendingInboxDocs.splice(0);
+          processInboxQueueDocs(queued);
+        }
       }
       return;
     }
@@ -9056,9 +9197,28 @@ function startFirestoreRealtimeSync(user) {
       updateFirebaseAuthUI();
       if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
     }
-    firstSnap = false;
+    if (firstSnap) {
+      firstSnap = false;
+      ledgerReady = true;
+      if (pendingInboxDocs.length) {
+        const queued = pendingInboxDocs.splice(0);
+        processInboxQueueDocs(queued);
+      }
+    }
   }, err => {
     console.warn('Firestore snapshot error:', err);
+  });
+
+  fbUnsubInbox = fbDb.collection('inbox_queue').onSnapshot(qSnap => {
+    const addedDocs = qSnap.docChanges().filter(ch => ch.type === 'added').map(ch => ch.doc);
+    if (!addedDocs.length) return;
+    if (!ledgerReady) {
+      pendingInboxDocs.push(...addedDocs);
+    } else {
+      processInboxQueueDocs(addedDocs);
+    }
+  }, err => {
+    console.warn('Firestore inbox_queue error:', err);
   });
 }
 
@@ -9100,6 +9260,7 @@ document.getElementById('fbForceSyncBtn')?.addEventListener('click', async () =>
 document.getElementById('fbLogoutBtn')?.addEventListener('click', async () => {
   if (!fbAuth) return;
   if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
+  if (fbUnsubInbox) { fbUnsubInbox(); fbUnsubInbox = null; }
   await fbAuth.signOut();
   fbLastSyncTime = '';
   fbLastRemoteTs = 0;
@@ -9651,7 +9812,7 @@ ctx.beginPath(); ctx.arc(106, 112, 44, 0, Math.PI * 2); ctx.stroke();
 const hx = avatarImg ? 168 : 64;
 ctx.fillStyle = dark ? '#f9a8d4' : '#be185d';
 ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-ctx.fillText('BUCKME 6.0 · MONTHLY EDITION', hx, 98);
+ctx.fillText('BUCKME 6.5 · MONTHLY EDITION', hx, 98);
 ctx.fillStyle = dark ? '#ffffff' : '#1e1b4b';
 ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
 ctx.fillText(`${nick} 的理財月報`, hx, 140);
@@ -9779,7 +9940,7 @@ ctx.textAlign = 'left';
 
 ctx.fillStyle = dark ? 'rgba(233,213,255,0.72)' : 'rgba(30,27,75,0.55)';
 ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-ctx.fillText(`Buckme 6.0 · ${getLocalIsoDate()}`, 60, 1068);
+ctx.fillText(`Buckme 6.5 · ${getLocalIsoDate()}`, 60, 1068);
 
 window.presentPosterInModal(
   cvs.toDataURL('image/png'),
@@ -9834,7 +9995,7 @@ ctx.beginPath(); ctx.arc(108, 112, 44, 0, Math.PI * 2); ctx.stroke();
 }
 const hx = avatarImg ? 170 : 64;
 ctx.fillStyle = '#fde68a'; ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-ctx.fillText(`BUCKME 6.0 · ${yrStr} WRAPPED`, hx, 98);
+ctx.fillText(`BUCKME 6.5 · ${yrStr} WRAPPED`, hx, 98);
 ctx.fillStyle = '#ffffff'; ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
 ctx.fillText(`${nick} 的年度財富封神榜`, hx, 142);
 
@@ -9867,7 +10028,7 @@ rows.forEach(([t, v, col], idx) => {
 ctx.fillStyle = '#f9a8d4'; ctx.font = '800 20px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
 ctx.fillText(`${getMascotName()}：「${yrStr} 辛苦了，明年一起離自由更近一步！」`, 56, 986);
 ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-ctx.fillText(`Buckme 6.0 Year-in-Review · ${getLocalIsoDate()}`, 56, 1054);
+ctx.fillText(`Buckme 6.5 Year-in-Review · ${getLocalIsoDate()}`, 56, 1054);
 
 window.presentPosterInModal(
   cvs.toDataURL('image/png'),
@@ -9893,7 +10054,7 @@ const res = await fetch(img.src);
 const blob = await res.blob();
 const file = new File([blob], fname, { type: 'image/png' });
 if (navigator.canShare && navigator.canShare({ files: [file] })) {
-await navigator.share({ files: [file], title: 'Buckme 6.0 理財圖卡' });
+await navigator.share({ files: [file], title: 'Buckme 6.5 理財圖卡' });
 showToast('✨ 已開啟系統分享選單');
 return;
 }
