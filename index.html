@@ -1706,6 +1706,38 @@ body.dark-mode .bm-sys-divider,
   display: inline-block;
   animation: bmSyncPulse 2.2s ease-in-out infinite;
 }
+/* Buckme 6.5 Minimalist Home: Focus-expanded Presets & Mascot Bubble */
+.quick-presets-drawer {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.24s ease, margin-top 0.24s ease;
+}
+.quick-presets-drawer.is-open {
+  max-height: 44px;
+  opacity: 1;
+  margin-top: 8px;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.hero-mascot-popover {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(244, 166, 200, 0.36);
+  color: #4a2342;
+  box-shadow: 0 12px 28px -12px rgba(157, 78, 128, 0.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+body.dark-mode .hero-mascot-popover,
+.phone-dark .hero-mascot-popover {
+  background: rgba(24, 18, 42, 0.92) !important;
+  border-color: rgba(244, 114, 182, 0.28) !important;
+  color: #fce7f3 !important;
+  box-shadow: 0 14px 32px -12px rgba(2, 1, 8, 0.85) !important;
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -4662,292 +4694,159 @@ const debtToCashPct = cashTotal > 0 ? Math.round((totalLiabilities / cashTotal) 
 const isPrivacy = !!((state.theme && state.theme.hideAmounts) || state.privacyMode);
 const quickPresets = getQuickPresets();
 
+const heroMode = Number(window.__heroViewMode) || 0;
+const heroModes = [
+  {
+    label: '實盤總淨資產',
+    value: formatMoney(netWorth, base),
+    subHtml: `總資產 ${formatMoney(totalAssets, base)} <span class="opacity-45 mx-1.5">·</span> 負債 ${formatMoney(totalLiabilities, base)}`,
+    showBudgetLink: budgetLimit <= 0,
+    budgetLinkText: '設預算 →'
+  },
+  {
+    label: '今日可花額度',
+    value: budgetLimit > 0 ? formatMoney(dailySafe, base) : '未設預算',
+    subHtml: budgetLimit > 0 ? `今日已花 ${formatMoney(todayExpense, base)} <span class="opacity-45 mx-1.5">·</span> 距結算 ${daysLeft} 天` : '設定月預算即可即時計算每日可花額度',
+    showBudgetLink: true,
+    budgetLinkText: budgetLimit > 0 ? '調預算 →' : '設預算 →'
+  },
+  {
+    label: '本月淨收支',
+    value: `${monthNet >= 0 ? '+' : ''}${formatMoney(monthNet, base)}`,
+    subHtml: `收 +${formatMoney(monthIncome, base)} <span class="opacity-45 mx-1.5">·</span> 支 -${formatMoney(monthExpense, base)} <span class="opacity-45 mx-1.5">·</span> 儲蓄率 ${savingsRate}%`,
+    showBudgetLink: false,
+    budgetLinkText: ''
+  }
+];
+const curHeroView = heroModes[heroMode] || heroModes[0];
+
 container.innerHTML = `
 ${ovSeg}
 <div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
 <div class="md:col-span-7 space-y-4 min-w-0">
 
-<div class="home-top-header flex items-center justify-between gap-2 px-0.5 pt-0.5">
-<div class="flex items-center gap-2.5 min-w-0 flex-1">
-<button type="button" id="heroMascotTapBtn" title="點一下布可醬" class="mascot-aura tap-scale w-10 h-10 rounded-full ring-2 ${remainingBudget < 0 ? 'ring-amber-300/80' : (todayExpense === 0 ? 'ring-emerald-300/70' : 'ring-pink-300/75')} shadow-md flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
-${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-base">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="布可醬" class="w-full h-full object-cover" />`)}
-</button>
-<div class="min-w-0 flex-1">
-<div class="flex items-center gap-2 flex-wrap">
-<span class="text-sm font-extrabold tracking-tight text-slate-900 truncate">${greeting}</span>
-${(() => {
-let cfg = {};
-try { cfg = JSON.parse(localStorage.getItem('flowwealth_cloud_sync_v1') || '{}'); } catch (e) {}
-const isFb = !!window.__fbCurrentUser;
-const bound = isFb || !!(cfg.provider === 'gdrive' ? (cfg.gdriveUrl && cfg.gdriveSecret) : (cfg.token && cfg.gistId));
-const syncTimeStr = window.__fbLastSyncTime || '';
-const label = isFb ? (syncTimeStr ? `即時同步 ${syncTimeStr}` : '即時同步') : (bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : '雲端已綁定') : '雲端同步');
-const dotCls = bound ? 'bg-emerald-400' : 'bg-slate-400';
-return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立即同步最新帳本' : '點擊設定雲端同步'}" class="home-sync-pill tap-scale inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap transition"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span></button>`;
-})()}
-</div>
-<div id="heroCompanionLine" class="text-[11px] text-slate-500 truncate mt-0.5">${(state.theme?.motto && state.theme.motto.trim()) ? state.theme.motto.trim() : companionMoodMsg}</div>
-<div id="heroMascotBubble" class="hidden mt-1.5 px-2.5 py-1.5 rounded-2xl bg-pink-500/15 backdrop-blur border border-pink-400/25 text-[10px] font-semibold text-pink-200 leading-snug"></div>
-</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="heroPrivacyBtn" title="${isPrivacy ? '顯示金額' : '隱藏金額'}" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center transition">${isPrivacy ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>
-<button type="button" id="heroSwitchCurrBtn" class="home-header-chip tap-scale h-8 px-2.5 rounded-full text-[10px] font-extrabold tracking-wide transition">${base}</button>
-<button type="button" id="heroAiAssistBtn" title="AI 財務小幫手" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3v3M20.5 4.5h-3"/></svg></button>
-</div>
+<!-- Block 1: Ultra-Minimalist Top Header -->
+<div class="relative">
+  <div class="home-top-header flex items-center justify-between gap-2 px-0.5 pt-0.5">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" id="heroMascotTapBtn" title="點擊查看布可醬今日語錄" class="mascot-aura tap-scale w-10 h-10 rounded-full ring-2 ${remainingBudget < 0 ? 'ring-amber-300/80' : (todayExpense === 0 ? 'ring-emerald-300/70' : 'ring-pink-300/75')} shadow-md flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
+        ${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-base">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="布可醬" class="w-full h-full object-cover" />`)}
+      </button>
+      <span class="text-[16px] font-black tracking-tight text-slate-900 truncate">${greeting}</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      ${(() => {
+        let cfg = {};
+        try { cfg = JSON.parse(localStorage.getItem('flowwealth_cloud_sync_v1') || '{}'); } catch (e) {}
+        const isFb = !!window.__fbCurrentUser;
+        const bound = isFb || !!(cfg.provider === 'gdrive' ? (cfg.gdriveUrl && cfg.gdriveSecret) : (cfg.token && cfg.gistId));
+        const label = bound ? '已同步' : '未同步';
+        const dotCls = bound ? 'bg-emerald-400' : 'bg-slate-400';
+        return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立即同步最新帳本' : '點擊設定雲端同步'}" class="home-sync-pill tap-scale h-8 inline-flex items-center gap-1.5 px-3 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap transition"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span></button>`;
+      })()}
+      <button type="button" id="heroPrivacyBtn" title="${isPrivacy ? '顯示金額' : '隱藏金額'}" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center transition">${isPrivacy ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>
+    </div>
+  </div>
+  <!-- On-demand Mascot Quote Popover Bubble (hidden by default) -->
+  <div id="heroMascotBubble" class="hero-mascot-popover hidden mt-2 px-3.5 py-2.5 rounded-2xl text-[11px] font-semibold leading-relaxed"></div>
 </div>
 
-<div class="hero-aurora-card relative overflow-hidden rounded-[28px] theme-hero-grad bg-gradient-to-br ${heroGrad} text-white">
-<div class="hero-starfield pointer-events-none absolute inset-0"></div>
-<svg class="hero-crescent-ornament pointer-events-none absolute right-4 top-3 w-20 h-20 text-white opacity-[0.16]" viewBox="0 0 80 80" fill="none">
-<path d="M51 16A22 22 0 1 0 64 52a17 17 0 1 1-13-36Z" fill="currentColor"/>
-<circle cx="62" cy="20" r="2.2" fill="currentColor" opacity="0.85"/>
-<circle cx="34" cy="16" r="1.3" fill="currentColor" opacity="0.7"/>
-<path d="M22 26l1.2 3.2 3.2 1.2-3.2 1.2L22 34.8l-1.2-3.2-3.2-1.2 3.2-1.2L22 26Z" fill="currentColor" opacity="0.75"/>
-</svg>
+<!-- Block 2: 3-Layer Golden Ratio Hero Card (35% slimmer) -->
+<div class="hero-aurora-card relative overflow-hidden rounded-[28px] theme-hero-grad bg-gradient-to-br ${heroGrad} text-white px-5 py-5">
+  <div class="hero-starfield pointer-events-none absolute inset-0"></div>
+  <svg class="hero-crescent-ornament pointer-events-none absolute right-4 top-3 w-20 h-20 text-white opacity-[0.15]" viewBox="0 0 80 80" fill="none">
+    <path d="M51 16A22 22 0 1 0 64 52a17 17 0 1 1-13-36Z" fill="currentColor"/>
+    <circle cx="62" cy="20" r="2.2" fill="currentColor" opacity="0.85"/>
+    <circle cx="34" cy="16" r="1.3" fill="currentColor" opacity="0.7"/>
+  </svg>
 
-<div id="heroSwipeTrack" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth relative z-10">
-<div class="w-full shrink-0 snap-center px-5 pt-6 pb-4 text-center space-y-2.5">
-<div class="text-[11px] text-white/70 font-semibold tracking-[0.14em] uppercase">實盤總淨資產 (${base})</div>
-<div id="heroNetWorthValue" class="text-[34px] sm:text-[38px] leading-none font-black tracking-tight tabular-nums text-white truncate">${formatMoney(netWorth, base)}</div>
-<div class="text-xs font-medium text-white/75 tabular-nums tracking-wide">
-總資產 ${formatMoney(totalAssets, base)} <span class="opacity-45 mx-1.5">·</span> 負債 ${formatMoney(totalLiabilities, base)}
-</div>
-<div class="pt-1 flex items-center justify-center">
-<button type="button" id="heroJumpRingBtn" class="tap-scale inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.09] hover:bg-white/[0.15] backdrop-blur border border-white/15 text-[11px] font-semibold text-white/95 transition">
-<span>${budgetLimit <= 0 ? '📝 尚未設定本月預算 · 點此設定' : `☕ 今日可花 ${formatMoney(dailySafe, base)}`}</span>
-${budgetLimit > 0 ? `<span class="opacity-75">· 已花 ${formatMoney(todayExpense, base)}</span>` : ''}
-</button>
-</div>
-</div>
+  <div class="relative z-10 space-y-3">
+    <!-- Layer 1: View Title + Subtle Mode Dots + Clickable Currency Switch -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-[11px] text-white/75 font-bold tracking-[0.08em]">${curHeroView.label}</span>
+        <div class="flex items-center gap-1" aria-hidden="true">
+          ${[0, 1, 2].map(i => `<span class="h-1 rounded-full transition-all ${heroMode === i ? 'w-3.5' : 'w-1'}" style="background:${heroMode === i ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.32)'}"></span>`).join('')}
+        </div>
+      </div>
+      <button type="button" id="heroSwitchCurrBtn" title="點擊切換顯示幣別" class="tap-scale px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[10px] font-extrabold tracking-wider text-white/95 shrink-0 transition">${base} ▾</button>
+    </div>
 
-<div class="w-full shrink-0 snap-center px-5 py-5 flex items-center justify-between gap-4">
-<div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
-<svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-<circle cx="40" cy="40" r="${ringR}" stroke="rgba(255,255,255,0.16)" stroke-width="7" fill="none" />
-<circle cx="40" cy="40" r="${ringR}" stroke="#f9a8d4" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" />
-</svg>
-<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-<span class="text-[9px] text-white/75 font-semibold">今日餘裕</span>
-<span class="text-xs font-extrabold tabular-nums">${safeBarPct}%</span>
-</div>
-</div>
-<div class="flex-1 min-w-0 space-y-1 text-left">
-<div class="text-[10px] text-white/75 font-semibold">生活小確幸能量環</div>
-<div class="text-xl font-black tabular-nums truncate">${formatMoney(dailySafe, base)} <span class="text-[11px] font-semibold text-white/75">/ 天</span></div>
-<div class="text-[11px] text-white/85 leading-snug">
-${budgetLimit <= 0 ? '📝 尚未設定本月預算，到「帳本 → 預算」拉動設定即可計算每日額度' : (remainingBudget < 0 ? '🌸 本期小超支，放慢腳步就穩住了' : `☕ 約等於 ${latteCount} 杯拿鐵額度 · 距結算 ${daysLeft} 天`)}
-</div>
-</div>
+    <!-- Layer 2: Giant Luminous Tabular Amount (Click to Cycle Views) -->
+    <button type="button" id="heroCycleViewBtn" title="點擊金額切換：總淨資產 / 今日額度 / 本月收支" class="tap-scale block w-full text-left py-0.5 focus:outline-none">
+      <span id="heroNetWorthValue" class="block text-[38px] sm:text-[40px] leading-none font-black tracking-tight tabular-nums text-white truncate">${curHeroView.value}</span>
+    </button>
+
+    <!-- Layer 3: Single Clean Summary Line + Subtle Optional Budget Link -->
+    <div class="flex items-center justify-between gap-2 text-[11px] font-medium text-white/75 tabular-nums">
+      <span class="truncate">${curHeroView.subHtml}</span>
+      ${curHeroView.showBudgetLink ? `<button type="button" id="heroSetBudgetLink" class="tap-scale shrink-0 text-[10px] font-bold text-white/75 hover:text-white underline-offset-2 hover:underline transition whitespace-nowrap">${curHeroView.budgetLinkText}</button>` : ''}
+    </div>
+  </div>
 </div>
 
-<div class="w-full shrink-0 snap-center px-5 py-5 space-y-2.5">
-${(() => {
-const curYm = getActiveMonthKey();
-const [yy, mm] = curYm.split('-').map(Number);
-const prevD = new Date(yy, mm - 2, 1);
-const prevYm = `${prevD.getFullYear()}-${String(prevD.getMonth() + 1).padStart(2, '0')}`;
-const prevExp = (state.transactions || []).filter(t => t.type === 'expense' && (t.date || '').startsWith(prevYm)).reduce((s, t) => s + convertTxAmount(t, base), 0);
-const momBadge = prevExp > 0 ? (() => {
-const diffPct = Math.round(((monthExpense - prevExp) / prevExp) * 100);
-return diffPct <= 0 ? `比上月省 ${Math.abs(diffPct)}% ✨` : `較上月 +${diffPct}%`;
-})() : `儲蓄率 ${savingsRate}%`;
-return `<div class="flex items-center justify-between text-[10px] text-white/80 font-semibold">
-<span>本月收支動能 (${curYm})</span>
-<span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/10">${momBadge}</span>
-</div>`;
-})()}
-<div class="grid grid-cols-3 gap-2">
-<div class="rounded-2xl bg-white/[0.08] backdrop-blur px-2 py-2.5 text-center border border-white/10">
-<div class="text-[10px] text-white/70">本月收入</div>
-<div class="text-xs font-extrabold mt-0.5 tabular-nums truncate">+${formatMoney(monthIncome, base)}</div>
-</div>
-<div class="rounded-2xl bg-white/[0.08] backdrop-blur px-2 py-2.5 text-center border border-white/10">
-<div class="text-[10px] text-white/70">本月開支</div>
-<div class="text-xs font-extrabold mt-0.5 tabular-nums truncate">-${formatMoney(monthExpense, base)}</div>
-</div>
-<div class="rounded-2xl bg-white/[0.08] backdrop-blur px-2 py-2.5 text-center border border-white/10">
-<div class="text-[10px] text-white/70">淨儲蓄</div>
-<div class="text-xs font-extrabold mt-0.5 tabular-nums truncate">${monthNet >= 0 ? '+' : ''}${formatMoney(monthNet, base)}</div>
-</div>
-</div>
-</div>
+<!-- Block 3: Pure Single Quick-Log Capsule (Presets Reveal on Focus) -->
+<div>
+  <div class="quicklog-capsule-bar rounded-full pl-2 pr-1.5 py-1.5 flex items-center gap-2">
+    <span class="w-8 h-8 rounded-full bg-white/10 text-pink-400 flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    </span>
+    <input id="smartNlpInput" type="text" placeholder="記一筆支出：如「咖啡 38」..." class="flex-1 min-w-0 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+    <button type="button" id="qaAddBtn" title="輸入文字直接秒記，空白時開啟詳細記帳" class="quicklog-glow-plus tap-scale w-9 h-9 rounded-full text-white flex items-center justify-center shrink-0 transition">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+    </button>
+  </div>
+  <div id="smartNlpPreview" class="hidden mt-1.5 px-3 text-[10px] font-semibold text-pink-400 flex items-center gap-1.5 flex-wrap"></div>
+  <div id="quickPresetsDrawer" class="quick-presets-drawer flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1">
+    <button type="button" id="openPaydayModalBtn" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1" title="發薪日一鍵資金分流">
+      <span>💼</span><span>發薪分流</span>
+    </button>
+    ${quickPresets.map(p => `
+    <button type="button" data-quick-preset-amt="${p.amt}" data-quick-preset-cat="${p.cat}" data-quick-preset-note="${p.note || p.label}" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1">
+      <span>${p.emoji}</span><span>${p.label}</span><span class="opacity-65 tabular-nums">$${p.amt}</span>
+    </button>
+    `).join('')}
+    <button type="button" id="openEditPresetsBtn" title="自訂快記按鈕" class="quicklog-preset-chip tap-scale shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] transition">✎</button>
+  </div>
 </div>
 
-<div class="pb-3.5 pt-0.5 flex items-center justify-center gap-1.5 relative z-10">
-<button type="button" data-hero-dot="0" aria-label="淨資產視角" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/20 text-[10px] font-bold text-white transition-all">淨資產</button>
-<button type="button" data-hero-dot="1" aria-label="小確幸能量環" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/[0.08] text-[10px] font-semibold text-white/70 transition-all">今日額度</button>
-<button type="button" data-hero-dot="2" aria-label="收支動能" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/[0.08] text-[10px] font-semibold text-white/70 transition-all">本月收支</button>
-</div>
-</div>
-
-<div class="space-y-2">
-<div class="quicklog-capsule-bar rounded-full pl-2 pr-1.5 py-1.5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-full bg-white/10 text-pink-400 flex items-center justify-center shrink-0">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-</span>
-<input id="smartNlpInput" type="text" placeholder="一句話秒記：如「咖啡 38」..." class="flex-1 min-w-0 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none" />
-<button type="button" id="smartNlpSubmitBtn" class="tap-scale px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold text-pink-400 shrink-0 whitespace-nowrap transition">秒記</button>
-<button type="button" id="qaTransferBtn" title="戶口轉帳 / 換匯" class="tap-scale w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-400 hover:text-indigo-300 flex items-center justify-center shrink-0 transition">
-<i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-</button>
-<button type="button" id="qaAddBtn" title="詳細記一筆 / 拍收據" class="quicklog-glow-plus tap-scale w-9 h-9 rounded-full text-white flex items-center justify-center shrink-0 transition">
-<i data-lucide="plus" class="w-4 h-4"></i>
-</button>
-</div>
-<div id="smartNlpPreview" class="hidden px-3 text-[10px] font-semibold text-pink-400 flex items-center gap-1.5 flex-wrap"></div>
-<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 opacity-85">
-<button type="button" id="openPaydayModalBtn" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1" title="發薪日一鍵資金分流">
-<span>💼</span><span>發薪分流</span>
-</button>
-${quickPresets.map(p => `
-<button type="button" data-quick-preset-amt="${p.amt}" data-quick-preset-cat="${p.cat}" data-quick-preset-note="${p.note || p.label}" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1">
-<span>${p.emoji}</span><span>${p.label}</span><span class="opacity-65 tabular-nums">$${p.amt}</span>
-</button>
-`).join('')}
-<button type="button" id="openEditPresetsBtn" title="自訂快記按鈕" class="quicklog-preset-chip tap-scale shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] transition">✎</button>
-</div>
-</div>
-
+<!-- Block 4: 2x2 Asset Overview Cards -->
 <div class="space-y-2.5">
-<div class="flex items-center justify-between px-1">
-<span class="text-[11px] font-bold text-slate-400 tracking-wider">資產概覽</span>
-<button type="button" id="qaAiBtn" class="tap-scale text-[10px] font-bold text-pink-400 hover:underline transition">✨ AI 選股顧問 →</button>
+  <div class="flex items-center justify-between px-1">
+    <span class="text-[11px] font-bold text-slate-400 tracking-wider">資產概覽</span>
+    <button type="button" id="qaAiBtn" class="tap-scale text-[10px] font-bold text-pink-400 hover:underline transition">✨ AI 選股顧問 →</button>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
+        <span class="text-[10px] font-semibold text-emerald-400/90 tabular-nums shrink-0">${cashRatioPct}%</span>
+      </div>
+      <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(cashTotal, base)}</div>
+    </button>
+    <button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
+        <span class="text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${pnlPositive ? 'text-emerald-400' : 'text-rose-400'}">${pnlPositive ? '+' : '-'}${Math.abs(portfolioPnL) >= 10000 ? `${(Math.abs(portfolioPnL) / 1000).toFixed(1)}K` : Math.round(Math.abs(portfolioPnL)).toLocaleString()}</span>
+      </div>
+      <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(portfolioTotal, base)}</div>
+    </button>
+    <button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
+        <span class="text-[10px] font-semibold text-amber-400/90 tabular-nums shrink-0">${goalsAvgPct}%</span>
+      </div>
+      <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(goalsSavedTotal, base)}</div>
+    </button>
+    <button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+        <span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>總負債</span>
+        <span class="text-[10px] font-semibold tabular-nums whitespace-nowrap truncate ${totalLiabilities > 0 ? 'text-rose-400' : 'text-emerald-400'}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `${debtToCashPct}%`) : '零負債'}</span>
+      </div>
+      <div class="text-[19px] font-black ${totalLiabilities > 0 ? 'text-rose-500' : 'text-emerald-500'} tabular-nums tracking-tight text-left truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
+    </button>
+  </div>
 </div>
-<div class="grid grid-cols-2 gap-3">
-<button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
-<span class="text-[10px] font-semibold text-emerald-400/90 tabular-nums shrink-0">${cashRatioPct}%</span>
-</div>
-<div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(cashTotal, base)}</div>
-</button>
-<button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
-<span class="text-[10px] font-bold tabular-nums truncate max-w-[46%] ${pnlPositive ? 'text-emerald-400' : 'text-rose-400'}">${pnlPositive ? '+' : ''}${formatMoney(portfolioPnL, base)}</span>
-</div>
-<div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(portfolioTotal, base)}</div>
-</button>
-<button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
-<span class="text-[10px] font-semibold text-amber-400/90 tabular-nums shrink-0">${goalsAvgPct}%</span>
-</div>
-<div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(goalsSavedTotal, base)}</div>
-</button>
-<button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>總負債</span>
-<span class="text-[10px] font-semibold tabular-nums whitespace-nowrap truncate ${totalLiabilities > 0 ? 'text-rose-400' : 'text-emerald-400'}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `${debtToCashPct}%`) : '零負債'}</span>
-</div>
-<div class="text-[19px] font-black ${totalLiabilities > 0 ? 'text-rose-500' : 'text-emerald-500'} tabular-nums tracking-tight text-left truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
-</button>
-</div>
-</div>
-
-${(() => {
-const topCard = (state.creditCards || []).find(c => c.used > 0);
-const cashRatio = cashRatioPct;
-let adviceText = '';
-let actionText = '';
-let actionKind = '';
-let severityDot = 'bg-emerald-400';
-const netLiquidCash = Math.max(0, cashTotal - totalLiabilities);
-const emergencyFloor = convertCurrency(30000, 'MOP', base);
-const emergencyTarget = Math.max(budgetLimit * 3, emergencyFloor);
-if (totalAssets === 0 && totalLiabilities === 0 && monthExpense === 0 && monthIncome === 0) {
-adviceText = `歡迎開啟你的真實帳本！先設定「本月預算」或點上方「+ 記一筆」記錄第一筆收支 ✨`;
-actionText = '設預算';
-actionKind = 'budget';
-severityDot = 'bg-pink-400';
-} else if (netWorth < 0) {
-adviceText = `目前淨資產為負值，建議先集中現金流優先償還高優先負債，穩步把淨值拉回正數 💪`;
-actionText = '去還款';
-actionKind = 'liability';
-severityDot = 'bg-rose-500';
-} else if (totalLiabilities > 0 && debtToCashPct >= 50) {
-adviceText = `目前負債佔手頭現金 ${debtToCashPct}%，建議優先預留還款資金、暫緩新增投資，先減輕卡數壓力 🛡️`;
-actionText = '去還款';
-actionKind = 'liability';
-severityDot = 'bg-rose-500';
-} else if (budgetLimit <= 0) {
-adviceText = `尚未設定本月預算上限，設好後就能即時算出每天安心花費額度與拿鐵自由杯數 ✨`;
-actionText = '設預算';
-actionKind = 'budget';
-severityDot = 'bg-amber-400';
-} else if (topCard && cashTotal > convertCurrency(topCard.used, topCard.currency, base) * 2) {
-adviceText = `手頭現金充裕，建議優先繳清 ${topCard.bank} Visa •••• ${topCard.last4}（${formatMoney(topCard.used, topCard.currency)}），輕鬆省下利息壓力 ✨`;
-actionText = '去繳清';
-actionKind = 'liability';
-severityDot = 'bg-amber-400';
-} else if (netLiquidCash < emergencyTarget) {
-adviceText = `可用現金 ${formatMoney(netLiquidCash, base)} 尚不足基本緊急預備金門檻（建議至少 ${formatMoney(emergencyTarget, base)}），先穩步存滿備用金，不急著買股 🌱`;
-actionText = '存預備金';
-actionKind = 'goals';
-severityDot = 'bg-amber-400';
-} else if (goalsSavedTotal <= 0) {
-adviceText = `尚未在「儲蓄目標」撥出緊急預備金專款（目前 MOP$ 0），建議先建立並劃撥預備金，剩餘閒錢再考慮定投 ETF 🛡️`;
-actionText = '設目標';
-actionKind = 'goals';
-severityDot = 'bg-amber-400';
-} else if (monthIncome > 0 && monthExpense > monthIncome) {
-adviceText = `本月開支暫時高於收入 ${formatMoney(monthExpense - monthIncome, base)}，接下來幾天稍微放慢非必要花費就能平衡回來 🌸`;
-actionText = '看預算';
-actionKind = 'budget';
-severityDot = 'bg-amber-400';
-} else if (cashRatio >= 45) {
-adviceText = `緊急預備金已達標且無高負債壓力，目前現金佔比 ${cashRatio}%，可考慮撥出閒錢定投核心 ETF 滾複利 📈`;
-actionText = '看選股';
-actionKind = 'ai';
-severityDot = 'bg-emerald-400';
-} else {
-adviceText = `資產配置與收支節奏很健康！目前儲蓄率 ${savingsRate}%，繼續保持定投與目標儲蓄就能穩健累積財富 💖`;
-actionText = '看目標';
-actionKind = 'goals';
-severityDot = 'bg-emerald-400';
-}
-const todayDay = now.getDate();
-const curYm = now.toISOString().slice(0, 7);
-const dueSub = (state.subscriptions || []).find(sb => {
-const d = Number(sb.day) || 1;
-const diff = d >= todayDay ? (d - todayDay) : (30 - todayDay + d);
-const alreadyLogged = (state.transactions || []).some(tx => (tx.date || '').startsWith(curYm) && (tx.note || '').includes(sb.name));
-return diff <= 3 && !alreadyLogged;
-});
-const extraItems = [];
-if (dueSub) {
-const dDay = Number(dueSub.day) || 1;
-const dayMsg = dDay === todayDay ? '今天到期' : `本月 ${dDay} 日`;
-extraItems.push(`
-<div class="px-3.5 py-2 flex items-center justify-between gap-2.5">
-<div class="min-w-0">
-<div class="text-[11px] font-bold text-slate-800 truncate">${dueSub.name} · ${formatMoney(dueSub.amount, dueSub.currency)}</div>
-<div class="text-[10px] text-slate-400">${dayMsg}扣款提醒</div>
-</div>
-<button type="button" data-pay-due-sub="${dueSub.id}" class="tap-scale shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-[10px] font-bold">一鍵扣款</button>
-</div>`);
-}
-if (activeWish) {
-extraItems.push(`
-<div class="px-3.5 py-2 flex items-center justify-between gap-2.5">
-<div class="min-w-0">
-<div class="text-[11px] font-bold text-slate-800 truncate">心願單冷靜中 · ${activeWish.name} (${formatMoney(activeWish.amount, activeWish.currency)})</div>
-<div class="text-[10px] text-slate-400">${wishHoursLeft > 0 ? `還剩 ${wishHoursLeft} 小時解鎖` : '48 小時冷靜期已過，還想買嗎？'}</div>
-</div>
-<button type="button" id="heroWishGotoBtn" class="tap-scale shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold">去看看</button>
-</div>`);
-}
-return `
-<div class="rounded-[20px] bg-white/95 border border-pink-100/85 px-3.5 py-2.5 card-soft flex items-center justify-between gap-2.5">
-<div class="flex items-center gap-2 min-w-0">
-<span class="w-2 h-2 rounded-full ${severityDot} ring-4 ring-pink-100/60 shrink-0"></span>
-<div class="text-[11px] text-slate-600 truncate"><span class="font-extrabold text-slate-900">布可提醒 · </span>${adviceText}</div>
-</div>
-<button type="button" data-nw-advice-action="${actionKind}" class="tap-scale shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 border border-pink-200/70 text-pink-600 text-[10px] font-bold whitespace-nowrap transition">${actionText}</button>
-</div>
-`;
-})()}
 </div>
 
 <div class="md:col-span-5 space-y-4 min-w-0">
@@ -4993,7 +4892,7 @@ return `
 <span class="w-7 h-7 rounded-xl ${cardTheme.badge} flex items-center justify-center shrink-0 shadow-2xs">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h4"/><path d="M6 14h2"/><circle cx="17" cy="13" r="1.5"/></svg>
 </span>
-<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/105 border border-white text-slate-600 shadow-2xs whitespace-nowrap shrink-0">${flagMap[acc.currency] || ''} ${acc.currency}</span>
+<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/85 border border-white text-slate-600 shadow-2xs whitespace-nowrap shrink-0">${flagMap[acc.currency] || ''} ${acc.currency}</span>
 </div>
 <span class="text-[10px] font-bold ${cardTheme.accent} bg-white/80 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
 </div>
@@ -5081,7 +4980,9 @@ ${mods.showRecent !== false ? `
 </div>
 </div>
 `;
-animateHeroNetWorthDisplay(netWorth, base);
+if ((Number(window.__heroViewMode) || 0) === 0) {
+  animateHeroNetWorthDisplay(netWorth, base);
+}
 }
 function renderLedgerCalendar(container, prefixHtml = '') {
 const base = state.baseCurrency;
@@ -8194,7 +8095,8 @@ function attachScreenListeners() {
 const smartNlpInput = document.getElementById('smartNlpInput');
 const smartNlpSubmitBtn = document.getElementById('smartNlpSubmitBtn');
 const smartNlpPreview = document.getElementById('smartNlpPreview');
-if (smartNlpInput && smartNlpSubmitBtn) {
+const quickPresetsDrawer = document.getElementById('quickPresetsDrawer');
+if (smartNlpInput) {
 const updateNlpPreview = () => {
 if (!smartNlpPreview) return;
 const parsed = parseSmartQuickLog(smartNlpInput.value);
@@ -8242,9 +8144,24 @@ renderApp();
 showToast('已復原該筆秒記');
 });
 };
+window.__submitHomeSmartNlp = submitNlp;
 smartNlpInput.addEventListener('input', updateNlpPreview);
 smartNlpInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitNlp(); } });
-smartNlpSubmitBtn.addEventListener('click', submitNlp);
+if (smartNlpSubmitBtn) smartNlpSubmitBtn.addEventListener('click', submitNlp);
+if (quickPresetsDrawer) {
+  let presetCollapseTimer = null;
+  smartNlpInput.addEventListener('focus', () => {
+    clearTimeout(presetCollapseTimer);
+    quickPresetsDrawer.classList.add('is-open');
+  });
+  smartNlpInput.addEventListener('blur', () => {
+    presetCollapseTimer = setTimeout(() => {
+      if (document.activeElement !== smartNlpInput && !smartNlpInput.value.trim()) {
+        quickPresetsDrawer.classList.remove('is-open');
+      }
+    }, 220);
+  });
+}
 }
 const exportWeeklyBtn = document.getElementById('exportWeeklyReportCardBtn');
 if (exportWeeklyBtn) {
@@ -8677,7 +8594,14 @@ const el = document.getElementById(bid);
 if (el) el.addEventListener('click', () => window.openLiabilityModal && window.openLiabilityModal());
 });
 const qaAddBtn = document.getElementById('qaAddBtn');
-if (qaAddBtn) qaAddBtn.addEventListener('click', () => openQuickAddModal());
+if (qaAddBtn) qaAddBtn.addEventListener('click', () => {
+  const inp = document.getElementById('smartNlpInput');
+  if (inp && inp.value.trim() && typeof window.__submitHomeSmartNlp === 'function') {
+    window.__submitHomeSmartNlp();
+  } else {
+    openQuickAddModal();
+  }
+});
 const qaTransferBtn = document.getElementById('qaTransferBtn');
 if (qaTransferBtn) qaTransferBtn.addEventListener('click', () => window.openTransferModal && window.openTransferModal());
 const qaAiBtn = document.getElementById('qaAiBtn');
@@ -8700,10 +8624,32 @@ renderApp();
 });
 const heroCurrBtn = document.getElementById('heroSwitchCurrBtn');
 if (heroCurrBtn) {
-heroCurrBtn.addEventListener('click', () => {
-state.activeTab = 'settings';
-renderApp();
-});
+  heroCurrBtn.addEventListener('click', () => {
+    const order = ['MOP', 'HKD', 'USD', 'CNY'];
+    const idx = order.indexOf(state.baseCurrency || 'MOP');
+    state.baseCurrency = order[(idx + 1) % order.length];
+    saveStateToStorage();
+    renderApp();
+    showToast(`💱 已切換顯示幣別：${state.baseCurrency}`);
+  });
+}
+const heroCycleViewBtn = document.getElementById('heroCycleViewBtn');
+if (heroCycleViewBtn) {
+  heroCycleViewBtn.addEventListener('click', () => {
+    window.__heroViewMode = ((Number(window.__heroViewMode) || 0) + 1) % 3;
+    renderApp();
+  });
+}
+const heroSetBudgetLink = document.getElementById('heroSetBudgetLink');
+if (heroSetBudgetLink) {
+  heroSetBudgetLink.addEventListener('click', () => {
+    state.activeTab = 'ledger';
+    state.ledgerSubTab = 'budget';
+    state.budgetSubView = 'control';
+    state.budgetEditOpen = true;
+    renderApp();
+  });
+}
 const heroTrack = document.getElementById('heroSwipeTrack');
 const heroDots = document.querySelectorAll('.hero-dot');
 if (heroTrack && heroDots.length) {
@@ -8798,7 +8744,6 @@ heroWishBtn.addEventListener('click', () => {
 state.portfolioSubTab = 'goals';
 state.activeTab = 'portfolio'; renderApp();
 });
-}
 }
 document.querySelectorAll('[data-port-subtab]').forEach(btn => {
 btn.addEventListener('click', () => {
