@@ -1325,6 +1325,237 @@ body.dark-mode .app-bottomnav .nav-tab.is-active,
 .phone-dark #smartNlpInput::placeholder {
   color: rgba(216, 180, 254, 0.58) !important;
 }
+/* ===== Buckme 6.5 Flagship: FIRE Trend & Buckie Space ===== */
+.bm-fire-gauge-card,
+.bm-fire-card,
+.bm-fire-dual-card {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 245, 251, 0.88) 55%, rgba(245, 243, 255, 0.92) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 16px 34px -18px rgba(236, 72, 153, 0.22);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+}
+body.dark-mode .bm-fire-gauge-card,
+.phone-dark .bm-fire-gauge-card,
+body.dark-mode .bm-fire-card,
+.phone-dark .bm-fire-card,
+body.dark-mode .bm-fire-dual-card,
+.phone-dark .bm-fire-dual-card {
+  background: linear-gradient(160deg, rgba(28, 22, 48, 0.78) 0%, rgba(16, 13, 30, 0.88) 65%, rgba(22, 17, 42, 0.84) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 20px 44px -18px rgba(3, 1, 10, 0.85), 0 0 28px -12px rgba(244, 114, 182, 0.16) !important;
+}
+.bm-fire-gauge-card::before,
+.bm-fire-card::before,
+.bm-fire-dual-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 18% 0%, rgba(244, 114, 182, 0.16), transparent 48%), radial-gradient(circle at 88% 12%, rgba(103, 232, 249, 0.14), transparent 46%);
+  opacity: 0.7;
+}
+body.dark-mode .bm-fire-gauge-card::before,
+.phone-dark .bm-fire-gauge-card::before {
+  background: radial-gradient(circle at 22% 0%, rgba(244, 114, 182, 0.18), transparent 46%), radial-gradient(circle at 84% 10%, rgba(103, 232, 249, 0.16), transparent 44%);
+  opacity: 0.9;
+}
+.bm-fire-pct-text {
+  background: linear-gradient(95deg, #f472b6 0%, #c084fc 52%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+body.dark-mode .bm-fire-pct-text,
+.phone-dark .bm-fire-pct-text {
+  background: linear-gradient(95deg, #f9a8d4 0%, #d8b4fe 48%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.32));
+}
+.bm-fire-pill {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(244, 114, 182, 0.22);
+  color: #475569;
+}
+body.dark-mode .bm-fire-pill,
+.phone-dark .bm-fire-pill {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2d9f3 !important;
+}
+.bm-fire-summary-bar {
+  background: rgba(255, 245, 251, 0.85);
+  border: 1px solid rgba(244, 114, 182, 0.22);
+  color: #334155;
+}
+body.dark-mode .bm-fire-summary-bar,
+.phone-dark .bm-fire-summary-bar {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #f1eaff !important;
+}
+.bm-fire-divider {
+  background: rgba(236, 72, 153, 0.16);
+}
+body.dark-mode .bm-fire-divider,
+.phone-dark .bm-fire-divider {
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+/* Buckie Space: Starlight Wish Passport */
+.bm-passport-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #fff5fa 0%, #fffcfe 48%, #f3f0ff 100%);
+  border: 1px solid rgba(244, 114, 182, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 18px 36px -18px rgba(236, 72, 153, 0.26);
+}
+body.dark-mode .bm-passport-card,
+.phone-dark .bm-passport-card {
+  background: linear-gradient(145deg, rgba(36, 22, 60, 0.88) 0%, rgba(19, 13, 36, 0.94) 60%, rgba(28, 17, 50, 0.9) 100%) !important;
+  border: 1px solid rgba(244, 114, 182, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(249, 168, 212, 0.24), 0 20px 42px -16px rgba(4, 1, 14, 0.85), 0 0 28px -12px rgba(236, 72, 153, 0.24) !important;
+}
+.bm-passport-frame {
+  position: absolute;
+  inset: 9px;
+  border-radius: 21px;
+  border: 1px dashed rgba(244, 114, 182, 0.26);
+  pointer-events: none;
+}
+body.dark-mode .bm-passport-frame,
+.phone-dark .bm-passport-frame {
+  border-color: rgba(216, 180, 254, 0.22) !important;
+}
+.bm-passport-title {
+  color: #9d5c4e;
+}
+body.dark-mode .bm-passport-title,
+.phone-dark .bm-passport-title {
+  color: #fce7f3 !important;
+  text-shadow: 0 1px 12px rgba(244, 114, 182, 0.28);
+}
+.bm-passport-pill {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(244, 114, 182, 0.22);
+  box-shadow: 0 4px 12px -6px rgba(236, 72, 153, 0.22);
+  color: #5b4554;
+}
+body.dark-mode .bm-passport-pill,
+.phone-dark .bm-passport-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(249, 168, 212, 0.22) !important;
+  color: #f3e8ff !important;
+  box-shadow: none !important;
+}
+.bm-passport-stamp {
+  position: absolute;
+  right: 16px;
+  top: 56px;
+  transform: rotate(-10deg);
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(192, 132, 252, 0.28);
+  color: rgba(168, 85, 247, 0.34);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+  user-select: none;
+}
+body.dark-mode .bm-passport-stamp,
+.phone-dark .bm-passport-stamp {
+  border-color: rgba(216, 180, 254, 0.22);
+  color: rgba(216, 180, 254, 0.26);
+}
+/* 48h Cooling Room Card */
+.bm-cooling-card {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 253, 0.92) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 14px 30px -16px rgba(139, 92, 246, 0.18);
+}
+body.dark-mode .bm-cooling-card,
+.phone-dark .bm-cooling-card {
+  background: linear-gradient(160deg, rgba(26, 20, 44, 0.82) 0%, rgba(15, 11, 28, 0.9) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 18px 38px -16px rgba(3, 1, 10, 0.82) !important;
+}
+.bm-cooling-saved-pill {
+  background: linear-gradient(135deg, rgba(209, 250, 229, 0.88) 0%, rgba(236, 253, 245, 0.95) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  color: #047857;
+  box-shadow: 0 6px 16px -8px rgba(16, 185, 129, 0.42);
+}
+body.dark-mode .bm-cooling-saved-pill,
+.phone-dark .bm-cooling-saved-pill {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.14) 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.38) !important;
+  color: #6ee7b7 !important;
+  box-shadow: 0 0 18px -6px rgba(16, 185, 129, 0.35) !important;
+}
+/* 3D Hexagonal Crystal Glass Achievement Badges */
+.bm-crystal-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px 4px;
+  background: transparent;
+  border: none;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bm-crystal-btn:active {
+  transform: scale(0.93);
+}
+.bm-crystal-hex {
+  position: relative;
+  width: 76px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 10px 14px var(--hex-shadow, rgba(236, 72, 153, 0.22)));
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+.bm-crystal-btn:hover .bm-crystal-hex {
+  transform: translateY(-2px);
+}
+.bm-crystal-hex.is-locked {
+  filter: drop-shadow(0 6px 10px rgba(100, 116, 139, 0.14));
+  opacity: 0.62;
+}
+body.dark-mode .bm-crystal-hex.is-locked,
+.phone-dark .bm-crystal-hex.is-locked {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  opacity: 0.48;
+}
+.bm-crystal-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+body.dark-mode .bm-crystal-title,
+.phone-dark .bm-crystal-title {
+  color: #f1eaff !important;
+}
+.bm-crystal-btn.is-locked-btn .bm-crystal-title {
+  color: #94a3b8;
+}
+body.dark-mode .bm-crystal-btn.is-locked-btn .bm-crystal-title,
+.phone-dark .bm-crystal-btn.is-locked-btn .bm-crystal-title {
+  color: rgba(203, 195, 227, 0.56) !important;
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3651,353 +3882,479 @@ const map = {
 return map[cat] || (type === 'income' ? '💰' : '🧾');
 }
 function renderLongTermTrend(container, ovSeg) {
-const { netWorth, totalAssets, totalLiabilities, monthIncome, monthExpense } = getTotals();
+const { netWorth, totalAssets, totalLiabilities, monthIncome, monthExpense, budgetLimit: ltBudget } = getTotals();
 const base = state.baseCurrency || 'MOP';
+const isDarkLt = !!(state.theme && state.theme.darkMode);
 const monthlySavings = Math.max(0, monthIncome - monthExpense);
 const monthlyDca = (state.dcaPlans || []).filter(d => d.active).reduce((s, d) => s + convertCurrency(d.amount, d.currency, base), 0);
 const extraMonthly = Number(state.longTermExtraMonthly) || 0;
 const monthlyAdd = monthlySavings + monthlyDca + extraMonthly;
+const cpfAgeInfo = getMacauCpfData();
+const curAgeNow = Number(cpfAgeInfo.currentAge) || 30;
+const spanTo65 = Math.max(5, Math.min(40, 65 - curAgeNow));
 const years = Number(state.longTermYears) || 3;
 const annualRate = (Number(state.longTermReturn) ?? 7) / 100;
 const monthlyRate = annualRate / 12;
-const labels = [];
-const netSeries = [];
-const contribSeries = [];
-const totalMonths = years * 12;
-const step = years <= 1 ? 1 : years <= 3 ? 3 : years <= 5 ? 6 : 12;
-for (let h = 3; h >= 1; h--) {
-const d = new Date();
-d.setMonth(d.getMonth() - h);
-labels.push(`${d.getFullYear().toString().slice(2)}/${d.getMonth() + 1}月`);
-const estPast = Math.round(netWorth - monthlyAdd * h * 0.85);
-netSeries.push(estPast);
-contribSeries.push(estPast);
-}
-labels.push('現在');
-netSeries.push(Math.round(netWorth));
-contribSeries.push(Math.round(netWorth));
-let simVal = netWorth;
-let simPrincipal = netWorth;
-for (let m = 1; m <= totalMonths; m++) {
-simVal = simVal * (1 + monthlyRate) + monthlyAdd;
-simPrincipal += monthlyAdd;
-if (m % step === 0) {
-const fd = new Date();
-fd.setMonth(fd.getMonth() + m);
-labels.push(years >= 10 ? `${fd.getFullYear()}年` : `${fd.getFullYear().toString().slice(2)}/${fd.getMonth() + 1}月`);
-netSeries.push(Math.round(simVal));
-contribSeries.push(Math.round(simPrincipal));
-}
-}
-const finalNet = Math.round(simVal);
-const growthGain = Math.round(simVal - netWorth);
-const compoundBonus = Math.round(simVal - simPrincipal);
-const goalsEtaHtml = (state.goals || []).map(g => {
-const tgt = convertCurrency(g.target, g.currency, base);
-const cur = convertCurrency(g.current, g.currency, base);
-const rem = Math.max(0, tgt - cur);
-const pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : 100;
-const mNeed = monthlyAdd > 0 ? Math.ceil(rem / monthlyAdd) : null;
-return `
-<div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
-<div class="min-w-0">
-<div class="font-bold text-slate-800 truncate">${g.title}</div>
-<div class="text-[10px] text-slate-400">已達成 ${pct}% · 還差 ${formatMoney(rem, base)}</div>
-</div>
-<span class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${rem === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-pink-50 text-pink-700'}">
-${rem === 0 ? '已達標 ✨' : (mNeed ? `約 ${mNeed} 個月` : '需增加儲蓄')}
-</span>
-</div>
-`;
-}).join('');
-const passiveMonthly = Math.round((finalNet * 0.04) / 12);
-const cpfAgeInfo = getMacauCpfData();
-const nowYr = new Date().getFullYear();
-const yrAt60 = nowYr + Math.max(0, 60 - cpfAgeInfo.currentAge);
-const yrAt65 = nowYr + Math.max(0, 65 - cpfAgeInfo.currentAge);
-const seniorBonusOn = !!state.simSeniorBonusOn;
-const seniorBonusMop = Math.max(0, Number(state.simSeniorBonusMop) || 10000);
-const seniorMonthlyBase = seniorBonusOn ? Math.round(convertCurrency(seniorBonusMop / 12, 'MOP', base)) : 0;
-const calcAtYear = yr => {
-let v = netWorth;
-for (let i = 0; i < yr * 12; i++) v = v * (1 + monthlyRate) + monthlyAdd;
-return Math.round(v);
-};
-container.innerHTML = `
-${ovSeg}
-<div class="v6-hero-glass relative overflow-hidden rounded-[28px] bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white p-5 border border-indigo-400/25 space-y-3"><div class="hero-starfield pointer-events-none absolute inset-0"></div>
-<div class="pointer-events-none absolute -right-10 -top-10 w-40 h-40 rounded-full bg-amber-300/15 blur-2xl"></div>
-<div class="pointer-events-none absolute -left-8 -bottom-8 w-32 h-32 rounded-full bg-pink-400/15 blur-2xl"></div>
-<div class="flex items-center justify-between relative z-10">
-<span class="text-[11px] font-bold text-amber-200 tracking-wide">✨ 星願未來時光機 · ${years} 年後 (${base})</span>
-<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur border border-white/15 font-bold">年化 ${state.longTermReturn}%</span>
-</div>
-<div class="text-center py-1 relative z-10 space-y-1.5">
-<div class="text-3xl font-extrabold tracking-tight tabular-nums text-amber-300 drop-shadow-xs">${formatMoney(finalNet, base)}</div>
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-amber-300/25 text-[10px] font-bold text-amber-100 tabular-nums">
-<span>🏝️ 4% 安全被動月現金流 ≈ ${formatMoney(passiveMonthly, base)} / 月${seniorBonusOn ? `（65歲含敬老金 ≈ ${formatMoney(passiveMonthly + seniorMonthlyBase, base)}/月）` : ''}</span>
-</div>
-</div>
-<div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center relative z-10">
-<div class="rounded-2xl bg-white/10 px-2 py-1.5">
-<div class="text-[9px] text-indigo-200">目前淨資產</div>
-<div class="text-[11px] font-extrabold tabular-nums mt-0.5 truncate">${formatMoney(netWorth, base)}</div>
-</div>
-<div class="rounded-2xl bg-white/10 px-2 py-1.5">
-<div class="text-[9px] text-indigo-200">累積增長</div>
-<div class="text-[11px] font-extrabold tabular-nums text-emerald-300 mt-0.5 truncate">+${formatMoney(growthGain, base)}</div>
-</div>
-<div class="rounded-2xl bg-white/10 px-2 py-1.5">
-<div class="text-[9px] text-indigo-200">複利雪球紅利</div>
-<div class="text-[11px] font-extrabold tabular-nums text-amber-300 mt-0.5 truncate">+${formatMoney(compoundBonus, base)}</div>
-</div>
-</div>
-</div>
-<div class="grid grid-cols-3 gap-2">
-${(years <= 1 ? [1] : years <= 3 ? [1, 2, 3] : years <= 5 ? [1, 3, 5] : [3, 5, years]).map((yr) => {
-const val = yr === years ? finalNet : calcAtYear(yr);
-return `<div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50/70 border border-indigo-100 p-2.5 text-center card-soft">
-<div class="text-[10px] font-bold text-indigo-600">第 ${yr} 年路標</div>
-<div class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5 truncate">${formatMoney(val, base)}</div>
-</div>`;
-}).join('')}
-</div>
-<div class="bg-white rounded-3xl border border-indigo-100 p-4 card-soft space-y-3">
-<div class="space-y-2">
-<div class="flex items-center justify-between">
-<span class="text-xs font-bold text-slate-800">🔭 時光複利曲線</span>
-<span class="text-[10px] text-indigo-600 font-semibold">推演 ${years} 年</span>
-</div>
-<div class="grid grid-cols-6 gap-1 bg-indigo-50/80 border border-indigo-100 rounded-xl p-1 text-[11px]">
-${[1, 3, 5, 10, 15, 20].map(y => `
-<button type="button" data-lt-years="${y}" class="py-1 rounded-lg font-bold transition ${years === y ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-500 hover:text-slate-700'}">${y}年</button>
-`).join('')}
-</div>
-</div>
-<div class="relative h-52">
-<canvas id="longTermChart"></canvas>
-</div>
-<div class="space-y-2.5 pt-2 border-t border-slate-100">
-<div>
-<div class="flex items-center justify-between text-[11px] mb-1">
-<span class="text-slate-600 font-medium">假設年化投資報酬率</span>
-<span class="font-bold text-indigo-600 tabular-nums">${state.longTermReturn}% / 年</span>
-</div>
-<input id="ltReturnSlider" type="range" min="0" max="12" step="1" value="${state.longTermReturn}" class="w-full accent-indigo-500" />
-</div>
-<div>
-<div class="flex items-center justify-between text-[11px] mb-1">
-<span class="text-slate-600 font-medium">⚡ 試算：每月額外多存金額</span>
-<span class="font-bold text-amber-600 tabular-nums">+${formatMoney(extraMonthly, base)} / 月</span>
-</div>
-<input id="ltExtraSaveSlider" type="range" min="0" max="10000" step="500" value="${extraMonthly}" class="w-full accent-amber-500" />
-</div>
-</div>
-</div>
-<div class="grid grid-cols-2 gap-2.5">
-<div class="bg-white rounded-2xl border border-indigo-100 p-3.5 card-soft">
-<div class="text-[10px] text-slate-400">每月實際投入總動能</div>
-<div class="text-sm font-extrabold text-emerald-600 tabular-nums mt-1">+${formatMoney(monthlyAdd, base)}</div>
-<div class="text-[10px] text-slate-400 mt-0.5">儲蓄＋定投＋額外試算</div>
-</div>
-<div class="bg-white rounded-2xl border border-indigo-100 p-3.5 card-soft">
-<div class="text-[10px] text-slate-400">每月定投計劃</div>
-<div class="text-sm font-extrabold text-indigo-600 tabular-nums mt-1">+${formatMoney(monthlyDca, base)}</div>
-<div class="text-[10px] text-slate-400 mt-0.5">來自「儲蓄與定投」</div>
-</div>
-</div>
-${(() => {
-const { budgetLimit: ltBudget, monthExpense: ltMonthExp } = getTotals();
-const monthlyNeedBase = ltBudget > 0 ? ltBudget : (ltMonthExp > 0 ? ltMonthExp : convertCurrency(12000, 'MOP', base));
-const fireTargetBase = Math.max(1, monthlyNeedBase * 12 * 25);
-const firePct = Math.min(100, Math.max(0, Math.round((Math.max(0, netWorth) / fireTargetBase) * 100)));
-const curAgeNow = Number(cpfAgeInfo.currentAge) || 30;
 const cpfNowMop = Number(cpfAgeInfo.totalMop) || 0;
 const cpfAnnualAddMop = 7000 + (Number(cpfAgeInfo.monthlyContrib) || 0) * 12;
 const cpfRate = 0.032725;
+const seniorBonusOn = !!state.simSeniorBonusOn;
+const seniorBonusMop = Math.max(0, Number(state.simSeniorBonusMop) || 10000);
+const seniorMonthlyBase = seniorBonusOn ? Math.round(convertCurrency(seniorBonusMop / 12, 'MOP', base)) : 0;
+const nowYr = new Date().getFullYear();
+const yrAt60 = nowYr + Math.max(0, 60 - curAgeNow);
+const yrAt65 = nowYr + Math.max(0, 65 - curAgeNow);
+
+// FIRE 4% rule & Macau retirement projection
+const monthlyNeedBase = ltBudget > 0 ? ltBudget : (monthExpense > 0 ? monthExpense : convertCurrency(12000, 'MOP', base));
+const fireTargetBase = Math.max(1, monthlyNeedBase * 12 * 25);
+const firePct = Math.min(100, Math.max(0, Math.round((Math.max(0, netWorth) / fireTargetBase) * 100)));
 const simFireAge = (withMacau) => {
-let w = Math.max(0, netWorth);
-let cpfMop = cpfNowMop;
-const annRate = isFinite(annualRate) ? annualRate : 0.07;
-const annSave = Math.max(0, monthlyAdd || 0) * 12;
-for (let y = 0; y <= 45; y++) {
-const ageNow = curAgeNow + y;
-const targetThisYr = withMacau && ageNow >= 65
-  ? Math.max(0, (monthlyNeedBase * 12 - convertCurrency(seniorBonusMop, 'MOP', base)) * 25)
-  : fireTargetBase;
-const totalWithCpf = w + (withMacau && ageNow >= 60 ? convertCurrency(cpfMop, 'MOP', base) : 0);
-if (totalWithCpf >= targetThisYr) return ageNow;
-w = w * (1 + annRate) + annSave;
-cpfMop = cpfMop * (1 + cpfRate) + (ageNow < 65 ? cpfAnnualAddMop : 0);
-}
-return null;
+  let w = Math.max(0, netWorth);
+  let cpfMop = cpfNowMop;
+  const annRate = isFinite(annualRate) ? annualRate : 0.07;
+  const annSave = Math.max(0, monthlyAdd || 0) * 12;
+  for (let y = 0; y <= 45; y++) {
+    const ageNow = curAgeNow + y;
+    const targetThisYr = withMacau && ageNow >= 65
+      ? Math.max(0, (monthlyNeedBase * 12 - convertCurrency(seniorBonusMop, 'MOP', base)) * 25)
+      : fireTargetBase;
+    const totalWithCpf = w + (withMacau && ageNow >= 60 ? convertCurrency(cpfMop, 'MOP', base) : 0);
+    if (totalWithCpf >= targetThisYr) return ageNow;
+    w = w * (1 + annRate) + annSave;
+    cpfMop = cpfMop * (1 + cpfRate) + (ageNow < 65 ? cpfAnnualAddMop : 0);
+  }
+  return null;
 };
 const soloAge = simFireAge(false);
 const macauAge = simFireAge(true);
 const yearsSaved = (soloAge && macauAge && soloAge > macauAge) ? (soloAge - macauAge) : 0;
-return `
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">🔥 FIRE 財富自由儀表（4% 法則）</div>
-<div class="text-[10px] text-slate-400 mt-0.5">依月開支 ${formatMoney(monthlyNeedBase, base)} 推算自由目標</div>
-</div>
-<span class="px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-600 text-[11px] font-extrabold tabular-nums shrink-0">${firePct}%</span>
-</div>
-<div>
-<div class="flex items-baseline justify-between gap-2 mb-1">
-<span class="text-base font-extrabold text-slate-900 tabular-nums">${formatMoney(Math.max(0, netWorth), base)}</span>
-<span class="text-[10px] font-bold text-slate-400 tabular-nums">目標 ${formatMoney(fireTargetBase, base)}</span>
-</div>
-<div class="h-2.5 rounded-full bg-pink-50 overflow-hidden">
-<div class="h-full rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-purple-500 transition-all" style="width:${firePct}%"></div>
-</div>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<div class="rounded-2xl bg-pink-50/50 border border-pink-100/80 p-2.5">
-<div class="text-[10px] font-semibold text-slate-500">純靠個人複利達標</div>
-<div class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">${soloAge ? `${soloAge} 歲` : '45 年後+'}</div>
-<div class="text-[9px] text-slate-400 mt-0.5">不含央積金與敬老金</div>
-</div>
-<div class="rounded-2xl bg-purple-50/60 border border-purple-100/80 p-2.5">
-<div class="flex items-center justify-between gap-1">
-<span class="text-[10px] font-semibold text-purple-700">含澳門退休福利</span>
-${yearsSaved > 0 ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">提早 ${yearsSaved} 年</span>` : ''}
-</div>
-<div class="text-sm font-extrabold text-purple-700 tabular-nums mt-0.5">${macauAge ? `${macauAge} 歲` : '45 年後+'}</div>
-<div class="text-[9px] text-slate-400 mt-0.5">計入央積金 + 65歲敬老金</div>
-</div>
-</div>
+const bestFireAge = macauAge || soloAge;
+const yearsToFire = bestFireAge !== null ? Math.max(0, bestFireAge - curAgeNow) : null;
+
+// Dual-track series over selected horizon
+const labels = [];
+const combinedSeries = [];
+const macauTrackSeries = [];
+const totalMonths = years * 12;
+const step = years <= 1 ? 1 : years <= 3 ? 3 : years <= 5 ? 6 : 12;
+let simVal = netWorth;
+let simPrincipal = netWorth;
+let simCpfMop = cpfNowMop;
+let simSeniorAccMop = 0;
+const startMacauBase = Math.round(convertCurrency(simCpfMop, 'MOP', base));
+labels.push(`${curAgeNow}歲(今)`);
+combinedSeries.push(Math.round(Math.max(0, simVal) + startMacauBase));
+macauTrackSeries.push(startMacauBase);
+for (let m = 1; m <= totalMonths; m++) {
+  const ageAtM = curAgeNow + m / 12;
+  simVal = simVal * (1 + monthlyRate) + monthlyAdd;
+  simPrincipal += monthlyAdd;
+  simCpfMop = simCpfMop * (1 + cpfRate / 12) + (ageAtM <= 65 ? cpfAnnualAddMop / 12 : 0);
+  if (ageAtM >= 65) simSeniorAccMop += (seniorBonusOn ? seniorBonusMop : 10000) / 12;
+  if (m % step === 0 || m === totalMonths) {
+    const dispAge = Math.round(ageAtM);
+    const fd = new Date();
+    fd.setMonth(fd.getMonth() + m);
+    labels.push(years >= 8 ? `${dispAge}歲` : `${fd.getFullYear().toString().slice(2)}/${fd.getMonth() + 1}月`);
+    const macauBaseNow = Math.round(convertCurrency(simCpfMop + simSeniorAccMop, 'MOP', base));
+    combinedSeries.push(Math.round(Math.max(0, simVal) + macauBaseNow));
+    macauTrackSeries.push(macauBaseNow);
+  }
+}
+const finalNet = Math.round(simVal);
+const finalMacauBase = macauTrackSeries[macauTrackSeries.length - 1] || startMacauBase;
+const finalCombinedBase = Math.round(Math.max(0, finalNet) + finalMacauBase);
+const growthGain = Math.round(simVal - netWorth);
+const compoundBonus = Math.round(simVal - simPrincipal);
+const passiveMonthly = Math.round((finalNet * 0.04) / 12);
+
+// Readiness ratio projected to age 65
+let sim65Val = Math.max(0, netWorth);
+let sim65Cpf = cpfNowMop;
+for (let y = 0; y < Math.max(0, 65 - curAgeNow); y++) {
+  sim65Val = sim65Val * (1 + annualRate) + monthlyAdd * 12;
+  sim65Cpf = sim65Cpf * (1 + cpfRate) + cpfAnnualAddMop;
+}
+const totalAt65Base = sim65Val + convertCurrency(sim65Cpf + (seniorBonusOn ? seniorBonusMop * 10 : 0), 'MOP', base);
+const fireReadinessRatio = totalAt65Base / fireTargetBase;
+const fireReadinessLabel = fireReadinessRatio >= 1.2 ? '進度領先' : fireReadinessRatio >= 0.85 ? '進度穩定' : '加速累積中';
+
+// SVG half-arc gauge geometry
+const gaugeR = 106;
+const gaugeCx = 140;
+const gaugeCy = 136;
+const arcLen = Math.PI * gaugeR;
+const visPct = Math.min(100, Math.max(3, firePct));
+const dashOffset = (arcLen * (1 - visPct / 100)).toFixed(2);
+const tipAngle = Math.PI * (1 - visPct / 100);
+const tipX = (gaugeCx + gaugeR * Math.cos(tipAngle)).toFixed(2);
+const tipY = (gaugeCy - gaugeR * Math.sin(tipAngle)).toFixed(2);
+const horizonEndAge = curAgeNow + years;
+
+const goalsEtaHtml = (state.goals || []).map(g => {
+  const tgt = convertCurrency(g.target, g.currency, base);
+  const cur = convertCurrency(g.current, g.currency, base);
+  const rem = Math.max(0, tgt - cur);
+  const pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : 100;
+  const mNeed = monthlyAdd > 0 ? Math.ceil(rem / monthlyAdd) : null;
+  return `
+  <div class="flex items-center justify-between py-2.5 border-b border-slate-100/80 last:border-0 text-xs">
+  <div class="min-w-0">
+  <div class="font-bold text-slate-800 truncate">${g.title}</div>
+  <div class="text-[10px] text-slate-400">已達成 ${pct}% · 還差 ${formatMoney(rem, base)}</div>
+  </div>
+  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${rem === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-pink-50 text-pink-700'}">
+  ${rem === 0 ? '已達標 ✨' : (mNeed ? `約 ${mNeed} 個月` : '需增加儲蓄')}
+  </span>
+  </div>
+  `;
+}).join('');
+
+container.innerHTML = `
+<div class="space-y-4">
+  <div class="px-0.5 space-y-0.5">
+    <h2 class="text-[20px] font-black tracking-tight ${isDarkLt ? 'text-white' : 'text-slate-900'}">FIRE 財富自由 × 澳門央積金</h2>
+    <p class="text-[11px] font-medium ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">長期財富規劃 · 澳門特區專屬（依月開支 ${formatMoney(monthlyNeedBase, base)} 推算）</p>
+  </div>
+  ${ovSeg}
+
+  <!-- Top Flagship Glowing Semi-Circular FIRE Gauge Card -->
+  <div class="bm-fire-gauge-card overflow-hidden p-5 space-y-4">
+    <div class="relative z-10 flex flex-col items-center">
+      <div class="relative w-full max-w-[290px] mx-auto">
+        <svg viewBox="0 0 280 156" class="w-full h-auto overflow-visible" aria-label="FIRE 達成進度半圓儀表">
+          <defs>
+            <linearGradient id="fireArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f472b6" />
+              <stop offset="52%" stop-color="#c084fc" />
+              <stop offset="100%" stop-color="#67e8f9" />
+            </linearGradient>
+            <filter id="fireArcGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Track -->
+          <path d="M 34 136 A 106 106 0 0 1 246 136" fill="none" stroke="${isDarkLt ? 'rgba(255,255,255,0.12)' : 'rgba(236,72,153,0.14)'}" stroke-width="13" stroke-linecap="round" />
+          <!-- Progress Glow Arc -->
+          <path d="M 34 136 A 106 106 0 0 1 246 136" fill="none" stroke="url(#fireArcGrad)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(2)}" stroke-dashoffset="${dashOffset}" filter="url(#fireArcGlow)" />
+          <!-- Glowing Tip Dot -->
+          <circle cx="${tipX}" cy="${tipY}" r="13.5" fill="${isDarkLt ? 'rgba(165, 243, 252, 0.28)' : 'rgba(244, 114, 182, 0.26)'}" />
+          <circle cx="${tipX}" cy="${tipY}" r="8.5" fill="${isDarkLt ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.85)'}" stroke="${isDarkLt ? '#e0f2fe' : '#f472b6'}" stroke-width="2" />
+          <circle cx="${tipX}" cy="${tipY}" r="4" fill="#ffffff" />
+        </svg>
+        <div class="absolute inset-x-0 bottom-0 flex flex-col items-center text-center pointer-events-none">
+          <div class="bm-fire-pct-text text-[42px] font-black leading-none tracking-tight tabular-nums">${firePct}%</div>
+          <div class="text-[13px] font-extrabold mt-1.5 ${isDarkLt ? 'text-white' : 'text-slate-900'}">
+            ${firePct >= 100 ? '已達成財富自由目標 ✨' : (yearsToFire !== null ? `距離財富自由 · ${yearsToFire} 年` : '持續累積自由動能')}
+          </div>
+          <div class="text-[10px] font-medium mt-0.5 ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">
+            ${bestFireAge ? `預計 ${bestFireAge} 歲達標 · 已完成 ${firePct}%` : `4% 安全提領目標 · 已完成 ${firePct}%`}
+          </div>
+        </div>
+      </div>
+
+      <!-- Accumulated vs Target Comparison -->
+      <div class="w-full grid grid-cols-[1fr_1px_1fr] items-center gap-2 pt-3 mt-1">
+        <div class="text-center min-w-0 px-1">
+          <div class="text-[10px] font-medium ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">已累積資產</div>
+          <div class="text-[15px] font-black tabular-nums tracking-tight mt-0.5 truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(netWorth, base)}</div>
+        </div>
+        <div class="bm-fire-divider h-9 w-px mx-auto"></div>
+        <div class="text-center min-w-0 px-1">
+          <div class="text-[10px] font-medium ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">目標總金額</div>
+          <div class="text-[15px] font-black tabular-nums tracking-tight mt-0.5 truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(fireTargetBase, base)}</div>
+        </div>
+      </div>
+
+      <!-- Bottom Frosted Readiness Pill -->
+      <div class="bm-fire-pill mt-3 px-4 py-1.5 rounded-full text-[11px] font-bold tabular-nums inline-flex items-center gap-1.5">
+        <span>FIRE 準備率 ${fireReadinessRatio.toFixed(2)}x · ${fireReadinessLabel}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual-Track Glowing Gradient Area Chart Card -->
+  <div class="bm-fire-card overflow-hidden p-4 space-y-3">
+    <div class="relative z-10 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[13px] font-extrabold ${isDarkLt ? 'text-white' : 'text-slate-900'}">複利增長軌跡 · 預計至 ${horizonEndAge} 歲</div>
+          <div class="text-[10px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">4% 安全被動月現金流 ≈ ${formatMoney(passiveMonthly, base)}/月${seniorBonusOn ? `（含敬老金 ≈ ${formatMoney(passiveMonthly + seniorMonthlyBase, base)}/月）` : ''}</div>
+        </div>
+        <span class="bm-fire-pill text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 tabular-nums">年化 ${state.longTermReturn}%</span>
+      </div>
+
+      <div class="grid grid-cols-6 gap-1 p-1 rounded-2xl text-[11px] ${isDarkLt ? 'bg-white/6 border border-white/10' : 'bg-pink-50/75 border border-pink-100/90'}">
+        ${[1, 3, 5, 10, 15, 20].map(y => `
+        <button type="button" data-lt-years="${y}" class="py-1 rounded-xl font-bold transition ${years === y ? (isDarkLt ? 'bg-gradient-to-r from-pink-500/85 to-purple-500/85 text-white shadow-sm' : 'bg-white text-pink-600 shadow-xs') : (isDarkLt ? 'text-purple-200/70 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">${y}年</button>
+        `).join('')}
+      </div>
+
+      <div class="relative h-56 pt-1">
+        <canvas id="longTermChart"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+        <span class="bm-fire-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.9)]"></span>
+          <span>${state.longTermReturn}% 投資複利軌 + 央積金</span>
+        </span>
+        <span class="bm-fire-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,0.9)]"></span>
+          <span>基礎央積金 + 敬老金</span>
+        </span>
+      </div>
+
+      <div class="space-y-2.5 pt-2.5 border-t ${isDarkLt ? 'border-white/10' : 'border-pink-100/80'}">
+        <div>
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="${isDarkLt ? 'text-purple-100/80' : 'text-slate-600'} font-medium">假設年化投資報酬率</span>
+            <span class="font-extrabold ${isDarkLt ? 'text-pink-300' : 'text-pink-600'} tabular-nums">${state.longTermReturn}% / 年</span>
+          </div>
+          <input id="ltReturnSlider" type="range" min="0" max="12" step="1" value="${state.longTermReturn}" class="w-full accent-pink-400" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="${isDarkLt ? 'text-purple-100/80' : 'text-slate-600'} font-medium">⚡ 試算：每月額外多存金額</span>
+            <span class="font-extrabold ${isDarkLt ? 'text-cyan-300' : 'text-indigo-600'} tabular-nums">+${formatMoney(extraMonthly, base)} / 月</span>
+          </div>
+          <input id="ltExtraSaveSlider" type="range" min="0" max="10000" step="500" value="${extraMonthly}" class="w-full accent-cyan-400" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom 2-Column Obsidian Dual-Track Comparison Card -->
+  <div class="bm-fire-dual-card overflow-hidden p-4 space-y-3.5">
+    <div class="relative z-10 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[13px] font-extrabold ${isDarkLt ? 'text-white' : 'text-slate-900'}">雙軌複利預測比較</span>
+        <span class="text-[10px] font-bold ${isDarkLt ? 'text-purple-200/70' : 'text-slate-400'} tabular-nums">推演 ${years} 年 · ${horizonEndAge} 歲</span>
+      </div>
+      <div class="grid grid-cols-[1fr_1px_1fr] items-stretch gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="text-[11px] font-bold ${isDarkLt ? 'text-pink-300' : 'text-pink-600'}">${state.longTermReturn}% 投資複利軌</div>
+          <div class="text-[17px] font-black tabular-nums tracking-tight truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(Math.max(0, finalNet), base)}</div>
+          <div class="text-[10px] truncate ${isDarkLt ? 'text-purple-200/65' : 'text-slate-500'}">自主長線複利投資</div>
+          <div class="pt-1">
+            <span class="bm-fire-pill inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold">年均 ${state.longTermReturn}% 穩健回報</span>
+          </div>
+        </div>
+        <div class="bm-fire-divider w-px my-1"></div>
+        <div class="min-w-0 space-y-1">
+          <div class="text-[11px] font-bold ${isDarkLt ? 'text-cyan-300' : 'text-cyan-700'}">澳門央積金 + 敬老金</div>
+          <div class="text-[17px] font-black tabular-nums tracking-tight truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(finalMacauBase, base)}</div>
+          <div class="text-[10px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-500'}">政府撥款 + 敬老金滾存</div>
+          <div class="pt-1">
+            <span class="bm-fire-pill inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold">特區專屬保障</span>
+          </div>
+        </div>
+      </div>
+      <div class="bm-fire-summary-bar rounded-2xl px-3.5 py-2.5 text-center text-[11px] font-extrabold tabular-nums">
+        預期綜合總財富：${formatMoney(finalCombinedBase, base)} · ${finalCombinedBase >= fireTargetBase ? '超越 FIRE 目標 ✨' : `距離自由目標達成 ${Math.min(100, Math.round((finalCombinedBase / fireTargetBase) * 100))}%`}
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact FIRE Age & Momentum Cards -->
+  <div class="grid grid-cols-2 gap-2.5">
+    <div class="bm-fire-card p-3.5">
+      <div class="relative z-10">
+        <div class="text-[10px] font-medium ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">純靠個人複利達標</div>
+        <div class="text-base font-black tabular-nums mt-0.5 ${isDarkLt ? 'text-white' : 'text-slate-900'}">${soloAge ? `${soloAge} 歲` : '45 年後+'}</div>
+        <div class="text-[10px] mt-0.5 ${isDarkLt ? 'text-emerald-300' : 'text-emerald-600'} font-bold tabular-nums">月投入 +${formatMoney(monthlyAdd, base)}</div>
+      </div>
+    </div>
+    <div class="bm-fire-card p-3.5">
+      <div class="relative z-10">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-medium ${isDarkLt ? 'text-cyan-200/90' : 'text-purple-700'}">含澳門退休福利</span>
+          ${yearsSaved > 0 ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${isDarkLt ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-100 text-emerald-700'}">提早 ${yearsSaved} 年</span>` : ''}
+        </div>
+        <div class="text-base font-black tabular-nums mt-0.5 ${isDarkLt ? 'text-cyan-300' : 'text-purple-700'}">${macauAge ? `${macauAge} 歲` : '45 年後+'}</div>
+        <div class="text-[10px] mt-0.5 ${isDarkLt ? 'text-purple-200/70' : 'text-slate-400'} tabular-nums">含定投 +${formatMoney(monthlyDca, base)}/月</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Macau 60/65 Milestone & Senior Bonus Controls -->
+  <div class="bm-fire-card p-4 space-y-3">
+    <div class="relative z-10 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold ${isDarkLt ? 'text-white' : 'text-slate-900'}">🇲🇴 澳門居民 60／65 歲退休福利里程碑</div>
+          <div class="text-[10px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'} mt-0.5">依目前年齡 ${curAgeNow} 歲推算（可於央積金修改年齡）</div>
+        </div>
+        <span class="bm-fire-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 tabular-nums">${yrAt60} / ${yrAt65}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-2xl p-2.5 space-y-1 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#fff5fa] border border-pink-100'}">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold ${isDarkLt ? 'text-pink-300' : 'text-pink-700'}">60 歲節點</span>
+            <span class="text-[10px] font-bold ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'} tabular-nums">${yrAt60} 年</span>
+          </div>
+          <p class="text-[10px] ${isDarkLt ? 'text-purple-100/75' : 'text-slate-600'} leading-relaxed">央積金（無報酬工作可申請提前提款）、澳門社保提早發放養老金選項。</p>
+        </div>
+        <div class="rounded-2xl p-2.5 space-y-1 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#f5fcf9] border border-emerald-100'}">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold ${isDarkLt ? 'text-cyan-300' : 'text-emerald-700'}">65 歲節點</span>
+            <span class="text-[10px] font-bold ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'} tabular-nums">${yrAt65} 年</span>
+          </div>
+          <p class="text-[10px] ${isDarkLt ? 'text-purple-100/75' : 'text-slate-600'} leading-relaxed">澳門敬老金、央積金一般提款／自動發放、頤老卡與長者乘車／醫療優惠。</p>
+        </div>
+      </div>
+      <div class="pt-2 border-t ${isDarkLt ? 'border-white/10' : 'border-pink-100/80'} space-y-2">
+        <label class="flex items-center justify-between gap-2 cursor-pointer">
+          <div>
+            <div class="text-[11px] font-bold ${isDarkLt ? 'text-white' : 'text-slate-800'}">🛡️ 保守試算開關：模擬 65 歲起每年敬老金</div>
+            <div class="text-[10px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">預設關閉，不影響原本本金複利主線</div>
+          </div>
+          <input id="ltSeniorBonusToggle" type="checkbox" ${seniorBonusOn ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
+        </label>
+        ${seniorBonusOn ? `
+        <div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 ${isDarkLt ? 'bg-white/6 border border-white/12' : 'bg-amber-50/80 border border-amber-200/80'}">
+          <span class="text-[10px] font-bold ${isDarkLt ? 'text-amber-200' : 'text-amber-800'}">每年敬老金 (MOP)</span>
+          <div class="flex items-center gap-1.5">
+            <input id="ltSeniorBonusAmt" type="number" min="0" step="500" value="${seniorBonusMop}" class="w-24 px-2 py-1 rounded-xl border text-xs font-extrabold tabular-nums text-right ${isDarkLt ? 'bg-white/10 border-white/15 text-white' : 'border-amber-200 bg-white text-slate-900'}" />
+            <span class="text-[10px] font-bold ${isDarkLt ? 'text-emerald-300' : 'text-emerald-700'} tabular-nums">+${formatMoney(seniorMonthlyBase, base)}/月</span>
+          </div>
+        </div>
+        ` : ''}
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals ETA Card -->
+  <div class="bm-fire-card p-4 space-y-1">
+    <div class="relative z-10">
+      <div class="text-xs font-extrabold mb-1 ${isDarkLt ? 'text-white' : 'text-slate-800'}">🎯 財務目標達成預估</div>
+      ${goalsEtaHtml || '<div class="text-xs text-slate-400 py-2">尚未設定儲蓄目標</div>'}
+    </div>
+  </div>
 </div>`;
-})()}
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">🇲🇴 澳門居民 60／65 歲退休福利里程碑</div>
-<div class="text-[10px] text-slate-400 mt-0.5">依目前年齡 ${cpfAgeInfo.currentAge} 歲推算（可於央積金修改年齡）</div>
-</div>
-<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-600 shrink-0">${yrAt60} / ${yrAt65}</span>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<div class="rounded-2xl bg-[#fff5fa] border border-pink-100 p-2.5 space-y-1">
-<div class="flex items-center justify-between">
-<span class="text-[11px] font-extrabold text-pink-700">60 歲節點</span>
-<span class="text-[10px] font-bold text-slate-500 tabular-nums">${yrAt60} 年</span>
-</div>
-<p class="text-[10px] text-slate-600 leading-relaxed">央積金（無報酬工作可申請提前提款）、澳門社保提早發放養老金選項。</p>
-</div>
-<div class="rounded-2xl bg-[#f5fcf9] border border-emerald-100 p-2.5 space-y-1">
-<div class="flex items-center justify-between">
-<span class="text-[11px] font-extrabold text-emerald-700">65 歲節點</span>
-<span class="text-[10px] font-bold text-slate-500 tabular-nums">${yrAt65} 年</span>
-</div>
-<p class="text-[10px] text-slate-600 leading-relaxed">澳門敬老金、央積金一般提款／自動發放、頤老卡與長者乘車／醫療優惠。</p>
-</div>
-</div>
-<div class="pt-2 border-t border-slate-100 space-y-2">
-<label class="flex items-center justify-between gap-2 cursor-pointer">
-<div>
-<div class="text-[11px] font-bold text-slate-800">🛡️ 保守試算開關：模擬 65 歲起每年敬老金</div>
-<div class="text-[10px] text-slate-400">預設關閉，不影響原本本金複利主線</div>
-</div>
-<input id="ltSeniorBonusToggle" type="checkbox" ${seniorBonusOn ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
-</label>
-${seniorBonusOn ? `
-<div class="flex items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/80 rounded-2xl px-3 py-2">
-<span class="text-[10px] font-bold text-amber-800">每年敬老金 (MOP)</span>
-<div class="flex items-center gap-1.5">
-<input id="ltSeniorBonusAmt" type="number" min="0" step="500" value="${seniorBonusMop}" class="w-24 px-2 py-1 rounded-xl border border-amber-200 bg-white text-xs font-extrabold tabular-nums text-right" />
-<span class="text-[10px] font-bold text-emerald-700 tabular-nums">+${formatMoney(seniorMonthlyBase, base)}/月</span>
-</div>
-</div>
-` : ''}
-</div>
-</div>
-<div class="bg-white/95 rounded-[22px] border border-indigo-100 p-4 card-soft space-y-1">
-<div class="text-xs font-bold text-slate-800 mb-1">🎯 財務目標達成預估</div>
-${goalsEtaHtml || '<div class="text-xs text-slate-400 py-2">尚未設定儲蓄目標</div>'}
-</div>`;
+
 const ltCanvas = document.getElementById('longTermChart');
 if (ltCanvas && typeof Chart !== 'undefined') {
-const ctxLt = ltCanvas.getContext('2d');
-const isDarkLt = !!(state.theme && state.theme.darkMode);
-const ltGrad = ctxLt.createLinearGradient(0, 0, 0, 200);
-ltGrad.addColorStop(0, isDarkLt ? 'rgba(244, 114, 182, 0.34)' : 'rgba(236, 72, 153, 0.2)');
-ltGrad.addColorStop(1, isDarkLt ? 'rgba(139, 92, 246, 0.02)' : 'rgba(236, 72, 153, 0.01)');
-const ltTickColor = isDarkLt ? '#e9d5ff' : '#64748b';
-const ltGridColor = isDarkLt ? 'rgba(216, 180, 254, 0.15)' : 'rgba(148, 163, 184, 0.14)';
-longTermChartInstance = new Chart(ctxLt, {
-type: 'line',
-data: {
-labels,
-datasets: [
-{
-label: '預估淨資產（含複利）',
-data: netSeries,
-borderColor: isDarkLt ? '#f9a8d4' : '#ec4899',
-backgroundColor: ltGrad,
-fill: true,
-tension: 0.38,
-pointRadius: 2.8,
-pointBackgroundColor: isDarkLt ? '#fdf2f8' : '#ec4899',
-pointBorderColor: isDarkLt ? '#f472b6' : '#ffffff',
-pointBorderWidth: 1.5,
-borderWidth: 2.8
-},
-{
-label: '純儲蓄本金累積',
-data: contribSeries,
-borderColor: isDarkLt ? '#a78bfa' : '#94a3b8',
-borderDash: [4, 4],
-fill: false,
-tension: 0.32,
-pointRadius: 0,
-borderWidth: 1.8
-}
-]
-},
-options: {
-responsive: true,
-maintainAspectRatio: false,
-plugins: {
-legend: { position: 'bottom', labels: { boxWidth: 10, color: ltTickColor, font: { size: 10, weight: '600' } } }
-},
-scales: {
-x: { grid: { display: false }, ticks: { color: ltTickColor, font: { size: 9 }, maxTicksLimit: 7 } },
-y: { grid: { color: ltGridColor }, ticks: { color: ltTickColor, font: { size: 9 } } }
-}
-}
-});
+  const ctxLt = ltCanvas.getContext('2d');
+  const pinkGrad = ctxLt.createLinearGradient(0, 0, 0, 210);
+  pinkGrad.addColorStop(0, isDarkLt ? 'rgba(244, 114, 182, 0.42)' : 'rgba(236, 72, 153, 0.28)');
+  pinkGrad.addColorStop(0.65, isDarkLt ? 'rgba(192, 132, 252, 0.14)' : 'rgba(244, 114, 182, 0.08)');
+  pinkGrad.addColorStop(1, 'rgba(244, 114, 182, 0.0)');
+  const cyanGrad = ctxLt.createLinearGradient(0, 0, 0, 210);
+  cyanGrad.addColorStop(0, isDarkLt ? 'rgba(103, 232, 249, 0.36)' : 'rgba(14, 165, 233, 0.24)');
+  cyanGrad.addColorStop(0.7, isDarkLt ? 'rgba(56, 189, 248, 0.10)' : 'rgba(56, 189, 248, 0.06)');
+  cyanGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+  const ltTickColor = isDarkLt ? 'rgba(233, 213, 255, 0.78)' : '#64748b';
+  const ltGridColor = isDarkLt ? 'rgba(255, 255, 255, 0.09)' : 'rgba(148, 163, 184, 0.16)';
+  const fmtAxisVal = (val) => {
+    const n = Number(val) || 0;
+    const abs = Math.abs(n);
+    if (abs >= 1000000) return `${(n / 1000000).toFixed(abs >= 10000000 ? 0 : 1)}M`;
+    if (abs >= 1000) return `${Math.round(n / 1000)}K`;
+    return `${Math.round(n)}`;
+  };
+  longTermChartInstance = new Chart(ctxLt, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: `${state.longTermReturn}% 投資複利軌 + 央積金`,
+          data: combinedSeries,
+          borderColor: isDarkLt ? '#f472b6' : '#ec4899',
+          backgroundColor: pinkGrad,
+          fill: true,
+          tension: 0.4,
+          pointRadius: (ctx) => (ctx.dataIndex === combinedSeries.length - 1 || ctx.dataIndex === Math.floor(combinedSeries.length / 2) ? 4.2 : 0),
+          pointHoverRadius: 5.5,
+          pointBackgroundColor: '#fdf2f8',
+          pointBorderColor: isDarkLt ? '#f472b6' : '#ec4899',
+          pointBorderWidth: 2,
+          borderWidth: 2.8
+        },
+        {
+          label: '基礎央積金 + 敬老金',
+          data: macauTrackSeries,
+          borderColor: isDarkLt ? '#67e8f9' : '#0ea5e9',
+          backgroundColor: cyanGrad,
+          fill: true,
+          tension: 0.38,
+          pointRadius: (ctx) => (ctx.dataIndex === macauTrackSeries.length - 1 ? 3.8 : 0),
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#ecfeff',
+          pointBorderColor: isDarkLt ? '#67e8f9' : '#0ea5e9',
+          pointBorderWidth: 2,
+          borderWidth: 2.4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDarkLt ? 'rgba(18, 13, 34, 0.94)' : 'rgba(255, 255, 255, 0.96)',
+          titleColor: isDarkLt ? '#ffffff' : '#0f172a',
+          bodyColor: isDarkLt ? '#e9d5ff' : '#334155',
+          borderColor: isDarkLt ? 'rgba(244, 114, 182, 0.35)' : 'rgba(236, 72, 153, 0.25)',
+          borderWidth: 1,
+          padding: 10,
+          callbacks: {
+            label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y, base)}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: isDarkLt ? 'rgba(255,255,255,0.04)' : 'rgba(148,163,184,0.08)', drawTicks: false },
+          border: { color: ltGridColor },
+          ticks: { color: ltTickColor, font: { size: 9, weight: '600' }, maxTicksLimit: 6, padding: 6 }
+        },
+        y: {
+          grid: { color: ltGridColor, drawTicks: false },
+          border: { display: false },
+          ticks: { color: ltTickColor, font: { size: 9, weight: '600' }, maxTicksLimit: 5, padding: 6, callback: fmtAxisVal }
+        }
+      }
+    }
+  });
 }
 document.querySelectorAll('[data-lt-years]').forEach(btn => {
-btn.addEventListener('click', () => {
-state.longTermYears = Number(btn.dataset.ltYears);
-renderApp();
-});
+  btn.addEventListener('click', () => {
+    state.longTermYears = Number(btn.dataset.ltYears);
+    renderApp();
+  });
 });
 const ltSlider = document.getElementById('ltReturnSlider');
 if (ltSlider) {
-ltSlider.addEventListener('input', e => {
-state.longTermReturn = Number(e.target.value);
-renderApp();
-});
+  ltSlider.addEventListener('input', e => {
+    state.longTermReturn = Number(e.target.value);
+    renderApp();
+  });
 }
 const ltExtra = document.getElementById('ltExtraSaveSlider');
 if (ltExtra) {
-ltExtra.addEventListener('input', e => {
-state.longTermExtraMonthly = Number(e.target.value);
-renderApp();
-});
+  ltExtra.addEventListener('input', e => {
+    state.longTermExtraMonthly = Number(e.target.value);
+    renderApp();
+  });
 }
 document.getElementById('ltSeniorBonusToggle')?.addEventListener('change', e => {
-state.simSeniorBonusOn = !!e.target.checked;
-saveStateToStorage();
-renderApp();
+  state.simSeniorBonusOn = !!e.target.checked;
+  saveStateToStorage();
+  renderApp();
 });
 document.getElementById('ltSeniorBonusAmt')?.addEventListener('change', e => {
-state.simSeniorBonusMop = Math.max(0, parseFloat(e.target.value) || 10000);
-saveStateToStorage();
-renderApp();
+  state.simSeniorBonusMop = Math.max(0, parseFloat(e.target.value) || 10000);
+  saveStateToStorage();
+  renderApp();
 });
 }
 let lastHeroNetWorthVal = null;
@@ -6450,23 +6807,25 @@ const goalsPctAvg = (state.goals || []).length ? Math.round((state.goals.reduce(
 const uniqueCurrencies = new Set([...(state.accounts || []).map(a => a.currency), ...(state.holdings || []).map(h => h.currency)].filter(Boolean));
 const cpfInfo = getMacauCpfData();
 
+const isDarkSp = !!(state.theme && state.theme.darkMode);
 const badges = [
-  { group: '習慣養成', icon: '🌸', name: '初次記帳', ok: txCount >= 1, desc: '記錄第 1 筆收支帳目', prog: `${Math.min(1, txCount)}/1 筆`, quote: '萬事起頭難，你已經踏出最棒的第一步！' },
-  { group: '習慣養成', icon: '🔥', name: '7 天約定', ok: stInfo.streak >= 7, desc: '連續 7 天與布可醬記帳', prog: `${Math.min(7, stInfo.streak)}/7 天`, quote: '連續一週不間斷，這份自律超迷人！' },
-  { group: '習慣養成', icon: '🌟', name: '星光守衛日', ok: todayExpCount === 0 && txCount >= 1, desc: '達成當日零消費守衛', prog: todayExpCount === 0 ? '今日達成' : '明日再戰', quote: '今天零消費，荷包君跟布可醬都超開心！' },
-  { group: '習慣養成', icon: '⚡', name: '快記達人', ok: hasNlpOr10, desc: '累計 10 筆帳目或使用一句話秒記', prog: `${Math.min(10, txCount)}/10 筆`, quote: '記帳速度像閃電一樣俐落！' },
-  { group: '儲蓄防守', icon: '💎', name: '儲蓄 20%+', ok: sr >= 20, desc: '本月儲蓄率達 20% 以上', prog: `${Math.max(0, sr)}%`, quote: '穩穩存下兩成以上收入，財富雪球啟動！' },
-  { group: '儲蓄防守', icon: '🛡️', name: '預備金盾牌', ok: cashTotal >= emergencyFloorBase, desc: '可用現金達 MOP$ 30,000 以上', prog: cashTotal >= emergencyFloorBase ? '已達成' : '累積中', quote: '手裡有緊急預備金，遇事完全不慌！' },
-  { group: '儲蓄防守', icon: '🎀', name: '冷靜大師', ok: (state.savedFromWishlistMOP || 0) > 0, desc: '透過 48h 心願單成功省下一筆消費', prog: formatMoney(convertCurrency(state.savedFromWishlistMOP || 0, 'MOP', base), base), quote: '克制住衝動消費的你最閃耀！' },
-  { group: '儲蓄防守', icon: '🫧', name: '星願瓶進度', ok: goalsPctAvg >= 50 || (state.goals || []).some(g => g.current >= g.target && g.target > 0), desc: '儲蓄星願瓶平均進度達 50%', prog: `${goalsPctAvg}%`, quote: '星願瓶慢慢裝滿的感覺太療癒啦！' },
-  { group: '財富與澳門', icon: '📈', name: '複利種子', ok: (state.holdings || []).length >= 1, desc: '建立第 1 筆股票或 ETF 持倉', prog: `${(state.holdings || []).length} 檔`, quote: '讓優質資產替你 24 小時打工！' },
-  { group: '財富與澳門', icon: '🪶', name: '零債輕盈', ok: totalLiabilities <= 0 && totalAssets > 0, desc: '擁有正資產且維持零卡債', prog: totalLiabilities <= 0 ? '零負債' : '清債中', quote: '無債一身輕，所有收入都能為自己累積！' },
-  { group: '財富與澳門', icon: '🌍', name: '多幣別玩家', ok: uniqueCurrencies.size >= 2, desc: '同時管理 2 種以上貨幣資產', prog: `${uniqueCurrencies.size} 幣別`, quote: '跨幣別配置視野拉滿，格局打開！' },
-  { group: '財富與澳門', icon: '🏛️', name: '澳門央積金', ok: (cpfInfo.totalMop || 0) > 0, desc: '建立並追蹤澳門央積金專戶', prog: cpfInfo.totalMop > 0 ? '已追蹤' : '待設定', quote: '把澳門退休福利也算進長線藍圖超專業！' }
+  { group: '財富與澳門', icon: '🪶', glyph: 'feather', theme: 'rose', name: '零債輕盈', ok: totalLiabilities <= 0 && totalAssets > 0, desc: '擁有正資產且維持零卡債', prog: totalLiabilities <= 0 ? '零負債' : '清債中', quote: '無債一身輕，所有收入都能為自己累積！' },
+  { group: '習慣養成', icon: '🌟', glyph: 'shieldStar', theme: 'lavender', name: '星光守衛日', ok: todayExpCount === 0 && txCount >= 1, desc: '達成當日零消費守衛', prog: todayExpCount === 0 ? '今日達成' : '明日再戰', quote: '今天零消費，荷包君跟布可醬都超開心！' },
+  { group: '財富與澳門', icon: '📈', glyph: 'chartUp', theme: 'aqua', name: '複利種子', ok: (state.holdings || []).length >= 1, desc: '建立第 1 筆股票或 ETF 持倉', prog: `${(state.holdings || []).length} 檔`, quote: '讓優質資產替你 24 小時打工！' },
+  { group: '儲蓄防守', icon: '💎', glyph: 'piggy', theme: 'coral', name: '儲蓄 20%+', ok: sr >= 20, desc: '本月儲蓄率達 20% 以上', prog: `${Math.max(0, sr)}%`, quote: '穩穩存下兩成以上收入，財富雪球啟動！' },
+  { group: '習慣養成', icon: '🔥', glyph: 'flameCal', theme: 'amber', name: '7 天約定', ok: stInfo.streak >= 7, desc: '連續 7 天與布可醬記帳', prog: `${Math.min(7, stInfo.streak)}/7 天`, quote: '連續一週不間斷，這份自律超迷人！' },
+  { group: '財富與澳門', icon: '🏛️', glyph: 'lotus', theme: 'orchid', name: '澳門央積金', ok: (cpfInfo.totalMop || 0) > 0, desc: '建立並追蹤澳門央積金專戶', prog: cpfInfo.totalMop > 0 ? '已追蹤' : '待設定', quote: '把澳門退休福利也算進長線藍圖超專業！' },
+  { group: '習慣養成', icon: '🌸', glyph: 'blossom', theme: 'rose', name: '初次記帳', ok: txCount >= 1, desc: '記錄第 1 筆收支帳目', prog: `${Math.min(1, txCount)}/1 筆`, quote: '萬事起頭難，你已經踏出最棒的第一步！' },
+  { group: '習慣養成', icon: '⚡', glyph: 'bolt', theme: 'amber', name: '快記達人', ok: hasNlpOr10, desc: '累計 10 筆帳目或使用一句話秒記', prog: `${Math.min(10, txCount)}/10 筆`, quote: '記帳速度像閃電一樣俐落！' },
+  { group: '儲蓄防守', icon: '🛡️', glyph: 'vault', theme: 'aqua', name: '預備金盾牌', ok: cashTotal >= emergencyFloorBase, desc: '可用現金達 MOP$ 30,000 以上', prog: cashTotal >= emergencyFloorBase ? '已達成' : '累積中', quote: '手裡有緊急預備金，遇事完全不慌！' },
+  { group: '儲蓄防守', icon: '🎀', glyph: 'hourglass', theme: 'lavender', name: '冷靜大師', ok: (state.savedFromWishlistMOP || 0) > 0, desc: '透過 48h 心願單成功省下一筆消費', prog: formatMoney(convertCurrency(state.savedFromWishlistMOP || 0, 'MOP', base), base), quote: '克制住衝動消費的你最閃耀！' },
+  { group: '儲蓄防守', icon: '🫧', glyph: 'jar', theme: 'coral', name: '星願瓶進度', ok: goalsPctAvg >= 50 || (state.goals || []).some(g => g.current >= g.target && g.target > 0), desc: '儲蓄星願瓶平均進度達 50%', prog: `${goalsPctAvg}%`, quote: '星願瓶慢慢裝滿的感覺太療癒啦！' },
+  { group: '財富與澳門', icon: '🌍', glyph: 'globe', theme: 'orchid', name: '多幣別玩家', ok: uniqueCurrencies.size >= 2, desc: '同時管理 2 種以上貨幣資產', prog: `${uniqueCurrencies.size} 幣別`, quote: '跨幣別配置視野拉滿，格局打開！' }
 ];
 window.__buckmeBadgesCache = badges;
 const unlocked = badges.filter(b => b.ok).length;
 const xpPct = Math.min(100, Math.round((unlocked / badges.length) * 100));
+const lvNum = unlocked >= 10 ? 5 : unlocked >= 7 ? 4 : unlocked >= 4 ? 3 : unlocked >= 2 ? 2 : 1;
 const lv = unlocked >= 10 ? `Lv.5 星月自由家 👑` : unlocked >= 7 ? `Lv.4 閃耀理財家 ✨` : unlocked >= 4 ? `Lv.3 星光守護者 🌟` : unlocked >= 2 ? `Lv.2 奶油小管家 🎀` : `Lv.1 見習存錢員 🌸`;
 
 const lastBk = Number(state.lastBackupAt) || 0;
@@ -6485,119 +6844,113 @@ const settingsSeg = `
 </div>
 `;
 
-const groupsList = ['習慣養成', '儲蓄防守', '財富與澳門'];
-const badgeHallHtml = groupsList.map(gName => {
-const items = badges.map((b, i) => ({ ...b, idx: i })).filter(b => b.group === gName);
-const gUnlocked = items.filter(b => b.ok).length;
-return `
-<div class="space-y-2">
-<div class="flex items-center justify-between px-0.5">
-<span class="text-[11px] font-extrabold text-slate-700">${gName}</span>
-<span class="text-[10px] font-bold text-pink-500 tabular-nums">${gUnlocked} / ${items.length}</span>
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-${items.map(b => `
-<button type="button" data-badge-idx="${b.idx}" class="tap-scale rounded-2xl p-2.5 border text-left transition flex flex-col justify-between gap-1.5 ${b.ok ? 'bg-gradient-to-br from-[#fff5fa] via-white to-[#f5f3ff] border-pink-200/90 shadow-2xs' : 'bg-slate-50/60 border-slate-100 opacity-65'}">
-<div class="flex items-center justify-between gap-1">
-<span class="w-8 h-8 rounded-xl ${b.ok ? 'bg-pink-100/70' : 'bg-slate-100 grayscale'} flex items-center justify-center text-base">${b.icon}</span>
-<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${b.ok ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}">${b.ok ? '已解鎖' : b.prog}</span>
-</div>
-<div>
-<div class="text-[11px] font-extrabold text-slate-900 truncate">${b.name}</div>
-<div class="text-[9px] text-slate-400 truncate mt-0.5">${b.desc}</div>
-</div>
-</button>`).join('')}
-</div>
+const crystalPalettes = {
+  rose:     { c1: '#fbcfe8', c2: '#f472b6', c3: '#fce7f3', inner1: '#fff5fa', inner2: '#fbcfe8', rim: '#f472b6', ink: '#be185d', inkDark: '#fbcfe8', shadow: 'rgba(244,114,182,0.34)' },
+  lavender: { c1: '#ddd6fe', c2: '#a78bfa', c3: '#ede9fe', inner1: '#f8f7ff', inner2: '#ddd6fe', rim: '#8b5cf6', ink: '#6d28d9', inkDark: '#ddd6fe', shadow: 'rgba(139,92,246,0.34)' },
+  aqua:     { c1: '#a5f3fc', c2: '#22d3ee', c3: '#cffafe', inner1: '#f0fdfa', inner2: '#a5f3fc', rim: '#06b6d4', ink: '#0e7490', inkDark: '#a5f3fc', shadow: 'rgba(6,182,212,0.34)' },
+  coral:    { c1: '#fecdd3', c2: '#fb7185', c3: '#ffe4e6', inner1: '#fff5f6', inner2: '#fecdd3', rim: '#f43f5e', ink: '#be123c', inkDark: '#fecdd3', shadow: 'rgba(244,63,94,0.32)' },
+  amber:    { c1: '#fde68a', c2: '#f59e0b', c3: '#fef3c7', inner1: '#fffbeb', inner2: '#fde68a', rim: '#f59e0b', ink: '#b45309', inkDark: '#fde68a', shadow: 'rgba(245,158,11,0.32)' },
+  orchid:   { c1: '#e9d5ff', c2: '#c084fc', c3: '#f3e8ff', inner1: '#faf5ff', inner2: '#e9d5ff', rim: '#a855f7', ink: '#7e22ce', inkDark: '#e9d5ff', shadow: 'rgba(168,85,247,0.34)' }
+};
+const lockedPalette = isDarkSp
+  ? { c1: 'rgba(148,163,184,0.28)', c2: 'rgba(100,116,139,0.22)', c3: 'rgba(71,85,105,0.24)', inner1: 'rgba(30,24,52,0.72)', inner2: 'rgba(51,42,78,0.68)', rim: 'rgba(203,213,225,0.24)', ink: '#94a3b8', inkDark: '#94a3b8', shadow: 'rgba(0,0,0,0.4)' }
+  : { c1: '#e2e8f0', c2: '#cbd5e1', c3: '#f1f5f9', inner1: '#f8fafc', inner2: '#e2e8f0', rim: '#cbd5e1', ink: '#94a3b8', inkDark: '#94a3b8', shadow: 'rgba(100,116,139,0.16)' };
+
+const renderBadgeGlyph = (glyph, stroke) => {
+  const s = `stroke="${stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  switch (glyph) {
+    case 'feather':
+      return `<path ${s} d="M35 61 C36 47 45 36 58 34 C57 44 50 52 40 54 L35 61 Z"/><path ${s} d="M35 61 L48 45"/><circle ${s} cx="55.5" cy="56.5" r="7" fill="${stroke}" fill-opacity="0.12"/><text x="55.5" y="59.8" text-anchor="middle" font-size="9.5" font-weight="800" fill="${stroke}">$</text>`;
+    case 'shieldStar':
+      return `<path ${s} d="M46 33 L58 38 V49 C58 57 52.5 62.5 46 65.5 C39.5 62.5 34 57 34 49 V38 Z" fill="${stroke}" fill-opacity="0.10"/><path ${s} d="M46 42 L48 46.5 L53 47 L49.2 50.3 L50.4 55 L46 52.5 L41.6 55 L42.8 50.3 L39 47 L44 46.5 Z"/>`;
+    case 'chartUp':
+      return `<path ${s} d="M34 59 H58"/><rect ${s} x="36" y="51" width="4.5" height="8" rx="1" fill="${stroke}" fill-opacity="0.15"/><rect ${s} x="43.8" y="46.5" width="4.5" height="12.5" rx="1" fill="${stroke}" fill-opacity="0.15"/><rect ${s} x="51.5" y="42" width="4.5" height="17" rx="1" fill="${stroke}" fill-opacity="0.15"/><path ${s} d="M35 46 L43 40 L48 42.5 L57 35"/><path ${s} d="M52.5 35 H57 V39.5"/>`;
+    case 'piggy':
+      return `<ellipse ${s} cx="46" cy="53" rx="11" ry="8" fill="${stroke}" fill-opacity="0.11"/><path ${s} d="M57 52 H60 V55.5 H57"/><path ${s} d="M40 59.5 V62.5 M51 59.5 V62.5"/><path ${s} d="M38 46.5 L35 43.5 L40 44.5"/><circle cx="51" cy="51" r="1.1" fill="${stroke}"/><circle ${s} cx="46" cy="39" r="4.2" fill="${stroke}" fill-opacity="0.14"/>`;
+    case 'flameCal':
+      return `<path ${s} d="M42 61 C36 59.5 34 53.5 37 47.5 C38 45 41 42.5 41.5 38.5 C45 41.5 46.5 45.5 46 49" fill="${stroke}" fill-opacity="0.12"/><rect ${s} x="45.5" y="45" width="13.5" height="13.5" rx="2.5" fill="${stroke}" fill-opacity="0.10"/><path ${s} d="M45.5 49.5 H59 M49 43 V46.5 M55.5 43 V46.5 M49.5 54 L51.8 56 L55.5 52"/>`;
+    case 'lotus':
+      return `<path ${s} d="M46 36 C49.5 41 49.5 46.5 46 50 C42.5 46.5 42.5 41 46 36 Z" fill="${stroke}" fill-opacity="0.15"/><path ${s} d="M46 50 C40 48.5 36.5 44 36.5 39.5 C41 40 44.5 43.5 46 50 Z"/><path ${s} d="M46 50 C52 48.5 55.5 44 55.5 39.5 C51 40 47.5 43.5 46 50 Z"/><ellipse ${s} cx="41" cy="56" rx="5.5" ry="2.6" fill="${stroke}" fill-opacity="0.12"/><ellipse ${s} cx="52" cy="57.5" rx="5.5" ry="2.6" fill="${stroke}" fill-opacity="0.12"/><path ${s} d="M35.5 56 V60 C35.5 61.5 38 62.5 41 62.5 C44 62.5 46.5 61.5 46.5 60 V56"/>`;
+    case 'blossom':
+      return `<circle ${s} cx="46" cy="40" r="5" fill="${stroke}" fill-opacity="0.12"/><circle ${s} cx="54.5" cy="46.5" r="5" fill="${stroke}" fill-opacity="0.12"/><circle ${s} cx="51" cy="56" r="5" fill="${stroke}" fill-opacity="0.12"/><circle ${s} cx="41" cy="56" r="5" fill="${stroke}" fill-opacity="0.12"/><circle ${s} cx="37.5" cy="46.5" r="5" fill="${stroke}" fill-opacity="0.12"/><circle cx="46" cy="49" r="3" fill="${stroke}" fill-opacity="0.35"/>`;
+    case 'bolt':
+      return `<path ${s} d="M48 34 L36 51.5 H45.5 L43.5 64 L56 46.5 H46.5 Z" fill="${stroke}" fill-opacity="0.14"/>`;
+    case 'vault':
+      return `<path ${s} d="M46 34 L58 39 V49.5 C58 57.5 52.5 63 46 65.5 C39.5 63 34 57.5 34 49.5 V39 Z" fill="${stroke}" fill-opacity="0.10"/><path ${s} d="M41.5 49.5 L44.8 53 L51.5 45.5"/>`;
+    case 'hourglass':
+      return `<path ${s} d="M38 36 H54 M38 62 H54 M40 36 C40 44 46 47 46 49 C46 47 52 44 52 36 M40 62 C40 54 46 51 46 49 C46 51 52 54 52 62" fill="${stroke}" fill-opacity="0.11"/>`;
+    case 'jar':
+      return `<rect ${s} x="40" y="36" width="12" height="4" rx="1.5"/><path ${s} d="M39 40 H53 L55 45 V58 C55 60.5 53 62 50.5 62 H41.5 C39 62 37 60.5 37 58 V45 Z" fill="${stroke}" fill-opacity="0.10"/><path ${s} d="M46 47 L47.3 50 L50.5 50.4 L48.1 52.5 L48.8 55.6 L46 54 L43.2 55.6 L43.9 52.5 L41.5 50.4 L44.7 50 Z"/>`;
+    case 'globe':
+    default:
+      return `<circle ${s} cx="46" cy="49" r="12.5" fill="${stroke}" fill-opacity="0.10"/><ellipse ${s} cx="46" cy="49" rx="5.5" ry="12.5"/><path ${s} d="M34 49 H58 M36.5 42.5 H55.5 M36.5 55.5 H55.5"/>`;
+  }
+};
+
+const renderCrystalHexBadge = (b, idx) => {
+  const pal = b.ok ? (crystalPalettes[b.theme] || crystalPalettes.rose) : lockedPalette;
+  const gId = `cHexGrad_${idx}`;
+  const iId = `cHexInner_${idx}`;
+  const iconStroke = isDarkSp ? pal.inkDark : pal.ink;
+  const outerFill = isDarkSp && b.ok
+    ? `stop-color="${pal.c2}" stop-opacity="0.34"`
+    : `stop-color="${pal.c1}" stop-opacity="0.92"`;
+  const outerFill2 = isDarkSp && b.ok
+    ? `stop-color="${pal.c1}" stop-opacity="0.18"`
+    : `stop-color="${pal.c2}" stop-opacity="0.72"`;
+  const innerStop1 = isDarkSp && b.ok ? 'rgba(255,255,255,0.16)' : pal.inner1;
+  const innerStop2 = isDarkSp && b.ok ? 'rgba(20,14,38,0.72)' : pal.inner2;
+  return `
+  <button type="button" data-badge-idx="${idx}" class="bm-crystal-btn ${b.ok ? '' : 'is-locked-btn'}">
+    <div class="bm-crystal-hex ${b.ok ? '' : 'is-locked'}" style="--hex-shadow:${pal.shadow}">
+      <svg viewBox="0 0 92 100" class="w-full h-full overflow-visible" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gId}" x1="12%" y1="6%" x2="88%" y2="94%">
+            <stop offset="0%" ${outerFill} />
+            <stop offset="100%" ${outerFill2} />
+          </linearGradient>
+          <linearGradient id="${iId}" x1="18%" y1="8%" x2="82%" y2="92%">
+            <stop offset="0%" stop-color="${innerStop1}" stop-opacity="${isDarkSp && b.ok ? '0.9' : '0.96'}" />
+            <stop offset="100%" stop-color="${innerStop2}" stop-opacity="${isDarkSp && b.ok ? '0.85' : '0.78'}" />
+          </linearGradient>
+        </defs>
+        <!-- Outer 3D Crystal Rim -->
+        <polygon points="46,5 85,27.5 85,72.5 46,95 7,72.5 7,27.5" fill="url(#${gId})" stroke="${pal.rim}" stroke-opacity="${b.ok ? (isDarkSp ? '0.75' : '0.58') : '0.35'}" stroke-width="2.2" stroke-linejoin="round" />
+        <!-- Top Specular Glass Facet -->
+        <polygon points="46,6 84,27.5 74,34 46,18 18,34 8,27.5" fill="#ffffff" fill-opacity="${b.ok ? (isDarkSp ? '0.24' : '0.56') : '0.18'}" />
+        <!-- Bottom Refraction Facet -->
+        <polygon points="84,72.5 46,94 8,72.5 18,66 46,82 74,66" fill="${pal.c2}" fill-opacity="${b.ok ? '0.24' : '0.10'}" />
+        <!-- Inner Frosted Crystal Prism -->
+        <polygon points="46,16.5 74.5,33 74.5,67 46,83.5 17.5,67 17.5,33" fill="url(#${iId})" stroke="#ffffff" stroke-opacity="${b.ok ? (isDarkSp ? '0.45' : '0.92') : '0.28'}" stroke-width="1.35" stroke-linejoin="round" />
+        <!-- Bespoke Vector Emblem -->
+        ${renderBadgeGlyph(b.glyph, iconStroke)}
+      </svg>
+    </div>
+    <div class="bm-crystal-title truncate max-w-full">${b.name}</div>
+    ${b.ok ? '' : `<div class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${isDarkSp ? 'bg-white/6 text-purple-200/55' : 'bg-slate-100/90 text-slate-400'}">${b.prog}</div>`}
+  </button>`;
+};
+
+const badgeHallHtml = `
+<div class="grid grid-cols-3 gap-x-2.5 gap-y-4 pt-1">
+  ${badges.map((b, i) => renderCrystalHexBadge(b, i)).join('')}
 </div>`;
-}).join('');
 
 if (subTab === 'space') {
-container.innerHTML = `
-${settingsSeg}
-<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-5 min-w-0">
-<div class="v6-hero-glass relative overflow-hidden rounded-[28px] theme-hero-grad bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 text-white p-5 space-y-4">
-<div class="hero-starfield pointer-events-none absolute inset-0"></div>
-<div class="hero-aurora-orb pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/25 blur-2xl"></div>
-<div class="hero-aurora-orb pointer-events-none absolute -left-8 -bottom-10 w-32 h-32 rounded-full bg-purple-200/30 blur-2xl" style="animation-delay:-3s"></div>
-
-<div class="flex items-center justify-between gap-3 relative z-10">
-<div class="flex items-center gap-3.5 min-w-0">
-<div class="relative shrink-0">
-<div class="w-16 h-16 rounded-full bg-white/35 p-1 backdrop-blur shadow-md">
-<div class="w-full h-full rounded-full overflow-hidden bg-white/80 flex items-center justify-center">
-${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-2xl">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="${getMascotName()}" class="w-full h-full object-cover" />`)}
-</div>
-</div>
-<span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white text-[11px] flex items-center justify-center shadow-xs">🎀</span>
-</div>
-<div class="min-w-0 space-y-1">
-<div class="text-base font-extrabold tracking-tight truncate">${nickDisplay} 的 ${state.theme?.appTitle || 'Buckme'}</div>
-<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur border border-white/30 text-[10px] font-bold">
-<span>${lv}</span>
-</div>
-<div class="text-[10px] text-white/85 flex items-center gap-1.5">
-<span>${isCloudAuto ? '☁️ 雲端同步中' : '💾 本機存檔'}</span>
-<span>·</span>
-<span>成就 ${unlocked} / ${badges.length}</span>
-</div>
-</div>
-</div>
-<button type="button" id="editPassportBtn" class="tap-scale px-3 py-1.5 rounded-full bg-white/25 hover:bg-white/35 backdrop-blur border border-white/35 text-[11px] font-bold text-white flex items-center gap-1 shrink-0 transition" aria-label="編輯個人資料">
-<i data-lucide="pencil" class="w-3 h-3"></i><span>編輯</span>
-</button>
-</div>
-
-<div class="relative z-10 space-y-1.5">
-<div class="flex items-center justify-between text-[10px] text-white/90 font-semibold">
-<span>星願成長進度</span>
-<span class="tabular-nums">${xpPct}%</span>
-</div>
-<div class="h-2 rounded-full bg-white/25 overflow-hidden">
-<div class="h-full rounded-full bg-gradient-to-r from-amber-200 via-white to-pink-100 transition-all" style="width:${Math.max(8, xpPct)}%"></div>
-</div>
-</div>
-
-<div class="grid grid-cols-3 gap-2 pt-1 relative z-10 text-center">
-<div class="rounded-2xl bg-white/15 backdrop-blur border border-white/20 py-2 px-1">
-<div class="text-[9px] text-white/80">累計記帳</div>
-<div class="text-sm font-extrabold tabular-nums">${txCount} 筆</div>
-</div>
-<div class="rounded-2xl bg-white/15 backdrop-blur border border-white/20 py-2 px-1">
-<div class="text-[9px] text-white/80">活躍天數</div>
-<div class="text-sm font-extrabold tabular-nums">${activeDays} 天</div>
-</div>
-<div class="rounded-2xl bg-white/15 backdrop-blur border border-white/20 py-2 px-1">
-<div class="text-[9px] text-white/80">已解鎖徽章</div>
-<div class="text-sm font-extrabold tabular-nums">${unlocked} / ${badges.length}</div>
-</div>
-</div>
-
-<div class="grid grid-cols-2 gap-2 relative z-10">
-<button type="button" id="settingsPosterBtn" class="tap-scale py-2 px-2.5 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[11px] font-bold text-white flex items-center justify-center gap-1 transition">
-<span>✨ 生成月報圖卡</span>
-</button>
-<button type="button" id="copyShortcutUrlBtn" class="tap-scale py-2 px-2.5 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[11px] font-bold text-white flex items-center justify-center gap-1 transition">
-<span>⚡ 複製 iOS 捷徑</span>
-</button>
-</div>
-</div>
-
-${(() => {
 const nowMs = Date.now();
 const dayMs = 86400000;
 const todayMid = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
 let weekTxCount = 0;
 const weekExpDays = new Set();
 (state.transactions || []).forEach(tx => {
-if (!tx.date) return;
-const tMs = new Date(tx.date + 'T00:00:00').getTime();
-if (isNaN(tMs)) return;
-const diffD = Math.floor((todayMid - tMs) / dayMs);
-if (diffD >= 0 && diffD < 7) {
-weekTxCount += 1;
-if (tx.type === 'expense') weekExpDays.add(tx.date);
-}
+  if (!tx.date) return;
+  const tMs = new Date(tx.date + 'T00:00:00').getTime();
+  if (isNaN(tMs)) return;
+  const diffD = Math.floor((todayMid - tMs) / dayMs);
+  if (diffD >= 0 && diffD < 7) {
+    weekTxCount += 1;
+    if (tx.type === 'expense') weekExpDays.add(tx.date);
+  }
 });
 const zeroDays7 = Math.max(0, 7 - weekExpDays.size);
 const activeYm = getActiveMonthKey();
@@ -6613,81 +6966,216 @@ const quests = [
 const qDone = quests.filter(q => q.ok).length;
 const wishList = Array.isArray(state.wishlist) ? state.wishlist : [];
 const savedWishBase = convertCurrency(state.savedFromWishlistMOP || 0, 'MOP', base);
-return `
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">📋 ${getMascotName()}本週小任務</div>
-<div class="text-[10px] text-slate-400">完成 3 件日常小事，穩穩累積好習慣</div>
-</div>
-<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${qDone === 3 ? 'bg-emerald-50 text-emerald-600' : 'bg-pink-50 text-pink-600'}">${qDone} / 3</span>
-</div>
-<div class="space-y-2">
-${quests.map(q => `
-<div class="rounded-2xl px-3 py-2 border flex items-center justify-between gap-2 ${q.ok ? 'bg-emerald-50/45 border-emerald-100' : 'bg-pink-50/35 border-pink-100/80'}">
-<div class="flex items-center gap-2 min-w-0">
-<span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${q.ok ? 'bg-emerald-500 text-white' : 'bg-white border border-pink-200 text-slate-400'}">${q.ok ? '✓' : '·'}</span>
-<span class="text-[11px] font-bold ${q.ok ? 'text-slate-700' : 'text-slate-800'} truncate">${q.title}</span>
-</div>
-<span class="text-[10px] font-extrabold tabular-nums shrink-0 ${q.ok ? 'text-emerald-600' : 'text-pink-500'}">${q.cur}</span>
-</div>`).join('')}
-</div>
-</div>
+const activeWish = wishList[0] || null;
+const totalCoolMs = 48 * 3600000;
+const remCoolMs = activeWish ? Math.max(0, totalCoolMs - (nowMs - (activeWish.createdAt || nowMs))) : totalCoolMs;
+const cHrs = Math.floor(remCoolMs / 3600000);
+const cMin = Math.floor((remCoolMs % 3600000) / 60000);
+const cSec = Math.floor((remCoolMs % 60000) / 1000);
+const coolTimerText = `${String(cHrs).padStart(2, '0')}:${String(cMin).padStart(2, '0')}:${String(cSec).padStart(2, '0')}`;
+const coolRingR = 39;
+const coolRingC = 2 * Math.PI * coolRingR;
+const coolRingPct = activeWish ? Math.max(4, Math.min(100, Math.round((remCoolMs / totalCoolMs) * 100))) : 100;
+const coolRingOffset = (coolRingC * (1 - coolRingPct / 100)).toFixed(2);
+const promiseDays = Math.max(1, stInfo.streak || activeDays || 1);
 
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">🧊 48h 心願單冷靜室</div>
-<div class="text-[10px] text-slate-400">想買先放進來冷靜 48 小時，忍住直接算入省下成果</div>
-</div>
-<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-extrabold tabular-nums shrink-0">已省 ${formatMoney(savedWishBase, base)}</span>
-</div>
-<div class="flex items-center gap-1.5">
-<input id="spaceWishNameInput" type="text" maxlength="24" placeholder="想買什麼？（如：新耳機）" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-pink-100 bg-[#FFFDF9] text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
-<input id="spaceWishAmtInput" type="number" min="1" step="10" placeholder="金額" class="w-20 px-2.5 py-1.5 rounded-xl border border-pink-100 bg-[#FFFDF9] text-xs font-bold tabular-nums text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-300" />
-<button type="button" id="spaceWishAddBtn" class="tap-scale px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-white text-[11px] font-bold shrink-0 whitespace-nowrap shadow-xs">冷靜</button>
-</div>
-${wishList.length ? `
-<div class="space-y-2">
-${wishList.slice(0, 5).map(w => {
-const hrsLeft = Math.max(0, Math.ceil((48 * 3600000 - (nowMs - (w.createdAt || nowMs))) / 3600000));
-const wAmtBase = convertCurrency(w.amount || 0, w.currency || 'MOP', base);
-return `
-<div class="rounded-2xl bg-pink-50/35 border border-pink-100/80 px-3 py-2 flex items-center justify-between gap-2">
-<div class="min-w-0">
-<div class="flex items-center gap-1.5">
-<span class="text-xs font-bold text-slate-900 truncate">${w.title || w.name || '心願項目'}</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${hrsLeft > 0 ? 'bg-purple-50 text-purple-600' : 'bg-emerald-50 text-emerald-600'}">${hrsLeft > 0 ? `剩 ${hrsLeft}h` : '冷靜完成'}</span>
-</div>
-<div class="text-[10px] text-slate-400 tabular-nums mt-0.5">${formatMoney(wAmtBase, base)}</div>
-</div>
-<div class="flex items-center gap-1 shrink-0">
-<button type="button" data-space-wish-save="${w.id}" class="tap-scale px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold whitespace-nowrap transition">忍住省下</button>
-<button type="button" data-space-wish-del="${w.id}" class="p-1 rounded-full text-slate-300 hover:text-rose-500 transition" title="移除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-</div>
-</div>`;
-}).join('')}
-</div>` : '<div class="text-[10px] text-slate-400 text-center py-1.5">目前冷靜室空空的，遇到心動好物先丟進來冷靜一下吧 ✨</div>'}
-</div>`;
-})()}
-</div>
+container.innerHTML = `
+${settingsSeg}
+<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+  <div class="md:col-span-5 space-y-4 min-w-0">
+    <!-- Section Brand Row -->
+    <div class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-2">
+        <span class="text-[17px] font-black tracking-tight ${isDarkSp ? 'text-white' : 'text-slate-900'}">${getMascotName()}空間</span>
+        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-widest uppercase ${isDarkSp ? 'bg-pink-500/20 text-pink-200 border border-pink-400/30' : 'bg-pink-100/90 text-pink-600 border border-pink-200/80'}">🎀 SPACE</span>
+      </div>
+      <span class="text-[10px] font-bold ${isDarkSp ? 'text-purple-200/70' : 'text-slate-400'}">${isCloudAuto ? '☁️ 雲端同步中' : '💾 本機存檔'}</span>
+    </div>
 
-<div class="md:col-span-7 space-y-4 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-4">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">🏆 星願成就殿堂</div>
-<div class="text-[10px] text-slate-400 mt-0.5">點擊任一枚徽章查看進度與${getMascotName()}專屬評語</div>
-</div>
-<span class="px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-600 text-[10px] font-extrabold tabular-nums shrink-0">${unlocked} / ${badges.length}</span>
-</div>
-${badgeHallHtml}
-<div class="rounded-2xl bg-pink-50/50 border border-pink-100/80 px-3 py-2 text-[10px] text-slate-600 flex items-center justify-between gap-2">
-<span>${unlocked >= badges.length ? '👑 已全制霸所有星願成就，你是真正的星月自由家！' : `✨ 再解鎖 ${badges.length - unlocked} 枚成就，即可達成全制霸榮譽稱號！`}</span>
-<span class="font-extrabold text-pink-600 tabular-nums shrink-0">${xpPct}%</span>
-</div>
-</div>
-</div>
+    <!-- Starlight Wish Passport Card -->
+    <div class="bm-passport-card p-5 space-y-4">
+      <div class="bm-passport-frame"></div>
+      <div class="bm-passport-stamp">PASSPORT<br/>NO.${String(promiseDays).padStart(4, '0')}</div>
+      <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full ${isDarkSp ? 'bg-pink-500/15' : 'bg-pink-200/35'} blur-2xl"></div>
+      <div class="pointer-events-none absolute -left-8 -bottom-10 w-32 h-32 rounded-full ${isDarkSp ? 'bg-purple-500/15' : 'bg-purple-200/35'} blur-2xl"></div>
+
+      <div class="relative z-10 flex items-center gap-4">
+        <!-- Buckie Illustration Avatar -->
+        <div class="relative shrink-0">
+          <div class="w-[82px] h-[82px] rounded-full p-[3px] ${isDarkSp ? 'bg-gradient-to-br from-pink-400/70 via-purple-400/60 to-cyan-300/60 shadow-[0_0_24px_rgba(244,114,182,0.3)]' : 'bg-gradient-to-br from-pink-200 via-white to-purple-200 shadow-md'}">
+            <div class="w-full h-full rounded-full overflow-hidden ${isDarkSp ? 'bg-[#1a112b]' : 'bg-white'} flex items-center justify-center">
+              ${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-3xl">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="${getMascotName()}" class="w-full h-full object-cover" />`)}
+            </div>
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full ${isDarkSp ? 'bg-[#2a1945] border border-pink-300/40' : 'bg-white border border-pink-100'} text-xs flex items-center justify-center shadow-sm">✨</span>
+        </div>
+
+        <!-- Passport Details -->
+        <div class="min-w-0 flex-1 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="bm-passport-title text-[18px] font-black tracking-tight leading-snug truncate">${nickDisplay} 的星願護照</div>
+            <button type="button" id="editPassportBtn" class="tap-scale bm-passport-pill px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0 transition" aria-label="編輯個人資料">
+              <i data-lucide="pencil" class="w-2.5 h-2.5"></i><span>編輯</span>
+            </button>
+          </div>
+
+          <div class="bm-passport-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold">
+            <span>💖</span>
+            <span>與${getMascotName()}約定</span>
+            <span class="${isDarkSp ? 'text-pink-300' : 'text-pink-500'} tabular-nums">${promiseDays} 天</span>
+          </div>
+
+          <div class="space-y-1.5 pt-0.5">
+            <div class="bm-passport-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums">
+              <span>星願等級 Lv.${lvNum}</span>
+              <span class="opacity-45">·</span>
+              <span>完成進度 ${xpPct}%</span>
+            </div>
+            <div class="h-1.5 rounded-full overflow-hidden ${isDarkSp ? 'bg-white/12' : 'bg-pink-100/90'}">
+              <div class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-400 transition-all" style="width:${Math.max(8, xpPct)}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Passport Stats & Actions -->
+      <div class="relative z-10 grid grid-cols-3 gap-2 text-center pt-1">
+        <div class="bm-passport-pill rounded-2xl py-1.5 px-1">
+          <div class="text-[9px] opacity-70">累計記帳</div>
+          <div class="text-xs font-black tabular-nums">${txCount} 筆</div>
+        </div>
+        <div class="bm-passport-pill rounded-2xl py-1.5 px-1">
+          <div class="text-[9px] opacity-70">稱號等級</div>
+          <div class="text-[10px] font-extrabold truncate px-1">${lv.replace(/^Lv\.\d+\s*/, '')}</div>
+        </div>
+        <div class="bm-passport-pill rounded-2xl py-1.5 px-1">
+          <div class="text-[9px] opacity-70">已解鎖徽章</div>
+          <div class="text-xs font-black tabular-nums">${unlocked} / ${badges.length}</div>
+        </div>
+      </div>
+
+      <div class="relative z-10 grid grid-cols-2 gap-2">
+        <button type="button" id="settingsPosterBtn" class="tap-scale bm-passport-pill py-2 px-2.5 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>✨ 生成月報圖卡</span>
+        </button>
+        <button type="button" id="copyShortcutUrlBtn" class="tap-scale bm-passport-pill py-2 px-2.5 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>⚡ 複製 iOS 捷徑</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 48h Wish Cooling Room with Circular Countdown Progress Ring -->
+    <div class="bm-cooling-card p-4 space-y-3.5">
+      <div class="flex items-center gap-3.5">
+        <!-- SVG Circular Countdown Progress Ring -->
+        <div class="relative w-[92px] h-[92px] shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 92 92" class="w-full h-full -rotate-90" aria-label="48 小時冷靜倒數進度環">
+            <defs>
+              <linearGradient id="coolRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f472b6" />
+                <stop offset="52%" stop-color="#a78bfa" />
+                <stop offset="100%" stop-color="#5eead4" />
+              </linearGradient>
+            </defs>
+            <circle cx="46" cy="46" r="${coolRingR}" fill="none" stroke="${isDarkSp ? 'rgba(255,255,255,0.09)' : 'rgba(236,72,153,0.12)'}" stroke-width="6.5" />
+            <circle cx="46" cy="46" r="${coolRingR}" fill="none" stroke="url(#coolRingGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${coolRingC.toFixed(2)}" stroke-dashoffset="${coolRingOffset}" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            <div id="spaceCoolingCountdown" class="text-[13px] font-black tabular-nums tracking-tight ${isDarkSp ? 'text-white' : 'text-slate-900'}">${coolTimerText}</div>
+            <div class="text-[8.5px] font-bold mt-0.5 ${isDarkSp ? 'text-purple-200/70' : 'text-slate-400'}">${activeWish ? (remCoolMs > 0 ? '冷靜倒計時' : '冷靜完成') : '隨時開啟'}</div>
+          </div>
+        </div>
+
+        <!-- Right Info & Emerald Saved Badge -->
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-base leading-none">⏳</span>
+            <span class="text-[14px] font-black tracking-tight ${isDarkSp ? 'text-white' : 'text-slate-900'}">48 小時心願冷靜室</span>
+          </div>
+          <div class="text-[11px] font-medium truncate ${isDarkSp ? 'text-purple-200/75' : 'text-slate-500'}">
+            ${activeWish ? `當前冷靜中 · ${activeWish.title || activeWish.name || '心願好物'}` : '想買先放進來冷靜 48h，忍住就省下'}
+          </div>
+          <div class="pt-0.5">
+            <span class="bm-cooling-saved-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
+              <span>💰</span>
+              <span>累計省下 ${formatMoney(savedWishBase, base)}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Add Wish Input Row -->
+      <div class="flex items-center gap-1.5 pt-1 border-t ${isDarkSp ? 'border-white/10' : 'border-pink-100/80'}">
+        <input id="spaceWishNameInput" type="text" maxlength="24" placeholder="想買什麼？（如：手沖咖啡機）" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDarkSp ? 'bg-white/6 border-white/12 text-white placeholder:text-purple-200/45' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
+        <input id="spaceWishAmtInput" type="number" min="1" step="10" placeholder="金額" class="w-20 px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDarkSp ? 'bg-white/6 border-white/12 text-white placeholder:text-purple-200/45' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
+        <button type="button" id="spaceWishAddBtn" class="tap-scale px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-white text-[11px] font-bold shrink-0 whitespace-nowrap shadow-xs">冷靜</button>
+      </div>
+
+      ${wishList.length ? `
+      <div class="space-y-2">
+        ${wishList.slice(0, 5).map(w => {
+          const hrsLeft = Math.max(0, Math.ceil((48 * 3600000 - (nowMs - (w.createdAt || nowMs))) / 3600000));
+          const wAmtBase = convertCurrency(w.amount || 0, w.currency || 'MOP', base);
+          return `
+          <div class="rounded-2xl px-3 py-2 flex items-center justify-between gap-2 ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-pink-50/40 border border-pink-100/80'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold truncate ${isDarkSp ? 'text-white' : 'text-slate-900'}">${w.title || w.name || '心願項目'}</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${hrsLeft > 0 ? (isDarkSp ? 'bg-purple-500/20 text-purple-200' : 'bg-purple-50 text-purple-600') : (isDarkSp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-50 text-emerald-600')}">${hrsLeft > 0 ? `剩 ${hrsLeft}h` : '冷靜完成'}</span>
+              </div>
+              <div class="text-[10px] tabular-nums mt-0.5 ${isDarkSp ? 'text-purple-200/65' : 'text-slate-400'}">${formatMoney(wAmtBase, base)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-space-wish-save="${w.id}" class="tap-scale px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold whitespace-nowrap transition">忍住省下</button>
+              <button type="button" data-space-wish-del="${w.id}" class="p-1 rounded-full text-slate-300 hover:text-rose-400 transition" title="移除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : `<div class="text-[10px] text-center py-1 ${isDarkSp ? 'text-purple-200/55' : 'text-slate-400'}">目前冷靜室空空的，遇到心動好物先放進來冷靜 48 小時吧 ✨</div>`}
+    </div>
+  </div>
+
+  <!-- Right / Main Column: 3D Hexagonal Crystal Achievement Hall + Weekly Quests -->
+  <div class="md:col-span-7 space-y-4 min-w-0">
+    <div class="bm-cooling-card p-4 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 px-0.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base leading-none">🏆</span>
+          <div>
+            <div class="text-[14px] font-black tracking-tight ${isDarkSp ? 'text-white' : 'text-slate-900'}">星願成就殿堂</div>
+            <div class="text-[10px] ${isDarkSp ? 'text-purple-200/65' : 'text-slate-400'}">點擊水晶徽章查看進度與${getMascotName()}專屬評語</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-extrabold tabular-nums shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-slate-500'}">已解鎖 ${unlocked}/${badges.length} ›</span>
+      </div>
+      ${badgeHallHtml}
+      <div class="rounded-2xl px-3.5 py-2.5 text-[10px] flex items-center justify-between gap-2 ${isDarkSp ? 'bg-white/5 border border-white/10 text-purple-100/80' : 'bg-pink-50/60 border border-pink-100/80 text-slate-600'}">
+        <span>${unlocked >= badges.length ? '👑 已全制霸所有水晶星願成就，你是真正的星月自由家！' : `✨ 再解鎖 ${badges.length - unlocked} 枚水晶徽章，即可達成全制霸榮譽稱號！`}</span>
+        <span class="font-extrabold tabular-nums shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}">${xpPct}%</span>
+      </div>
+    </div>
+
+    <!-- Weekly Quests Card -->
+    <div class="bm-cooling-card p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">📋 ${getMascotName()}本週小任務</div>
+          <div class="text-[10px] ${isDarkSp ? 'text-purple-200/65' : 'text-slate-400'}">完成 3 件日常小事，穩穩累積好習慣</div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${qDone === 3 ? (isDarkSp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-50 text-emerald-600') : (isDarkSp ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-50 text-pink-600')}">${qDone} / 3</span>
+      </div>
+      <div class="space-y-2">
+        ${quests.map(q => `
+        <div class="rounded-2xl px-3 py-2 border flex items-center justify-between gap-2 ${q.ok ? (isDarkSp ? 'bg-emerald-500/12 border-emerald-400/25' : 'bg-emerald-50/45 border-emerald-100') : (isDarkSp ? 'bg-white/5 border-white/10' : 'bg-pink-50/35 border-pink-100/80')}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${q.ok ? 'bg-emerald-500 text-white' : (isDarkSp ? 'bg-white/10 border border-white/20 text-purple-200' : 'bg-white border border-pink-200 text-slate-400')}">${q.ok ? '✓' : '·'}</span>
+            <span class="text-[11px] font-bold truncate ${isDarkSp ? 'text-purple-50' : (q.ok ? 'text-slate-700' : 'text-slate-800')}">${q.title}</span>
+          </div>
+          <span class="text-[10px] font-extrabold tabular-nums shrink-0 ${q.ok ? (isDarkSp ? 'text-emerald-300' : 'text-emerald-600') : (isDarkSp ? 'text-pink-300' : 'text-pink-500')}">${q.cur}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
 </div>
 `;
 return;
