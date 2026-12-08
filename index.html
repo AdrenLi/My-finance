@@ -676,11 +676,17 @@ pointer-events: none;
 
 /* === Prevent iOS Safari / WKWebView Auto-Zoom on Input Focus === */
 @media (max-width: 767px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.compact-pill-input),
   select:not(.compact-pill-select),
   textarea {
     font-size: 16px !important;
   }
+}
+.compact-pill-input {
+  font-size: 11px !important;
+  height: 2rem !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box;
 }
 .compact-pill-select {
   font-size: 11px !important;
@@ -691,6 +697,11 @@ pointer-events: none;
   box-sizing: border-box;
   -webkit-appearance: none;
   appearance: none;
+  background-color: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(244, 166, 200, 0.34);
+  color: #475569;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.55rem center;
@@ -698,33 +709,35 @@ pointer-events: none;
 }
 .phone-dark .compact-pill-select,
 body.dark-mode .compact-pill-select {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f3e8ff !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e9d5ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
 }
 .ledger-type-pills {
-  background-color: rgba(241, 245, 249, 0.92);
-  border: 1px solid rgba(226, 232, 240, 0.75);
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(244, 166, 200, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .ledger-type-pill {
   color: #64748b;
 }
 .ledger-type-pill.is-active {
-  background-color: #ffffff;
-  color: #1e293b;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  background: linear-gradient(135deg, rgba(252, 231, 243, 0.96) 0%, rgba(243, 232, 255, 0.92) 100%);
+  color: #be185d;
+  box-shadow: 0 2px 8px -3px rgba(236, 72, 153, 0.28);
 }
 .phone-dark .ledger-type-pills,
 body.dark-mode .ledger-type-pills {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 .phone-dark .ledger-type-pill,
 body.dark-mode .ledger-type-pill {
-  color: #e9d5ff !important;
+  color: #d8ccf0 !important;
   background-color: transparent !important;
 }
 .phone-dark .ledger-type-pill.is-active,
@@ -733,10 +746,17 @@ body.dark-mode .ledger-type-pill.is-active {
   color: #ffffff !important;
   box-shadow: 0 4px 12px -2px rgba(244, 114, 182, 0.48) !important;
 }
+.ledger-ctrl-btn {
+  background-color: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(244, 166, 200, 0.34);
+  color: #475569;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 .phone-dark .ledger-ctrl-btn,
 body.dark-mode .ledger-ctrl-btn {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f3e8ff !important;
 }
 .phone-dark .bg-red-50,
@@ -1086,29 +1106,98 @@ body.dark-mode .asset-capsule-tile::before,
 .phone-dark .asset-capsule-tile::before {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
 }
-.ledger-hero-card,
-.ledger-toolbar-card {
-  background: linear-gradient(180deg, rgba(255, 254, 252, 0.97) 0%, rgba(255, 249, 253, 0.94) 100%);
-  border: 1px solid rgba(251, 207, 232, 0.78);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px -10px rgba(244, 114, 182, 0.16);
+.ledger-hero-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 253, 0.94) 100%);
+  border: 1px solid rgba(244, 166, 200, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(251, 207, 232, 0.28), 0 18px 36px -18px rgba(157, 78, 128, 0.22);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
 }
 body.dark-mode .ledger-hero-card,
-body.dark-mode .ledger-toolbar-card,
-.phone-dark .ledger-hero-card,
-.phone-dark .ledger-toolbar-card {
-  background: linear-gradient(180deg, rgba(38, 24, 62, 0.86) 0%, rgba(27, 17, 46, 0.92) 100%) !important;
-  border-color: rgba(216, 180, 254, 0.22) !important;
-  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.2), 0 14px 32px -10px rgba(7, 3, 18, 0.64) !important;
+.phone-dark .ledger-hero-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.035) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 44px -18px rgba(3, 1, 10, 0.85) !important;
+}
+.ledger-weekly-strip,
+.ledger-surface-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 248, 252, 0.9) 100%);
+  border: 1px solid rgba(244, 166, 200, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 26px -16px rgba(157, 78, 128, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+body.dark-mode .ledger-weekly-strip,
+body.dark-mode .ledger-surface-card,
+.phone-dark .ledger-weekly-strip,
+.phone-dark .ledger-surface-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 32px -16px rgba(3, 1, 10, 0.78) !important;
+}
+.ledger-search-input {
+  background-color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(244, 166, 200, 0.34);
+  color: #334155;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 body.dark-mode .ledger-search-input,
 .phone-dark .ledger-search-input {
-  background-color: rgba(255, 255, 255, 0.09) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
   color: #fdf2f8 !important;
 }
 body.dark-mode .ledger-search-input::placeholder,
 .phone-dark .ledger-search-input::placeholder {
-  color: rgba(216, 180, 254, 0.6) !important;
+  color: rgba(216, 180, 254, 0.56) !important;
+}
+.ledger-inc-pill {
+  background: rgba(209, 250, 229, 0.82);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+body.dark-mode .ledger-inc-pill,
+.phone-dark .ledger-inc-pill {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+.ledger-exp-pill {
+  background: rgba(252, 231, 243, 0.88);
+  color: #be185d;
+  border: 1px solid rgba(244, 114, 182, 0.24);
+}
+body.dark-mode .ledger-exp-pill,
+.phone-dark .ledger-exp-pill {
+  background: rgba(244, 114, 182, 0.16) !important;
+  color: #f9a8d4 !important;
+  border-color: rgba(244, 114, 182, 0.3) !important;
+}
+.ledger-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 114, 182, 0.16), rgba(192, 132, 252, 0.12), transparent);
+}
+body.dark-mode .ledger-hairline,
+.phone-dark .ledger-hairline {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06), transparent) !important;
+}
+.ledger-tx-row {
+  border-bottom: 1px solid rgba(244, 166, 200, 0.18);
+}
+.ledger-tx-row:last-child {
+  border-bottom: none;
+}
+body.dark-mode .ledger-tx-row,
+.phone-dark .ledger-tx-row {
+  border-bottom-color: rgba(255, 255, 255, 0.075) !important;
+}
+body.dark-mode .bm-cat-icon-box,
+.phone-dark .bm-cat-icon-box {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 /* === Buckme 6.5 Stage 4: Portfolio & AI Glass Cards === */
 .ai-diagnosis-glass {
@@ -1571,7 +1660,7 @@ body.dark-mode .bm-crystal-btn.is-locked-btn .bm-crystal-title,
 </div>
 <div id="appScreenBody" class="flex-1 md:order-2 overflow-y-auto no-scrollbar px-4 md:px-6 pb-32 md:pb-16 space-y-4" style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);">
 </div>
-<div id="floatingQuickCapsule" class="hidden md:flex floating-capsule absolute right-4 bottom-4 z-10 items-center gap-1 bg-white/85 backdrop-blur-md border border-pink-200/70 rounded-full px-1.5 py-1 shadow-md">
+<div id="floatingQuickCapsule" class="hidden md:flex floating-capsule absolute right-4 bottom-4 z-10 items-center gap-1 bg-white/105 backdrop-blur-md border border-pink-200/70 rounded-full px-1.5 py-1 shadow-md">
 <button id="openAiAssistantTopBtn" type="button" class="w-7 h-7 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-600 flex items-center justify-center transition" title="AI 財務小幫手">
 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
 </button>
@@ -3834,41 +3923,41 @@ return { cashTotal, portfolioTotal, portfolioCost, portfolioPnL, totalAssets, to
 }
 function getBespokeCatIcon(cat, type) {
 const name = String(cat || '');
-const wrap = (bg, cls, svg) => `<div class="w-9 h-9 rounded-2xl border ${bg} ${cls} flex items-center justify-center shrink-0 shadow-xs">${svg}</div>`;
+const wrap = (bg, cls, svg) => `<div class="bm-cat-icon-box w-10 h-10 rounded-[14px] border ${bg} ${cls} flex items-center justify-center shrink-0 shadow-[0_6px_14px_-8px_rgba(157,78,128,0.28)]">${svg}</div>`;
 if (type === 'transfer' || /轉帳/.test(name)) {
-return wrap('bg-gradient-to-br from-indigo-50 to-purple-50 border-indigo-100', 'text-indigo-500',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>');
+return wrap('bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/90 border-indigo-100/90', 'text-indigo-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>');
 }
-if (/餐飲|咖啡|美食/.test(name)) {
-return wrap('bg-gradient-to-br from-rose-50 to-pink-50 border-pink-100', 'text-rose-500',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>');
+if (/餐飲|咖啡|美食|午|晚|早|茶|麵|飯/.test(name)) {
+return wrap('bg-gradient-to-br from-pink-50/95 via-white to-rose-50/90 border-pink-100/90', 'text-pink-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" fill="currentColor" fill-opacity="0.16"/><line x1="6" y1="2.5" x2="6" y2="4.5"/><line x1="10" y1="2.5" x2="10" y2="4.5"/><line x1="14" y1="2.5" x2="14" y2="4.5"/></svg>');
 }
-if (/購物|日常|血拼/.test(name)) {
-return wrap('bg-gradient-to-br from-pink-50 to-fuchsia-50 border-pink-100', 'text-pink-500',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>');
+if (/購物|日常|血拼|超市/.test(name)) {
+return wrap('bg-gradient-to-br from-purple-50/95 via-white to-fuchsia-50/90 border-purple-100/90', 'text-purple-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" fill="currentColor" fill-opacity="0.14"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>');
 }
 if (/交通|通勤|出行|巴士/.test(name)) {
-return wrap('bg-gradient-to-br from-sky-50 to-indigo-50 border-sky-100', 'text-sky-500',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/><path d="M7 17v3"/><path d="M17 17v3"/></svg>');
+return wrap('bg-gradient-to-br from-sky-50/95 via-white to-indigo-50/90 border-sky-100/90', 'text-sky-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="3" fill="currentColor" fill-opacity="0.14"/><path d="M4 11h16"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/><path d="M7 17v3"/><path d="M17 17v3"/></svg>');
 }
 if (/居住|帳單|房租|水電/.test(name)) {
-return wrap('bg-gradient-to-br from-amber-50 to-orange-50 border-amber-100', 'text-amber-500',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>');
+return wrap('bg-gradient-to-br from-amber-50/95 via-white to-orange-50/90 border-amber-100/90', 'text-amber-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" fill="currentColor" fill-opacity="0.14"/><path d="M9 21v-6h6v6"/></svg>');
 }
 if (/娛樂|休閒|旅遊/.test(name)) {
-return wrap('bg-gradient-to-br from-purple-50 to-pink-50 border-purple-100', 'text-purple-500',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>');
+return wrap('bg-gradient-to-br from-violet-50/95 via-white to-pink-50/90 border-violet-100/90', 'text-violet-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" fill-opacity="0.16"/></svg>');
 }
 if (/股息|投資/.test(name)) {
-return wrap('bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-100', 'text-emerald-600',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>');
+return wrap('bg-gradient-to-br from-emerald-50/95 via-white to-teal-50/90 border-emerald-100/90', 'text-emerald-500',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>');
 }
 if (/薪資|獎金|收入|雙糧|現金分享/.test(name) || type === 'income') {
-return wrap('bg-gradient-to-br from-emerald-50 to-amber-50 border-emerald-100', 'text-emerald-600',
-  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c0-1.1-1.1-2-2.5-2s-2.5.9-2.5 2 1.1 2 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2-2.5-.9-2.5-2"/><path d="M12 6v1.5M12 16.5V18"/></svg>');
+return wrap('bg-gradient-to-br from-emerald-50/95 via-white to-amber-50/90 border-emerald-100/90', 'text-emerald-600',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14"/><path d="M14.5 9.5c0-1.1-1.1-2-2.5-2s-2.5.9-2.5 2 1.1 2 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2-2.5-.9-2.5-2"/><path d="M12 6v1.5M12 16.5V18"/></svg>');
 }
-const fallbackBg = type === 'income' ? 'bg-emerald-50 border-emerald-100' : 'bg-pink-50/90 border-pink-100';
-return `<div class="w-9 h-9 rounded-2xl border ${fallbackBg} flex items-center justify-center shrink-0 text-base shadow-xs"><span>${getCategoryEmoji(cat, type)}</span></div>`;
+const fallbackBg = type === 'income' ? 'bg-gradient-to-br from-emerald-50 to-white border-emerald-100' : 'bg-gradient-to-br from-pink-50/95 to-white border-pink-100';
+return `<div class="bm-cat-icon-box w-10 h-10 rounded-[14px] border ${fallbackBg} flex items-center justify-center shrink-0 text-base shadow-[0_6px_14px_-8px_rgba(157,78,128,0.28)]"><span>${getCategoryEmoji(cat, type)}</span></div>`;
 }
 function getCategoryEmoji(cat, type) {
 if (type === 'transfer') return '🔄';
@@ -4089,7 +4178,7 @@ container.innerHTML = `
         <span class="bm-fire-pill text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 tabular-nums">年化 ${state.longTermReturn}%</span>
       </div>
 
-      <div class="grid grid-cols-6 gap-1 p-1 rounded-2xl text-[11px] ${isDarkLt ? 'bg-white/6 border border-white/10' : 'bg-pink-50/75 border border-pink-100/90'}">
+      <div class="grid grid-cols-6 gap-1 p-1 rounded-2xl text-[11px] ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-pink-50/75 border border-pink-100/90'}">
         ${[1, 3, 5, 10, 15, 20].map(y => `
         <button type="button" data-lt-years="${y}" class="py-1 rounded-xl font-bold transition ${years === y ? (isDarkLt ? 'bg-gradient-to-r from-pink-500/85 to-purple-500/85 text-white shadow-sm' : 'bg-white text-pink-600 shadow-xs') : (isDarkLt ? 'text-purple-200/70 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">${y}年</button>
         `).join('')}
@@ -4217,7 +4306,7 @@ container.innerHTML = `
           <input id="ltSeniorBonusToggle" type="checkbox" ${seniorBonusOn ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
         </label>
         ${seniorBonusOn ? `
-        <div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 ${isDarkLt ? 'bg-white/6 border border-white/12' : 'bg-amber-50/80 border border-amber-200/80'}">
+        <div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 ${isDarkLt ? 'bg-white/5 border border-white/15' : 'bg-amber-50/80 border border-amber-200/80'}">
           <span class="text-[10px] font-bold ${isDarkLt ? 'text-amber-200' : 'text-amber-800'}">每年敬老金 (MOP)</span>
           <div class="flex items-center gap-1.5">
             <input id="ltSeniorBonusAmt" type="number" min="0" step="500" value="${seniorBonusMop}" class="w-24 px-2 py-1 rounded-xl border text-xs font-extrabold tabular-nums text-right ${isDarkLt ? 'bg-white/10 border-white/15 text-white' : 'border-amber-200 bg-white text-slate-900'}" />
@@ -4843,9 +4932,9 @@ return `
 <span class="w-7 h-7 rounded-xl ${cardTheme.badge} flex items-center justify-center shrink-0 shadow-2xs">
 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h4"/><path d="M6 14h2"/><circle cx="17" cy="13" r="1.5"/></svg>
 </span>
-<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/85 border border-white text-slate-600 shadow-2xs whitespace-nowrap shrink-0">${flagMap[acc.currency] || ''} ${acc.currency}</span>
+<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/105 border border-white text-slate-600 shadow-2xs whitespace-nowrap shrink-0">${flagMap[acc.currency] || ''} ${acc.currency}</span>
 </div>
-<span class="text-[10px] font-bold ${cardTheme.accent} bg-white/80 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
+<span class="text-[10px] font-bold ${cardTheme.accent} bg-white/100 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
 </div>
 <div class="relative z-10">
 <div class="text-[11px] text-slate-500 font-bold truncate">${acc.bank ? `${acc.bank} · ` : ''}${acc.name}</div>
@@ -4935,6 +5024,7 @@ animateHeroNetWorthDisplay(netWorth, base);
 }
 function renderLedgerCalendar(container, prefixHtml = '') {
 const base = state.baseCurrency;
+const isDarkC = !!(state.theme && state.theme.darkMode);
 const activeYm = getActiveMonthKey();
 const [year, month] = activeYm.split('-').map(Number);
 const firstDay = new Date(year, month - 1, 1);
@@ -4992,12 +5082,18 @@ if (isZeroSpend && !hasInc) zeroSpendDays += 1;
 const highSpend = info && info.exp >= convertCurrency(500, 'MOP', base);
 
 const cellWrapCls = isSelected
-  ? 'bg-pink-50/85 ring-1 ring-pink-300 shadow-xs'
-  : (highSpend ? 'bg-rose-50/75 hover:bg-rose-100/60' : ((hasExp || hasInc) ? 'bg-[#fff9fb] hover:bg-pink-50/60' : 'bg-transparent hover:bg-pink-50/40'));
+  ? (isDarkC ? 'bg-pink-500/20 ring-1 ring-pink-400/60 shadow-xs' : 'bg-pink-50/90 ring-1 ring-pink-300 shadow-xs')
+  : (highSpend
+    ? (isDarkC ? 'bg-rose-500/14 hover:bg-rose-500/20' : 'bg-rose-50/75 hover:bg-rose-100/60')
+    : ((hasExp || hasInc)
+      ? (isDarkC ? 'bg-white/5 hover:bg-white/10' : 'bg-[#fff9fb] hover:bg-pink-50/60')
+      : (isDarkC ? 'bg-transparent hover:bg-white/5' : 'bg-transparent hover:bg-pink-50/40')));
 
 const dayNumCls = isSelected
-  ? 'w-5 h-5 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-xs flex items-center justify-center'
-  : (isToday ? 'w-5 h-5 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center' : 'h-5 flex items-center justify-center text-slate-700');
+  ? 'w-5 h-5 rounded-full bg-gradient-to-br from-pink-400 to-purple-500 text-white shadow-xs flex items-center justify-center'
+  : (isToday
+    ? (isDarkC ? 'w-5 h-5 rounded-full bg-pink-500/25 text-pink-200 flex items-center justify-center' : 'w-5 h-5 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center')
+    : (isDarkC ? 'h-5 flex items-center justify-center text-purple-100' : 'h-5 flex items-center justify-center text-slate-700'));
 
 cells.push(`
 <button type="button" data-cal-date="${iso}" class="tap-scale h-14 rounded-2xl py-1 px-0.5 flex flex-col items-center justify-between transition ${cellWrapCls}">
@@ -5021,34 +5117,35 @@ const dayItemsHtml = selInfo.items.length ? selInfo.items.map(tx => {
 const isExp = tx.type === 'expense';
 const isTrf = tx.type === 'transfer';
 const converted = convertTxAmount(tx, base);
-const iconBg = isTrf ? 'bg-indigo-50 border-indigo-100' : (isExp ? 'bg-pink-50/90 border-pink-100' : 'bg-emerald-50 border-emerald-100');
-const amtCls = isTrf ? 'text-indigo-600' : (isExp ? 'text-slate-900' : 'text-emerald-600');
+const amtCls = isTrf
+  ? (isDarkC ? 'text-indigo-300' : 'text-indigo-600')
+  : (isExp ? (isDarkC ? 'text-white' : 'text-[#2d1629]') : (isDarkC ? 'text-emerald-300' : 'text-emerald-600'));
 const sign = isTrf ? '' : (isExp ? '-' : '+');
 return `
-<div class="py-2.5 border-b border-pink-50 last:border-0 flex items-center justify-between gap-2">
+<div class="ledger-tx-row py-2.5 flex items-center justify-between gap-2">
 <button type="button" data-edit-tx="${tx.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
 ${getBespokeCatIcon(tx.category, tx.type)}
 <div class="min-w-0">
-<div class="text-xs font-bold text-slate-900 truncate">${tx.note || tx.category}</div>
-<div class="text-[10px] text-slate-400 truncate">${tx.category}${tx.methodLabel ? ` · ${tx.methodLabel}` : ''}</div>
+<div class="text-[13px] font-extrabold truncate ${isDarkC ? 'text-white' : 'text-[#2d1629]'}">${tx.note || tx.category}</div>
+<div class="text-[10px] truncate ${isDarkC ? 'text-purple-200/65' : 'text-slate-400'}">${tx.category}${tx.methodLabel ? ` · ${tx.methodLabel}` : ''}</div>
 </div>
 </button>
 <div class="flex items-center gap-1.5 shrink-0">
 <div class="text-right">
-<div class="text-xs font-extrabold tabular-nums ${amtCls}">${sign}${formatMoney(tx.amount, tx.currency)}</div>
-${tx.currency !== base ? `<div class="text-[9px] text-slate-400 tabular-nums">≈ ${formatMoney(converted, base)}</div>` : ''}
+<div class="text-[13px] font-black tabular-nums ${amtCls}">${sign}${formatMoney(tx.amount, tx.currency)}</div>
+${tx.currency !== base ? `<div class="text-[9px] tabular-nums ${isDarkC ? 'text-purple-200/55' : 'text-slate-400'}">≈ ${formatMoney(converted, base)}</div>` : ''}
 </div>
-<button type="button" data-delete-tx="${tx.id}" class="p-1 rounded-full text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition" title="刪除紀錄">
+<button type="button" data-delete-tx="${tx.id}" class="p-1 rounded-full transition ${isDarkC ? 'text-purple-200/40 hover:text-rose-400 hover:bg-rose-500/15' : 'text-slate-300 hover:text-rose-500 hover:bg-rose-50'}" title="刪除紀錄">
 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
 </button>
 </div>
 </div>
 `;
 }).join('') : `
-<div class="py-4 text-center space-y-1.5">
-<img src="${getMascotAvatarUrl()}" alt="${getMascotName()}" class="w-12 h-12 rounded-full mx-auto object-cover ring-2 ring-pink-200 shadow-xs" />
-<div class="text-xs font-extrabold text-slate-800">${selDate <= todayIso ? '🌟 星光守衛日達成！' : '這天尚未排定收支'}</div>
-<div class="text-[10px] text-slate-400">點右上角「+ 補記這天」即可快速補登</div>
+<div class="py-5 text-center space-y-1.5">
+<img src="${getMascotAvatarUrl()}" alt="${getMascotName()}" class="w-12 h-12 rounded-full mx-auto object-cover ring-2 ring-pink-200/70 shadow-xs" />
+<div class="text-xs font-extrabold ${isDarkC ? 'text-white' : 'text-slate-800'}">${selDate <= todayIso ? '🌟 星光守衛日達成！' : '這天尚未排定收支'}</div>
+<div class="text-[10px] ${isDarkC ? 'text-purple-200/65' : 'text-slate-400'}">點右上角「+ 補記這天」即可快速補登</div>
 </div>
 `;
 
@@ -5056,61 +5153,62 @@ container.innerHTML = `
 ${prefixHtml}
 <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
 <div class="md:col-span-7 space-y-4 min-w-0">
-<div class="v6-hero-glass relative overflow-hidden rounded-[26px] theme-hero-grad bg-gradient-to-br from-pink-500 via-rose-500 to-purple-600 text-white p-4 space-y-3"><div class="hero-starfield pointer-events-none absolute inset-0"></div>
+<div class="ledger-hero-card relative overflow-hidden rounded-[26px] p-4 space-y-3">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-1.5">
-<div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur border border-white/25 rounded-full px-2.5 py-1 text-xs font-extrabold">
-<button type="button" id="calPrevMonthBtn" class="px-1 hover:bg-white/20 rounded-full transition" title="上個月">‹</button>
+<div class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${isDarkC ? 'bg-white/10 border border-white/15 text-white' : 'bg-pink-50/85 border border-pink-100 text-slate-800'}">
+<button type="button" id="calPrevMonthBtn" class="px-1 hover:text-pink-400 transition" title="上個月">‹</button>
 <span class="tabular-nums px-1">${year} 年 ${month} 月</span>
-<button type="button" id="calNextMonthBtn" class="px-1 hover:bg-white/20 rounded-full transition" title="下個月">›</button>
+<button type="button" id="calNextMonthBtn" class="px-1 hover:text-pink-400 transition" title="下個月">›</button>
 </div>
-<button type="button" id="calTodayBtn" class="tap-scale px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[10px] font-bold text-white transition">今天</button>
+<button type="button" id="calTodayBtn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition ${isDarkC ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100' : 'bg-white border border-pink-100 text-slate-600 hover:bg-pink-50'}">今天</button>
 </div>
-<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/20 border border-white/25 whitespace-nowrap">${mInc - mExp >= 0 ? '✦ 本月盈餘中' : '✦ 留意開支節奏'}</span>
+<span class="text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${mNet >= 0 ? 'ledger-inc-pill' : 'ledger-exp-pill'}">${mInc - mExp >= 0 ? '✦ 本月盈餘中' : '✦ 留意開支節奏'}</span>
 </div>
-<div class="grid grid-cols-3 gap-2 text-center">
-<div class="rounded-2xl bg-white/15 backdrop-blur border border-white/15 py-2 px-1.5">
-<div class="text-[10px] text-white/80">本月收入</div>
-<div class="text-xs font-extrabold tabular-nums mt-0.5 truncate">+${formatMoney(mInc, base)}</div>
+<div>
+<div class="text-[11px] font-bold ${isDarkC ? 'text-purple-200/70' : 'text-slate-400'}">本月淨結餘 (${base})</div>
+<div class="text-[32px] font-black tabular-nums tracking-tight leading-tight whitespace-nowrap mt-0.5 ${mNet < 0 ? (isDarkC ? 'text-rose-300' : 'text-rose-600') : (isDarkC ? 'text-white' : 'text-[#2d1629]')}">${fmtSignedBase(mNet)}</div>
 </div>
-<div class="rounded-2xl bg-white/15 backdrop-blur border border-white/15 py-2 px-1.5">
-<div class="text-[10px] text-white/80">本月支出</div>
-<div class="text-xs font-extrabold tabular-nums mt-0.5 truncate">-${formatMoney(mExp, base)}</div>
+<div class="ledger-hairline w-full"></div>
+<div class="flex items-center gap-3 flex-wrap">
+<div class="inline-flex items-center gap-1.5">
+<span class="text-[11px] font-semibold ${isDarkC ? 'text-purple-200/70' : 'text-slate-500'}">收入</span>
+<span class="ledger-inc-pill px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums">+${formatMoney(mInc, base)}</span>
 </div>
-<div class="rounded-2xl bg-white/15 backdrop-blur border border-white/15 py-2 px-1.5">
-<div class="text-[10px] text-white/80">本月淨額</div>
-<div class="text-xs font-extrabold tabular-nums mt-0.5 truncate">${fmtSignedBase(mNet)}</div>
+<div class="inline-flex items-center gap-1.5">
+<span class="text-[11px] font-semibold ${isDarkC ? 'text-purple-200/70' : 'text-slate-500'}">支出</span>
+<span class="ledger-exp-pill px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums">-${formatMoney(mExp, base)}</span>
 </div>
 </div>
 </div>
 
-<div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-3.5 card-soft space-y-2">
-<div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 pb-1">
+<div class="ledger-surface-card rounded-[24px] p-3.5 space-y-2">
+<div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold pb-1 ${isDarkC ? 'text-purple-200/65' : 'text-slate-400'}">
 <span class="text-rose-400">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="text-rose-400">六</span>
 </div>
 <div class="grid grid-cols-7 gap-1">
 ${cells.join('')}
 </div>
-<div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px] text-slate-400 flex-wrap gap-1">
-<span class="font-semibold text-emerald-600">🌿 本月已累積 ${zeroSpendDays} 個零消費日</span>
+<div class="flex items-center justify-between pt-2 border-t ${isDarkC ? 'border-white/10 text-purple-200/70' : 'border-pink-100/70 text-slate-400'} text-[10px] flex-wrap gap-1">
+<span class="font-bold ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">🌿 本月已累積 ${zeroSpendDays} 個零消費日</span>
 <div class="flex items-center gap-2">
-<span class="inline-flex items-center gap-1 text-slate-500"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>零消費</span>
-<span class="inline-flex items-center gap-1 text-rose-500"><span class="w-2.5 h-2.5 rounded-md bg-rose-100 inline-block"></span>高額日</span>
+<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>零消費</span>
+<span class="inline-flex items-center gap-1 ${isDarkC ? 'text-rose-300' : 'text-rose-500'}"><span class="w-2.5 h-2.5 rounded-md ${isDarkC ? 'bg-rose-500/30' : 'bg-rose-100'} inline-block"></span>高額日</span>
 </div>
 </div>
 </div>
 
 </div>
 <div class="md:col-span-5 min-w-0 pb-10">
-<div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-4 card-soft space-y-2">
-<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+<div class="ledger-surface-card rounded-[24px] p-4 space-y-2">
+<div class="flex items-center justify-between gap-2 pb-2 border-b ${isDarkC ? 'border-white/10' : 'border-pink-100/70'}">
 <div>
-<div class="text-xs font-extrabold text-slate-900">${selDayLabel}</div>
-<div class="text-[10px] text-slate-400 tabular-nums mt-0.5">
-收入 +${formatMoney(selInfo.inc, base)} · 支出 -${formatMoney(selInfo.exp, base)} · 淨額 <span class="font-bold ${selNet >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${fmtSignedBase(selNet)}</span>
+<div class="text-xs font-extrabold ${isDarkC ? 'text-white' : 'text-[#2d1629]'}">${selDayLabel}</div>
+<div class="text-[10px] tabular-nums mt-0.5 ${isDarkC ? 'text-purple-200/65' : 'text-slate-400'}">
+收入 +${formatMoney(selInfo.inc, base)} · 支出 -${formatMoney(selInfo.exp, base)} · 淨額 <span class="font-bold ${selNet >= 0 ? (isDarkC ? 'text-emerald-300' : 'text-emerald-600') : (isDarkC ? 'text-rose-300' : 'text-rose-500')}">${fmtSignedBase(selNet)}</span>
 </div>
 </div>
-<button type="button" id="calAddForDayBtn" data-cal-add-date="${selDate}" class="tap-scale px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[10px] font-bold shadow-xs shrink-0">+ 補記這天</button>
+<button type="button" id="calAddForDayBtn" data-cal-add-date="${selDate}" class="bm-primary-pill tap-scale px-3 py-1.5 rounded-full text-white text-[10px] font-bold shadow-xs shrink-0">+ 補記這天</button>
 </div>
 <div>${dayItemsHtml}</div>
 </div>
@@ -5120,11 +5218,12 @@ ${cells.join('')}
 }
 
 function renderLedger(container) {
+const isDarkL = !!(state.theme && state.theme.darkMode);
 const subSeg = `
-<div class="v6-seg-bar grid grid-cols-3 gap-1 bg-pink-50/90 p-1 rounded-2xl border border-pink-100">
-<button type="button" data-ledger-subtab="tx" class="py-1.5 rounded-xl text-xs font-semibold transition ${state.ledgerSubTab === 'tx' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">收支明細</button>
-<button type="button" data-ledger-subtab="calendar" class="py-1.5 rounded-xl text-xs font-semibold transition ${state.ledgerSubTab === 'calendar' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">收支月曆</button>
-<button type="button" data-ledger-subtab="budget" class="py-1.5 rounded-xl text-xs font-semibold transition ${state.ledgerSubTab === 'budget' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">預算與訂閱</button>
+<div class="v6-seg-bar grid grid-cols-3 gap-1 p-1 rounded-2xl">
+<button type="button" data-ledger-subtab="tx" class="py-1.5 rounded-xl text-xs font-bold transition ${state.ledgerSubTab === 'tx' ? (isDarkL ? 'bg-white/15 text-white shadow-sm' : 'bg-white text-pink-600 shadow-sm') : (isDarkL ? 'text-purple-200/75 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">收支明細</button>
+<button type="button" data-ledger-subtab="calendar" class="py-1.5 rounded-xl text-xs font-bold transition ${state.ledgerSubTab === 'calendar' ? (isDarkL ? 'bg-white/15 text-white shadow-sm' : 'bg-white text-pink-600 shadow-sm') : (isDarkL ? 'text-purple-200/75 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">收支月曆</button>
+<button type="button" data-ledger-subtab="budget" class="py-1.5 rounded-xl text-xs font-bold transition ${state.ledgerSubTab === 'budget' ? (isDarkL ? 'bg-white/15 text-white shadow-sm' : 'bg-white text-pink-600 shadow-sm') : (isDarkL ? 'text-purple-200/75 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">預算與訂閱</button>
 </div>
 `;
 if (state.ledgerSubTab === 'calendar') {
@@ -5138,250 +5237,141 @@ return;
 const base = state.baseCurrency;
 const activeYm = getActiveMonthKey();
 const fmtSigned = (n) => `${n < 0 ? '-' : (n > 0 ? '+' : '')}${formatMoney(Math.abs(n), base)}`;
+const todayIso = getLocalIsoDate();
+const yestDate = new Date();
+yestDate.setDate(yestDate.getDate() - 1);
+const yestIso = getLocalIsoDate(yestDate);
 
 const monthBaseList = state.transactions.filter(tx => {
-if (!state.ledgerAllMonths && !(tx.date || '').startsWith(activeYm)) return false;
-return true;
+  if (!state.ledgerAllMonths && !(tx.date || '').startsWith(activeYm)) return false;
+  return true;
 });
 const catTotalsMap = {};
 let periodTotalExp = 0;
 monthBaseList.forEach(t => {
-if (t.type === 'expense') {
-const v = convertTxAmount(t, base);
-catTotalsMap[t.category] = (catTotalsMap[t.category] || 0) + v;
-periodTotalExp += v;
-}
+  if (t.type === 'expense') {
+    const v = convertTxAmount(t, base);
+    catTotalsMap[t.category] = (catTotalsMap[t.category] || 0) + v;
+    periodTotalExp += v;
+  }
 });
 const topCats = Object.entries(catTotalsMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
-const catColors = ['#DF94A6', '#A78BFA', '#F59E0B'];
+const catColors = ['#f472b6', '#a78bfa', '#38bdf8'];
 
 const filtered = monthBaseList.filter(tx => {
-if (state.ledgerFilterType !== 'all' && tx.type !== state.ledgerFilterType) return false;
-if (state.ledgerFilterCurrency !== 'all' && tx.currency !== state.ledgerFilterCurrency) return false;
-if (state.ledgerFilterCategory && tx.category !== state.ledgerFilterCategory) return false;
-if (state.ledgerFilterTag && tx.moodTag !== state.ledgerFilterTag) return false;
-if (state.ledgerSearch.trim()) {
-const q = state.ledgerSearch.trim().toLowerCase();
-const match = (tx.note || '').toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
-if (!match) return false;
-}
-return true;
+  if (state.ledgerFilterType !== 'all' && tx.type !== state.ledgerFilterType) return false;
+  if (state.ledgerFilterCurrency !== 'all' && tx.currency !== state.ledgerFilterCurrency) return false;
+  if (state.ledgerFilterCategory && tx.category !== state.ledgerFilterCategory) return false;
+  if (state.ledgerFilterTag && tx.moodTag !== state.ledgerFilterTag) return false;
+  if (state.ledgerSearch.trim()) {
+    const q = state.ledgerSearch.trim().toLowerCase();
+    const match = (tx.note || '').toLowerCase().includes(q) || tx.category.toLowerCase().includes(q) || (tx.methodLabel || '').toLowerCase().includes(q);
+    if (!match) return false;
+  }
+  return true;
 });
+
 let filtInc = 0, filtExp = 0;
 const groups = {};
 filtered.forEach(t => {
-const v = convertTxAmount(t, base);
-if (t.type === 'income') filtInc += v;
-else if (t.type === 'expense') filtExp += v;
-const dKey = t.date || '未知日期';
-if (!groups[dKey]) groups[dKey] = { items: [], net: 0, exp: 0 };
-groups[dKey].items.push(t);
-if (t.type === 'income') groups[dKey].net += v;
-else if (t.type === 'expense') { groups[dKey].net -= v; groups[dKey].exp += v; }
+  const v = convertTxAmount(t, base);
+  if (t.type === 'income') filtInc += v;
+  else if (t.type === 'expense') filtExp += v;
+  const dKey = t.date || '未知日期';
+  if (!groups[dKey]) groups[dKey] = { items: [], net: 0, exp: 0, inc: 0 };
+  groups[dKey].items.push(t);
+  if (t.type === 'income') { groups[dKey].net += v; groups[dKey].inc += v; }
+  else if (t.type === 'expense') { groups[dKey].net -= v; groups[dKey].exp += v; }
 });
 const filtNet = filtInc - filtExp;
 const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-const dayAvgExp = sortedDates.length > 0 ? Math.round(filtExp / sortedDates.length) : 0;
-const weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-function parseDayBadge(dStr) {
-const d = new Date(dStr + 'T00:00:00');
-if (isNaN(d.getTime())) return { dd: '--', wk: dStr, ym: '' };
-return { dd: String(d.getDate()).padStart(2, '0'), wk: weekNames[d.getDay()], ym: `${d.getMonth() + 1}月` };
-}
+const weekShort = ['日', '一', '二', '三', '四', '五', '六'];
+const formatDateGroupHeader = (dStr) => {
+  const d = new Date(dStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return dStr;
+  const prefix = dStr === todayIso ? '今天 ' : (dStr === yestIso ? '昨天 ' : '');
+  return `${prefix}${d.getMonth() + 1}月${d.getDate()}日 (${weekShort[d.getDay()]})`;
+};
 
 const renderTxRow = (tx) => {
-const isExp = tx.type === 'expense';
-const isTrf = tx.type === 'transfer';
-const converted = convertTxAmount(tx, base);
-const iconBg = isTrf ? 'bg-indigo-50 border-indigo-100' : (isExp ? 'bg-[#FFF5F7] border-pink-100/90' : 'bg-emerald-50 border-emerald-100');
-const amtCls = isTrf ? 'text-indigo-600' : (isExp ? 'text-slate-900' : 'text-emerald-600');
-const sign = isTrf ? '' : (isExp ? '-' : '+');
-return `
-<div class="py-2.5 px-3 flex items-center justify-between gap-2 hover:bg-pink-50/25 transition">
-<button type="button" data-edit-tx="${tx.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-${getBespokeCatIcon(tx.category, tx.type)}
-<div class="min-w-0">
-<div class="text-xs font-bold text-slate-900 truncate flex items-center gap-1">
-<span class="truncate">${tx.note || tx.category}</span>
-</div>
-<div class="flex items-center gap-1 mt-0.5 flex-wrap">
-<span class="text-[10px] text-slate-400 font-medium">${tx.category}</span>
-${tx.methodLabel ? `<span class="text-[10px] text-slate-300">·</span><span class="text-[10px] text-purple-600/80 font-medium">${tx.methodLabel}</span>` : ''}
-${tx.moodTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-600 font-bold">${tx.moodTag}</span>` : ''}${Number(tx.rebate) > 0 ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-bold">省 ${formatMoney(tx.rebate, tx.currency)}</span>` : ''}
-</div>
-</div>
-</button>
-<div class="flex items-center gap-1.5 shrink-0">
-<div class="text-right">
-<div class="text-xs font-extrabold tabular-nums ${amtCls}">${sign}${formatMoney(tx.amount, tx.currency)}</div>
-${tx.currency !== base ? `<div class="text-[9px] text-slate-400 tabular-nums">≈ ${formatMoney(converted, base)}${tx.lockedRates ? ' 🔒' : ''}</div>` : ''}
-</div>
-<button type="button" data-repeat-tx="${tx.id}" class="tap-scale px-1.5 py-0.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 text-[10px] font-bold transition" title="再記一筆相同紀錄">+1</button>
-<button type="button" data-delete-tx="${tx.id}" class="p-1 rounded-full text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition" title="刪除紀錄">
-<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-</button>
-</div>
-</div>
-`;
+  const isExp = tx.type === 'expense';
+  const isTrf = tx.type === 'transfer';
+  const converted = convertTxAmount(tx, base);
+  const amtCls = isTrf
+    ? (isDarkL ? 'text-indigo-300' : 'text-indigo-600')
+    : (isExp ? (isDarkL ? 'text-white' : 'text-[#2d1629]') : (isDarkL ? 'text-emerald-300' : 'text-emerald-600'));
+  const sign = isTrf ? '' : (isExp ? '-' : '+');
+  const subParts = [tx.category];
+  if (tx.methodLabel) subParts.push(tx.methodLabel);
+  if (tx.time) subParts.push(tx.time);
+  return `
+  <div class="ledger-tx-row py-3 px-1 flex items-center justify-between gap-2.5 transition">
+    <button type="button" data-edit-tx="${tx.id}" class="flex items-center gap-3 min-w-0 flex-1 text-left group">
+      ${getBespokeCatIcon(tx.category, tx.type)}
+      <div class="min-w-0 flex-1">
+        <div class="text-[13px] font-extrabold leading-snug truncate ${isDarkL ? 'text-white' : 'text-[#2d1629]'}">${tx.note || tx.category}</div>
+        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+          <span class="text-[11px] font-medium truncate ${isDarkL ? 'text-purple-200/65' : 'text-slate-400'}">${subParts.join(' · ')}</span>
+          ${tx.moodTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full font-bold ${isDarkL ? 'bg-purple-500/20 text-purple-200' : 'bg-purple-50 text-purple-600'}">${tx.moodTag}</span>` : ''}
+          ${Number(tx.rebate) > 0 ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full font-bold ${isDarkL ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-50 text-emerald-700'}">省 ${formatMoney(tx.rebate, tx.currency)}</span>` : ''}
+        </div>
+      </div>
+    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="text-right">
+        <div class="text-[14px] font-black tabular-nums tracking-tight ${amtCls}">${sign}${formatMoney(tx.amount, tx.currency)}</div>
+        ${tx.currency !== base ? `<div class="text-[9px] tabular-nums ${isDarkL ? 'text-purple-200/55' : 'text-slate-400'}">≈ ${formatMoney(converted, base)}${tx.lockedRates ? ' 🔒' : ''}</div>` : ''}
+      </div>
+      <div class="flex items-center gap-0.5 pl-0.5">
+        <button type="button" data-repeat-tx="${tx.id}" class="tap-scale px-1.5 py-0.5 rounded-full text-[9px] font-bold transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-pink-300' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}" title="再記一筆相同紀錄">+1</button>
+        <button type="button" data-delete-tx="${tx.id}" class="p-1 rounded-full transition ${isDarkL ? 'text-purple-200/40 hover:text-rose-400 hover:bg-rose-500/15' : 'text-slate-300 hover:text-rose-500 hover:bg-rose-50'}" title="刪除紀錄">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  `;
 };
 
 const isAmountSort = state.ledgerSort === 'amount';
 const listHtml = !filtered.length ? `
-<div class="text-center py-10 px-4 bg-[#FFFDF9] rounded-[22px] border border-dashed border-amber-200/90 space-y-2.5">
-<img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" />
-<div class="text-xs font-bold text-slate-700">這頁手帳還是空白的 ✨</div>
-<div class="text-[11px] text-slate-400">點上方「+ 記一筆」或清除篩選條件即可查看紀錄</div>
+<div class="ledger-surface-card text-center py-10 px-4 rounded-[24px] space-y-2.5">
+  <img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-200/70 shadow-xs" />
+  <div class="text-xs font-extrabold ${isDarkL ? 'text-white' : 'text-slate-700'}">這頁手帳還是空白的 ✨</div>
+  <div class="text-[11px] ${isDarkL ? 'text-purple-200/65' : 'text-slate-400'}">點上方「+ 記一筆」或清除篩選條件即可查看紀錄</div>
 </div>
 ` : (isAmountSort ? `
-<div class="bg-[#FFFDF9] rounded-[22px] border border-pink-100/80 overflow-hidden card-soft">
-<div class="px-3.5 py-2 border-b border-dashed border-pink-100 flex items-center justify-between text-[11px]">
-<span class="font-bold text-slate-700">🏆 依金額由高到低（${filtered.length} 筆）</span>
-<span class="text-[10px] text-slate-400">點任一筆可編輯</span>
-</div>
-<div class="divide-y divide-pink-50/80">${[...filtered].sort((a, b) => convertTxAmount(b, base) - convertTxAmount(a, base)).map(renderTxRow).join('')}</div>
+<div class="space-y-2 pb-4">
+  <div class="px-1 flex items-center justify-between text-[11px]">
+    <span class="font-extrabold ${isDarkL ? 'text-white' : 'text-[#2d1629]'}">🏆 依金額由高到低（${filtered.length} 筆）</span>
+    <span class="${isDarkL ? 'text-purple-200/60' : 'text-slate-400'}">點任一筆可編輯</span>
+  </div>
+  <div class="px-1">${[...filtered].sort((a, b) => convertTxAmount(b, base) - convertTxAmount(a, base)).map(renderTxRow).join('')}</div>
 </div>
 ` : `
-<div class="space-y-3 pb-4">
-${sortedDates.map(dKey => {
-const g = groups[dKey];
-const b = parseDayBadge(dKey);
-const dayNetPos = g.net >= 0;
-return `
-<div class="flex items-start gap-2.5">
-<div class="w-11 shrink-0 flex flex-col items-center pt-1">
-<div class="w-10 h-10 rounded-2xl bg-[#FFFDF9] border border-pink-200/70 shadow-xs flex flex-col items-center justify-center leading-none">
-<span class="text-sm font-extrabold text-slate-900 tabular-nums">${b.dd}</span>
-<span class="text-[9px] font-bold text-pink-500 mt-0.5">${b.wk}</span>
-</div>
-<div class="w-px flex-1 min-h-[16px] bg-gradient-to-b from-pink-200/80 to-transparent mt-1.5"></div>
-</div>
-<div class="flex-1 min-w-0 bg-[#FFFDF9] rounded-[20px] border border-pink-100/80 card-soft overflow-hidden">
-<div class="px-3 py-1.5 border-b border-dashed border-pink-100/80 flex items-center justify-between text-[10px]">
-<span class="font-semibold text-slate-400">${b.ym} · ${g.items.length} 筆</span>
-<span class="font-bold tabular-nums ${dayNetPos ? 'text-emerald-600' : 'text-rose-500'}">當日 ${fmtSigned(g.net)}</span>
-</div>
-<div class="divide-y divide-pink-50/70">${g.items.map(renderTxRow).join('')}</div>
-</div>
-</div>
-`;
-}).join('')}
+<div class="space-y-4 pb-6">
+  ${sortedDates.map(dKey => {
+    const g = groups[dKey];
+    const headerLabel = formatDateGroupHeader(dKey);
+    const daySummaryText = g.exp > 0 ? `支出 ${formatMoney(g.exp, base)}` : `收入 +${formatMoney(g.inc, base)}`;
+    return `
+    <div class="space-y-1">
+      <div class="px-1 flex items-center justify-between gap-2">
+        <span class="text-[12px] font-extrabold tracking-tight ${isDarkL ? 'text-purple-100' : 'text-[#3b2035]'}">${headerLabel}</span>
+        <span class="text-[11px] font-bold tabular-nums ${isDarkL ? 'text-purple-200/65' : 'text-slate-400'}">${daySummaryText}</span>
+      </div>
+      <div class="px-0.5">${g.items.map(renderTxRow).join('')}</div>
+    </div>
+    `;
+  }).join('')}
 </div>
 `);
 
 const cnyExp = filtered.filter(t => t.type === 'expense' && t.currency === 'CNY').reduce((s, t) => s + t.amount, 0);
 const mopToCny = ((state.rates?.CNY || 6.6612) / (state.rates?.MOP || 8.0982)).toFixed(3);
 const ymDisplay = activeYm.replace('-', ' / ');
-const otherPct = topCats.length ? Math.max(0, 100 - topCats.reduce((s, [, a]) => s + (periodTotalExp > 0 ? Math.round((a / periodTotalExp) * 100) : 0), 0)) : 0;
 
-container.innerHTML = `
-${subSeg}
-<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-5 min-w-0">
-<div class="ledger-hero-card relative rounded-[24px] p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-1.5">
-<div class="inline-flex items-center gap-1 bg-amber-50/90 border border-amber-200/70 text-slate-800 rounded-full px-2 py-0.5 text-xs font-extrabold">
-<button type="button" id="ledgerPrevMonthBtn" class="px-1 hover:text-pink-600 transition" title="上個月">‹</button>
-<span class="tabular-nums tracking-wider px-1">${state.ledgerAllMonths ? '全部月份' : ymDisplay}</span>
-<button type="button" id="ledgerNextMonthBtn" class="px-1 hover:text-pink-600 transition" title="下個月">›</button>
-</div>
-<button type="button" id="ledgerAllMonthsBtn" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${state.ledgerAllMonths ? 'bg-gradient-to-r from-pink-400 to-rose-400 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">${state.ledgerAllMonths ? '看單月' : '全部'}</button>
-</div>
-<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${filtNet >= 0 ? 'bg-emerald-50/75 border-emerald-200 text-emerald-700' : 'bg-rose-50/75 border-rose-200 text-rose-600'}">${filtNet >= 0 ? '✦ 盈餘手帳' : '✦ 節流提醒'} · ${filtered.length} 筆</span>
-</div>
-
-<div class="flex items-end justify-between gap-3 pb-1">
-<div>
-<div class="text-[10px] font-semibold text-slate-400 tracking-wide">期間淨結餘 (${base})</div>
-<div class="text-[28px] leading-tight font-extrabold tabular-nums tracking-tight mt-0.5 ${filtNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">${fmtSigned(filtNet)}</div>
-</div>
-<div class="text-right space-y-0.5 text-[11px] tabular-nums">
-<div class="font-bold text-emerald-600">收 +${formatMoney(filtInc, base)}</div>
-<div class="font-bold text-rose-500">支 -${formatMoney(filtExp, base)}</div>
-<div class="text-[10px] text-slate-400">日均 ${formatMoney(dayAvgExp, base)}</div>
-</div>
-</div>
-
-${topCats.length ? `
-<div class="space-y-2">
-<div class="h-2 rounded-full bg-slate-100 overflow-hidden flex gap-0.5">
-${topCats.map(([cat, amt], i) => {
-const pct = periodTotalExp > 0 ? Math.max(4, Math.round((amt / periodTotalExp) * 100)) : 0;
-return `<div class="h-full rounded-full transition-all" style="width:${pct}%;background:${catColors[i % catColors.length]}"></div>`;
-}).join('')}
-${otherPct > 0 ? `<div class="h-full rounded-full bg-slate-200" style="width:${otherPct}%"></div>` : ''}
-</div>
-<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-${topCats.map(([cat, amt], i) => {
-const pct = periodTotalExp > 0 ? Math.round((amt / periodTotalExp) * 100) : 0;
-const activeCat = state.ledgerFilterCategory === cat;
-return `<button type="button" data-ledger-cat="${activeCat ? '' : cat}" class="tap-scale shrink-0 px-2.5 py-1 rounded-full border text-[10px] font-bold flex items-center gap-1 transition ${activeCat ? 'bg-pink-500 border-pink-500 text-white' : 'bg-white border-pink-100 text-slate-700 hover:bg-pink-50/60'}">
-<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeCat ? '#fff' : catColors[i % catColors.length]}"></span>
-<span>${cat}</span>
-<span class="tabular-nums opacity-75">${pct}%</span>
-</button>`;
-}).join('')}
-${state.ledgerFilterCategory ? `<button type="button" data-ledger-cat="" class="shrink-0 text-[10px] font-bold text-pink-600 px-1.5">清除 ✕</button>` : ''}
-</div>
-</div>
-` : ''}
-
-<div class="pt-2 border-t border-dashed border-amber-200/80 flex items-center justify-between gap-2 text-[10px] text-slate-500 flex-wrap">
-<span class="truncate">🇲🇴↔🇨🇳 北上 <b>${formatMoney(cnyExp, 'CNY')}</b> <span class="text-slate-400">· 1 MOP ≈ ${mopToCny} CNY</span></span>
-<div class="flex items-center gap-1.5 shrink-0">
-<label for="importCsvInput" class="tap-scale px-2 py-0.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold flex items-center gap-1 cursor-pointer transition" title="匯入銀行 CSV">
-<i data-lucide="file-spreadsheet" class="w-3 h-3"></i><span>匯入</span>
-<input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
-</label>
-<button type="button" id="exportLedgerCsvBtn" class="tap-scale px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold flex items-center gap-1 transition" title="匯出 Excel CSV">
-<i data-lucide="download" class="w-3 h-3"></i><span>匯出</span>
-</button>
-</div>
-</div>
-</div>
-
-<div class="ledger-toolbar-card rounded-[22px] p-3.5 card-soft space-y-2.5">
-<div class="flex items-center gap-2">
-<input id="ledgerSearchInput" type="text" value="${state.ledgerSearch}" placeholder="搜尋備註、商店或分類..." class="ledger-search-input flex-1 min-w-0 h-9 px-3.5 rounded-full border border-pink-100 bg-[#FFFDF9] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
-<button type="button" id="ledgerAddBtn" class="bm-primary-pill tap-scale h-9 px-4 rounded-full text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
-<i data-lucide="plus" class="w-3.5 h-3.5"></i><span>記一筆</span>
-</button>
-</div>
-<div class="flex items-center justify-between gap-2 flex-wrap">
-<div class="ledger-type-pills h-8 inline-flex items-center rounded-full p-0.5 text-[11px]">
-${['all:全部', 'expense:支出', 'income:收入', 'transfer:轉帳'].map(item => {
-const [val, label] = item.split(':');
-const active = state.ledgerFilterType === val;
-return `<button type="button" data-filter-type="${val}" class="ledger-type-pill tap-scale px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition ${active ? 'is-active' : ''}">${label}</button>`;
-}).join('')}
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="ledgerSortBtn" class="ledger-ctrl-btn tap-scale h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] leading-none font-bold text-slate-600 inline-flex items-center justify-center whitespace-nowrap transition">${isAmountSort ? '💰 金額高→低' : '🕒 最新優先'}</button>
-<select id="ledgerCurrencySelect" class="compact-pill-select h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] leading-none font-bold text-slate-700 align-middle">
-<option value="all" ${state.ledgerFilterCurrency === 'all' ? 'selected' : ''}>全部幣別</option>
-<option value="MOP" ${state.ledgerFilterCurrency === 'MOP' ? 'selected' : ''}>MOP</option>
-<option value="HKD" ${state.ledgerFilterCurrency === 'HKD' ? 'selected' : ''}>HKD</option>
-<option value="USD" ${state.ledgerFilterCurrency === 'USD' ? 'selected' : ''}>USD</option>
-<option value="CNY" ${state.ledgerFilterCurrency === 'CNY' ? 'selected' : ''}>CNY</option>
-</select>
-</div>
-</div>
-
-${(() => {
-const allTags = [...new Set((state.transactions || []).map(t => t.moodTag).filter(Boolean))];
-if (!allTags.length && !state.ledgerFilterTag) return '';
-const activeTag = state.ledgerFilterTag || '';
-return `
-<div class="pt-1.5 border-t border-pink-50 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-<span class="text-[9px] font-bold text-slate-400 shrink-0">專案標籤</span>
-<button type="button" data-ledger-tag="" class="tap-scale shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold transition ${!activeTag ? 'bg-purple-500 text-white' : 'bg-purple-50 text-purple-600'}">全部</button>
-${allTags.map(tg => `<button type="button" data-ledger-tag="${tg}" class="tap-scale shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold transition ${activeTag === tg ? 'bg-purple-500 text-white' : 'bg-purple-50 text-purple-600 hover:bg-purple-100'}">${tg}</button>`).join('')}
-</div>
-${activeTag ? `<div class="rounded-xl bg-purple-50/60 border border-purple-100 px-3 py-1.5 flex items-center justify-between text-[10px]"><span class="font-bold text-purple-700">🏷️ ${activeTag} · 共 ${filtered.length} 筆</span><span class="font-extrabold text-slate-900 tabular-nums">總計 -${formatMoney(filtExp, base)}</span></div>` : ''}`;
-})()}
-</div>
-
-${(() => {
+// Weekly Buckie Review calculations (preserved for weekly poster card)
 const nowD = new Date();
 const dayMs = 86400000;
 const todayMid = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
@@ -5389,71 +5379,179 @@ let thisWeekExp = 0, lastWeekExp = 0, thisWeekCount = 0;
 const activeDays = new Set();
 let maxTx = null, maxTxVal = 0;
 (state.transactions || []).forEach(tx => {
-if (tx.type !== 'expense' || !tx.date) return;
-const tMs = new Date(tx.date + 'T00:00:00').getTime();
-if (isNaN(tMs)) return;
-const diffD = Math.floor((todayMid - tMs) / dayMs);
-const v = convertTxAmount(tx, base);
-if (diffD >= 0 && diffD < 7) {
-thisWeekExp += v;
-thisWeekCount += 1;
-activeDays.add(tx.date);
-if (v > maxTxVal) { maxTxVal = v; maxTx = tx; }
-} else if (diffD >= 7 && diffD < 14) {
-lastWeekExp += v;
-}
+  if (tx.type !== 'expense' || !tx.date) return;
+  const tMs = new Date(tx.date + 'T00:00:00').getTime();
+  if (isNaN(tMs)) return;
+  const diffD = Math.floor((todayMid - tMs) / dayMs);
+  const v = convertTxAmount(tx, base);
+  if (diffD >= 0 && diffD < 7) {
+    thisWeekExp += v;
+    thisWeekCount += 1;
+    activeDays.add(tx.date);
+    if (v > maxTxVal) { maxTxVal = v; maxTx = tx; }
+  } else if (diffD >= 7 && diffD < 14) {
+    lastWeekExp += v;
+  }
 });
 const zeroDays = Math.max(0, 7 - activeDays.size);
 const deltaPct = lastWeekExp > 0 ? Math.round(((thisWeekExp - lastWeekExp) / lastWeekExp) * 100) : 0;
+const weekSavedBase = Math.max(0, lastWeekExp - thisWeekExp);
+const monthRebateSaved = monthBaseList.reduce((s, t) => s + convertCurrency(Number(t.rebate) || 0, t.currency || 'MOP', base), 0);
+const badgeSavedVal = weekSavedBase > 0 ? weekSavedBase : monthRebateSaved;
 const deltaText = lastWeekExp > 0
   ? (deltaPct <= 0 ? `較上週省下 ${Math.abs(deltaPct)}%` : `較上週增加 +${deltaPct}%`)
   : (thisWeekCount > 0 ? `近 7 日共記帳 ${thisWeekCount} 筆` : '本週還沒有消費紀錄');
+const headlineInsight = weekSavedBase > 0
+  ? `本月精明省錢！近 7 日支出比上週減少`
+  : (zeroDays >= 3 ? `星光守衛表現超棒 · 本週 ${zeroDays} 天零消費` : `${getMascotName()}每週復盤 · ${deltaText}`);
 const quote = thisWeekCount === 0
   ? '新的一週剛開始，用一句話秒記輕鬆維持好習慣吧！'
   : (zeroDays >= 3 ? `太棒了！這週有 ${zeroDays} 天零消費，荷包君超開心。` : (deltaPct <= 0 ? '本週花費比上週更克制，穩穩往目標前進中！' : `本週最高消費是「${maxTx ? (maxTx.note || maxTx.category) : ''}」，下週稍微放慢就好。`));
 window.__buckieWeeklyStats = {
-rangeLabel: '近 7 日復盤',
-nickName: (state.theme && state.theme.nickname) || '雄力',
-thisWeekStr: formatMoney(thisWeekExp, base),
-deltaPct,
-deltaText,
-zeroDays,
-txCount: thisWeekCount,
-maxTxLabel: maxTx ? `${(maxTx.note || maxTx.category).slice(0, 10)} · ${formatMoney(maxTxVal, base)}` : '尚無消費',
-quote
+  rangeLabel: '近 7 日復盤',
+  nickName: (state.theme && state.theme.nickname) || '雄力',
+  thisWeekStr: formatMoney(thisWeekExp, base),
+  deltaPct,
+  deltaText,
+  zeroDays,
+  txCount: thisWeekCount,
+  maxTxLabel: maxTx ? `${(maxTx.note || maxTx.category).slice(0, 10)} · ${formatMoney(maxTxVal, base)}` : '尚無消費',
+  quote
 };
-return `
-<div class="bg-white/95 rounded-[20px] border border-pink-100/90 p-3.5 card-soft space-y-2.5">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-2 min-w-0">
-<img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-8 h-8 rounded-full object-cover ring-1 ring-pink-200 shrink-0" />
-<div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">${getMascotName()}每週復盤</div>
-<div class="text-[10px] ${deltaPct <= 0 ? 'text-emerald-600' : 'text-rose-500'} font-semibold">${deltaText}</div>
-</div>
-</div>
-<button type="button" id="exportWeeklyReportCardBtn" class="tap-scale px-2.5 py-1 rounded-full bg-gradient-to-r from-pink-400 to-purple-400 text-white text-[10px] font-bold shrink-0 whitespace-nowrap shadow-xs">匯出週報圖卡</button>
-</div>
-<div class="grid grid-cols-3 gap-1.5 text-center">
-<div class="rounded-xl bg-pink-50/50 border border-pink-100/70 py-1.5 px-1">
-<div class="text-[9px] text-slate-400">近7日支出</div>
-<div class="text-[11px] font-extrabold text-slate-900 tabular-nums truncate">${formatMoney(thisWeekExp, base)}</div>
-</div>
-<div class="rounded-xl bg-emerald-50/50 border border-emerald-100/70 py-1.5 px-1">
-<div class="text-[9px] text-slate-400">零消費天數</div>
-<div class="text-[11px] font-extrabold text-emerald-600 tabular-nums">${zeroDays} / 7 天</div>
-</div>
-<div class="rounded-xl bg-purple-50/50 border border-purple-100/70 py-1.5 px-1">
-<div class="text-[9px] text-slate-400">最大單筆</div>
-<div class="text-[11px] font-extrabold text-slate-900 tabular-nums truncate">${maxTx ? formatMoney(maxTxVal, base) : '-'}</div>
-</div>
-</div>
-<div class="text-[10px] text-slate-500 leading-relaxed">${quote}</div>
-</div>`;
-})()}
 
-</div>
-<div class="md:col-span-7 min-w-0">${listHtml}</div>
+const allTags = [...new Set((state.transactions || []).map(t => t.moodTag).filter(Boolean))];
+const activeTag = state.ledgerFilterTag || '';
+
+container.innerHTML = `
+${subSeg}
+<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+  <div class="md:col-span-5 space-y-3.5 min-w-0">
+    <!-- 1. De-noised Net Balance Hero Card -->
+    <div class="ledger-hero-card rounded-[26px] p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1.5 text-[12px] font-bold ${isDarkL ? 'text-purple-200/80' : 'text-slate-500'}">
+          <span class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.7)]"></span>
+          <span>${state.ledgerAllMonths ? '期間淨結餘' : '本月淨結餘'} (${base})</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${isDarkL ? 'bg-white/10 border border-white/15 text-purple-100' : 'bg-pink-50/80 border border-pink-100/90 text-slate-700'}">
+            <button type="button" id="ledgerPrevMonthBtn" class="px-1 hover:text-pink-400 transition" title="上個月">‹</button>
+            <span class="tabular-nums px-0.5">${state.ledgerAllMonths ? '全部' : ymDisplay}</span>
+            <button type="button" id="ledgerNextMonthBtn" class="px-1 hover:text-pink-400 transition" title="下個月">›</button>
+          </div>
+          <button type="button" id="ledgerAllMonthsBtn" class="px-2 py-0.5 rounded-full text-[10px] font-bold transition ${state.ledgerAllMonths ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white' : (isDarkL ? 'bg-white/10 text-purple-200/80 hover:bg-white/15' : 'bg-slate-100 text-slate-500 hover:bg-slate-200')}">${state.ledgerAllMonths ? '單月' : '全部'}</button>
+        </div>
+      </div>
+
+      <!-- Giant High-Contrast Tabular Net Amount -->
+      <div class="pt-0.5">
+        <div class="text-[36px] leading-none font-black tabular-nums tracking-tight ${filtNet < 0 ? (isDarkL ? 'text-rose-300' : 'text-rose-600') : (isDarkL ? 'text-white' : 'text-[#2d1629]')}">${fmtSigned(filtNet)}</div>
+      </div>
+
+      <!-- Single Crisp Hairline Divider -->
+      <div class="ledger-hairline w-full"></div>
+
+      <!-- Clean Side-by-Side Income & Expense Soft Pills -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="inline-flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold ${isDarkL ? 'text-purple-200/70' : 'text-slate-500'}">收入</span>
+            <span class="ledger-inc-pill px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums">+${formatMoney(filtInc, base)}</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold ${isDarkL ? 'text-purple-200/70' : 'text-slate-500'}">支出</span>
+            <span class="ledger-exp-pill px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums">-${formatMoney(filtExp, base)}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <label for="importCsvInput" class="tap-scale px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-purple-200 border border-white/15' : 'bg-purple-50/90 hover:bg-purple-100 text-purple-700'}" title="匯入銀行 CSV">
+            <i data-lucide="file-spreadsheet" class="w-3 h-3"></i><span>匯入</span>
+            <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+          <button type="button" id="exportLedgerCsvBtn" class="tap-scale px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-emerald-300 border border-white/15' : 'bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700'}" title="匯出 Excel CSV">
+            <i data-lucide="download" class="w-3 h-3"></i><span>匯出</span>
+          </button>
+        </div>
+      </div>
+
+      ${cnyExp > 0 ? `
+      <div class="text-[10px] ${isDarkL ? 'text-purple-200/60' : 'text-slate-400'} tabular-nums">
+        🇲🇴↔🇨🇳 北上消費 <b class="${isDarkL ? 'text-purple-100' : 'text-slate-600'}">${formatMoney(cnyExp, 'CNY')}</b> · 1 MOP ≈ ${mopToCny} CNY
+      </div>` : ''}
+    </div>
+
+    <!-- 2. Unified h-8 Frosted Glass Search & Filter Row -->
+    <div class="space-y-2">
+      <div class="flex items-center gap-1.5">
+        <div class="relative flex-1 min-w-0">
+          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${isDarkL ? 'text-purple-200/55' : 'text-slate-400'}"></i>
+          <input id="ledgerSearchInput" type="text" value="${state.ledgerSearch}" placeholder="搜尋交易及類別..." class="ledger-search-input compact-pill-input w-full h-8 pl-8 pr-3 rounded-full text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-pink-300/70" />
+        </div>
+        <button type="button" id="ledgerAddBtn" class="bm-primary-pill tap-scale h-8 px-3.5 rounded-full text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>記一筆</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-1.5 flex-wrap">
+        <div class="ledger-type-pills h-8 inline-flex items-center rounded-full p-0.5 text-[11px]">
+          ${['all:全部', 'expense:支出', 'income:收入', 'transfer:轉帳'].map(item => {
+            const [val, label] = item.split(':');
+            const active = state.ledgerFilterType === val;
+            return `<button type="button" data-filter-type="${val}" class="ledger-type-pill tap-scale px-2.5 h-7 inline-flex items-center justify-center rounded-full font-bold whitespace-nowrap transition ${active ? 'is-active' : ''}">${label}</button>`;
+          }).join('')}
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="ledgerSortBtn" class="ledger-ctrl-btn tap-scale h-8 px-2.5 rounded-full text-[11px] leading-none font-bold inline-flex items-center justify-center whitespace-nowrap transition">${isAmountSort ? '金額高→低' : '最新優先'}</button>
+          <select id="ledgerCurrencySelect" class="compact-pill-select h-8 px-2.5 rounded-full text-[11px] leading-none font-bold align-middle">
+            <option value="all" ${state.ledgerFilterCurrency === 'all' ? 'selected' : ''}>全部幣別</option>
+            <option value="MOP" ${state.ledgerFilterCurrency === 'MOP' ? 'selected' : ''}>MOP</option>
+            <option value="HKD" ${state.ledgerFilterCurrency === 'HKD' ? 'selected' : ''}>HKD</option>
+            <option value="USD" ${state.ledgerFilterCurrency === 'USD' ? 'selected' : ''}>USD</option>
+            <option value="CNY" ${state.ledgerFilterCurrency === 'CNY' ? 'selected' : ''}>CNY</option>
+          </select>
+        </div>
+      </div>
+
+      ${(topCats.length || allTags.length || activeTag) ? `
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        ${topCats.map(([cat, amt], i) => {
+          const pct = periodTotalExp > 0 ? Math.round((amt / periodTotalExp) * 100) : 0;
+          const activeCat = state.ledgerFilterCategory === cat;
+          return `<button type="button" data-ledger-cat="${activeCat ? '' : cat}" class="tap-scale shrink-0 h-7 px-2.5 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 transition ${activeCat ? 'bg-gradient-to-r from-pink-400 to-purple-400 border-transparent text-white shadow-xs' : (isDarkL ? 'bg-white/5 border-white/15 text-purple-100 hover:bg-white/10' : 'bg-white/105 border-pink-100 text-slate-600 hover:bg-pink-50/70')}">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeCat ? '#fff' : catColors[i % catColors.length]}"></span>
+            <span>${cat}</span>
+            <span class="tabular-nums opacity-70">${pct}%</span>
+          </button>`;
+        }).join('')}
+        ${state.ledgerFilterCategory ? `<button type="button" data-ledger-cat="" class="shrink-0 text-[10px] font-bold text-pink-500 px-1.5">清除 ✕</button>` : ''}
+        ${allTags.map(tg => `<button type="button" data-ledger-tag="${activeTag === tg ? '' : tg}" class="tap-scale shrink-0 h-7 px-2.5 rounded-full text-[10px] font-bold border transition ${activeTag === tg ? 'bg-purple-500 border-purple-500 text-white' : (isDarkL ? 'bg-purple-500/15 border-purple-400/25 text-purple-200' : 'bg-purple-50/90 border-purple-100 text-purple-600')}">#${tg}</button>`).join('')}
+      </div>
+      ` : ''}
+      ${activeTag ? `<div class="rounded-2xl px-3 py-1.5 flex items-center justify-between text-[10px] ${isDarkL ? 'bg-purple-500/15 border border-purple-400/25 text-purple-100' : 'bg-purple-50/70 border border-purple-100 text-purple-700'}"><span class="font-bold">🏷️ ${activeTag} · 共 ${filtered.length} 筆</span><span class="font-extrabold tabular-nums">支出 -${formatMoney(filtExp, base)}</span></div>` : ''}
+    </div>
+
+    <!-- 3. Slimmed-Down Buckie Weekly Review Horizontal Frosted Strip -->
+    <div class="ledger-weekly-strip rounded-[22px] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <img src="${getMascotAvatarUrl()}" alt="${getMascotName()}" class="w-10 h-10 rounded-full object-cover shrink-0 ${isDarkL ? 'ring-2 ring-pink-400/40' : 'ring-2 ring-pink-100 shadow-xs'}" />
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="text-[12px] font-extrabold leading-tight truncate ${isDarkL ? 'text-white' : 'text-[#2d1629]'}">${headlineInsight}</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${badgeSavedVal > 0
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold tabular-nums shadow-xs">省 ${formatMoney(badgeSavedVal, base)}</span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${isDarkL ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-500 text-white'}">零消費 ${zeroDays} 天</span>`}
+            <span class="text-[10px] font-medium tabular-nums truncate ${isDarkL ? 'text-purple-200/65' : 'text-slate-400'}">近7日 ${formatMoney(thisWeekExp, base)}</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="exportWeeklyReportCardBtn" class="tap-scale h-7 px-2.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap inline-flex items-center gap-1 transition ${isDarkL ? 'bg-white/10 hover:bg-white/20 text-pink-200 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-100'}">
+        <span>週報圖卡</span><span class="opacity-70">›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Magazine-Style Grouped Transaction List -->
+  <div class="md:col-span-7 min-w-0">${listHtml}</div>
 </div>
 `;
 }
@@ -5517,7 +5615,7 @@ const view = ['control', 'cashflow', 'reports'].includes(state.budgetSubView) ? 
 const showBudgetEditor = !!state.budgetEditOpen || budgetLimit <= 0;
 
 const heroHtml = `
-<div class="budget-hero-card rounded-[26px] p-4 card-soft flex items-center gap-4">
+<div class="ledger-hero-card rounded-[26px] p-4 flex items-center gap-4">
 <div class="relative w-[76px] h-[76px] shrink-0 flex items-center justify-center">
 <svg class="w-[76px] h-[76px] -rotate-90" viewBox="0 0 72 72">
 <defs>
@@ -5526,39 +5624,39 @@ const heroHtml = `
 <stop offset="100%" stop-color="#a78bfa"/>
 </linearGradient>
 </defs>
-<circle cx="36" cy="36" r="30" fill="none" stroke="${isDark ? 'rgba(216,180,254,0.16)' : 'rgba(244,114,182,0.16)'}" stroke-width="6.5"/>
+<circle cx="36" cy="36" r="30" fill="none" stroke="${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(244,114,182,0.16)'}" stroke-width="6.5"/>
 <circle cx="36" cy="36" r="30" fill="none" stroke="url(#healthRingGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"/>
 </svg>
 <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
-<span class="text-xl font-extrabold text-slate-900 tabular-nums">${healthScore === null ? '--' : healthScore}</span>
-<span class="text-[9px] font-bold text-slate-400 mt-0.5">健康分</span>
+<span class="text-xl font-black tabular-nums ${isDark ? 'text-white' : 'text-[#2d1629]'}">${healthScore === null ? '--' : healthScore}</span>
+<span class="text-[9px] font-bold mt-0.5 ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">健康分</span>
 </div>
 </div>
 <div class="flex-1 min-w-0 space-y-2">
 <div class="flex items-center justify-between gap-2">
-<span class="text-xs font-extrabold text-slate-900">本月財務體檢</span>
+<span class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-[#2d1629]'}">本月財務體檢</span>
 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${healthTone}">${healthLabel}</span>
 </div>
 <div class="grid grid-cols-2 gap-2">
-<div class="rounded-2xl bg-white/80 border border-pink-100/80 px-2.5 py-2">
-<div class="text-[10px] font-semibold text-slate-400">本月儲蓄率</div>
-<div class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">${monthIncome > 0 ? savingsRate + '%' : '待入帳'}</div>
+<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/100 border border-pink-100/80'}">
+<div class="text-[10px] font-semibold ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">本月儲蓄率</div>
+<div class="text-sm font-black tabular-nums mt-0.5 ${isDark ? 'text-white' : 'text-[#2d1629]'}">${monthIncome > 0 ? savingsRate + '%' : '待入帳'}</div>
 </div>
-<div class="rounded-2xl bg-white/80 border border-purple-100/80 px-2.5 py-2">
-<div class="text-[10px] font-semibold text-slate-400">備用金可撐</div>
-<div class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">${emergencyMonths} 月</div>
+<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/100 border border-purple-100/80'}">
+<div class="text-[10px] font-semibold ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">備用金可撐</div>
+<div class="text-sm font-black tabular-nums mt-0.5 ${isDark ? 'text-white' : 'text-[#2d1629]'}">${emergencyMonths} 月</div>
 </div>
 </div>
 </div>
 </div>`;
 
 const focusBarHtml = `
-<div class="grid grid-cols-3 gap-1.5 bg-pink-50/70 border border-pink-100/80 rounded-2xl p-1">
-<button type="button" data-budget-view="control" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${view === 'control' ? 'bg-white text-pink-600 shadow-xs' : 'text-slate-500'}">預算控管</button>
-<button type="button" data-budget-view="cashflow" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1 ${view === 'cashflow' ? 'bg-white text-purple-600 shadow-xs' : 'text-slate-500'}">
-<span>帳單現金流</span>${upcoming.length ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold ${view === 'cashflow' ? 'bg-purple-100 text-purple-700' : 'bg-rose-100 text-rose-600'}">${upcoming.length}</span>` : ''}
+<div class="grid grid-cols-3 gap-1.5 rounded-2xl p-1 ${isDark ? 'bg-white/5 border border-white/15' : 'bg-pink-50/75 border border-pink-100/80'}">
+<button type="button" data-budget-view="control" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${view === 'control' ? (isDark ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'bg-white text-pink-600 shadow-xs') : (isDark ? 'text-purple-200/75' : 'text-slate-500')}">預算控管</button>
+<button type="button" data-budget-view="cashflow" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1 ${view === 'cashflow' ? (isDark ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'bg-white text-purple-600 shadow-xs') : (isDark ? 'text-purple-200/75' : 'text-slate-500')}">
+<span>帳單現金流</span>${upcoming.length ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold ${view === 'cashflow' ? (isDark ? 'bg-white/25 text-white' : 'bg-purple-100 text-purple-700') : (isDark ? 'bg-rose-500/25 text-rose-200' : 'bg-rose-100 text-rose-600')}">${upcoming.length}</span>` : ''}
 </button>
-<button type="button" data-budget-view="reports" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${view === 'reports' ? 'bg-white text-pink-600 shadow-xs' : 'text-slate-500'}">報表與省錢</button>
+<button type="button" data-budget-view="reports" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${view === 'reports' ? (isDark ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'bg-white text-pink-600 shadow-xs') : (isDark ? 'text-purple-200/75' : 'text-slate-500')}">報表與省錢</button>
 </div>`;
 
 let bodyViewHtml = '';
@@ -6301,7 +6399,7 @@ ${positive ? '▲ +' : '▼ '}${hGainPct}%
 
 <div class="flex items-center justify-between gap-2 pt-1">
 <div class="flex items-center gap-1.5 flex-1">
-<div class="flex-1 h-1.5 rounded-full bg-white/80 overflow-hidden"><div class="holding-weight-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${weightPct}%"></div></div>
+<div class="flex-1 h-1.5 rounded-full bg-white/100 overflow-hidden"><div class="holding-weight-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${weightPct}%"></div></div>
 <span class="text-[10px] font-bold text-slate-400 tabular-nums shrink-0">${weightPct}%</span>
 </div>
 <div class="flex items-center gap-1 shrink-0">
@@ -6927,7 +7025,7 @@ const renderCrystalHexBadge = (b, idx) => {
       </svg>
     </div>
     <div class="bm-crystal-title truncate max-w-full">${b.name}</div>
-    ${b.ok ? '' : `<div class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${isDarkSp ? 'bg-white/6 text-purple-200/55' : 'bg-slate-100/90 text-slate-400'}">${b.prog}</div>`}
+    ${b.ok ? '' : `<div class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${isDarkSp ? 'bg-white/5 text-purple-200/55' : 'bg-slate-100/90 text-slate-400'}">${b.prog}</div>`}
   </button>`;
 };
 
@@ -7031,7 +7129,7 @@ ${settingsSeg}
               <span class="opacity-45">·</span>
               <span>完成進度 ${xpPct}%</span>
             </div>
-            <div class="h-1.5 rounded-full overflow-hidden ${isDarkSp ? 'bg-white/12' : 'bg-pink-100/90'}">
+            <div class="h-1.5 rounded-full overflow-hidden ${isDarkSp ? 'bg-white/10' : 'bg-pink-100/90'}">
               <div class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-400 transition-all" style="width:${Math.max(8, xpPct)}%"></div>
             </div>
           </div>
@@ -7106,8 +7204,8 @@ ${settingsSeg}
 
       <!-- Quick Add Wish Input Row -->
       <div class="flex items-center gap-1.5 pt-1 border-t ${isDarkSp ? 'border-white/10' : 'border-pink-100/80'}">
-        <input id="spaceWishNameInput" type="text" maxlength="24" placeholder="想買什麼？（如：手沖咖啡機）" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDarkSp ? 'bg-white/6 border-white/12 text-white placeholder:text-purple-200/45' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
-        <input id="spaceWishAmtInput" type="number" min="1" step="10" placeholder="金額" class="w-20 px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDarkSp ? 'bg-white/6 border-white/12 text-white placeholder:text-purple-200/45' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
+        <input id="spaceWishNameInput" type="text" maxlength="24" placeholder="想買什麼？（如：手沖咖啡機）" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDarkSp ? 'bg-white/5 border-white/15 text-white placeholder:text-purple-200/45' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
+        <input id="spaceWishAmtInput" type="number" min="1" step="10" placeholder="金額" class="w-20 px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDarkSp ? 'bg-white/5 border-white/15 text-white placeholder:text-purple-200/45' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
         <button type="button" id="spaceWishAddBtn" class="tap-scale px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-white text-[11px] font-bold shrink-0 whitespace-nowrap shadow-xs">冷靜</button>
       </div>
 
@@ -7208,17 +7306,17 @@ ${state.theme?.autoNightMode ? `
 <div class="flex items-center justify-between gap-1 rounded-xl bg-pink-50/50 border border-pink-100 px-2.5 py-1.5">
 <span class="text-[10px] font-semibold text-slate-500 shrink-0">夜間開始</span>
 <div class="flex items-center gap-1 shrink-0">
-<button type="button" data-night-start-delta="-1" class="tap-scale w-5 h-5 rounded-full bg-white/80 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">−</button>
+<button type="button" data-night-start-delta="-1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">−</button>
 <span class="text-[11px] font-extrabold text-slate-800 tabular-nums w-9 text-center">${String(state.theme?.nightStartHour ?? 19).padStart(2,'0')}:00</span>
-<button type="button" data-night-start-delta="1" class="tap-scale w-5 h-5 rounded-full bg-white/80 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">+</button>
+<button type="button" data-night-start-delta="1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">+</button>
 </div>
 </div>
 <div class="flex items-center justify-between gap-1 rounded-xl bg-pink-50/50 border border-pink-100 px-2.5 py-1.5">
 <span class="text-[10px] font-semibold text-slate-500 shrink-0">日間恢復</span>
 <div class="flex items-center gap-1 shrink-0">
-<button type="button" data-night-end-delta="-1" class="tap-scale w-5 h-5 rounded-full bg-white/80 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">−</button>
+<button type="button" data-night-end-delta="-1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">−</button>
 <span class="text-[11px] font-extrabold text-slate-800 tabular-nums w-9 text-center">${String(state.theme?.nightEndHour ?? 7).padStart(2,'0')}:00</span>
-<button type="button" data-night-end-delta="1" class="tap-scale w-5 h-5 rounded-full bg-white/80 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">+</button>
+<button type="button" data-night-end-delta="1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">+</button>
 </div>
 </div>
 </div>` : ''}
