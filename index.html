@@ -43,26 +43,26 @@
 }
 body.dark-mode,
 .phone-dark {
-  /* 星月夜間：黑曜石極光玻璃（深紫半透明底 + 1px 微光內邊框） */
-  --bm-bg-canvas: linear-gradient(165deg, #130d21 0%, #1d1333 52%, #150e26 100%);
-  --bm-surface-porcelain: rgba(34, 22, 56, 0.78);
-  --bm-surface-cream: linear-gradient(180deg, rgba(42, 27, 68, 0.84) 0%, rgba(28, 18, 48, 0.9) 100%);
-  --bm-surface-soft: rgba(54, 36, 86, 0.68);
-  --bm-glass-bg: rgba(28, 19, 46, 0.74);
-  --bm-border-subtle: rgba(216, 180, 254, 0.2);
-  --bm-border-glow: rgba(244, 114, 182, 0.28);
-  --bm-inner-rim: inset 0 1px 0 rgba(233, 213, 255, 0.22);
-  --bm-shadow-card: 0 14px 34px -10px rgba(7, 3, 18, 0.62), inset 0 1px 0 rgba(233, 213, 255, 0.16);
-  --bm-shadow-elevated: 0 20px 44px -12px rgba(139, 92, 246, 0.36), inset 0 1px 0 rgba(244, 114, 182, 0.24);
-  --bm-accent-sakura: #f9a8d4;
-  --bm-accent-lavender: #d8b4fe;
-  --bm-accent-grad: linear-gradient(135deg, #3b1c63 0%, #5b2178 48%, #28164a 100%);
-  --bm-text-primary: #fdf2f8;
-  --bm-text-secondary: #e9d5ff;
-  --bm-text-muted: #b8a4e3;
+  /* 星月夜間：深邃黑曜石夜空 + 極光玻璃 */
+  --bm-bg-canvas: linear-gradient(165deg, #0a0812 0%, #0f0b1b 52%, #140f24 100%);
+  --bm-surface-porcelain: rgba(255, 255, 255, 0.048);
+  --bm-surface-cream: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --bm-surface-soft: rgba(255, 255, 255, 0.055);
+  --bm-glass-bg: rgba(14, 11, 24, 0.78);
+  --bm-border-subtle: rgba(255, 255, 255, 0.1);
+  --bm-border-glow: rgba(244, 114, 182, 0.24);
+  --bm-inner-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --bm-shadow-card: 0 14px 36px -12px rgba(2, 1, 8, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --bm-shadow-elevated: 0 20px 44px -12px rgba(2, 1, 8, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --bm-accent-sakura: #f472b6;
+  --bm-accent-lavender: #c084fc;
+  --bm-accent-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --bm-text-primary: #f8fafc;
+  --bm-text-secondary: #d8c7f5;
+  --bm-text-muted: #9489b5;
   --bm-positive: #6ee7b7;
   --bm-negative: #fda4af;
-  --bm-blur: 18px;
+  --bm-blur: 22px;
 }
 body {
 font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", "Microsoft JhengHei", system-ui, sans-serif;
@@ -237,6 +237,54 @@ body.dark-mode .bm-primary-pill,
   background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%) !important;
   box-shadow: 0 10px 26px -6px rgba(236, 72, 153, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }
+/* === Universal Dark-Mode Safety for All Secondary Modals & LockScreen === */
+body.dark-mode [id$="Modal"],
+body.dark-mode #lockScreen {
+  background-color: rgba(6, 4, 14, 0.72) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+body.dark-mode [id$="Modal"] > div,
+body.dark-mode #lockScreen > div {
+  background: linear-gradient(180deg, rgba(24, 17, 42, 0.92) 0%, rgba(15, 11, 28, 0.96) 100%) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 -12px 36px -8px rgba(3, 1, 10, 0.78), 0 24px 54px -12px rgba(3, 1, 10, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+}
+body.dark-mode [id$="Modal"] > div .bg-white,
+body.dark-mode [id$="Modal"] > div .bg-white\/90,
+body.dark-mode [id$="Modal"] > div .bg-white\/95,
+body.dark-mode [id$="Modal"] > div .bg-slate-50,
+body.dark-mode [id$="Modal"] > div .bg-slate-100,
+body.dark-mode [id$="Modal"] > div [class*="bg-[#fff"],
+body.dark-mode #lockScreen > div .bg-white {
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+}
+body.dark-mode [id$="Modal"] > div input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.dark-mode [id$="Modal"] > div select,
+body.dark-mode [id$="Modal"] > div textarea,
+body.dark-mode #lockScreen > div input {
+  background-color: rgba(10, 8, 18, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+body.dark-mode [id$="Modal"] > div .text-slate-900,
+body.dark-mode [id$="Modal"] > div .text-slate-800,
+body.dark-mode [id$="Modal"] > div .text-slate-700,
+body.dark-mode #lockScreen > div .text-slate-900 {
+  color: #f8fafc !important;
+}
+body.dark-mode [id$="Modal"] > div .text-slate-600,
+body.dark-mode [id$="Modal"] > div .text-slate-500,
+body.dark-mode [id$="Modal"] > div .text-slate-400,
+body.dark-mode #lockScreen > div .text-slate-500 {
+  color: #b8aed4 !important;
+}
 @keyframes fadeSlideUp {
 from { opacity: 0; transform: translateY(6px); }
 to { opacity: 1; transform: translateY(0); }
@@ -316,17 +364,17 @@ display: none;
 scrollbar-width: none;
 }
 .phone-dark {
-background: linear-gradient(165deg, #1b142b 0%, #261a3c 55%, #1e132d 100%) !important;
-color: #fdf2f8 !important;
-border-color: rgba(244, 114, 182, 0.28) !important;
+background: linear-gradient(165deg, #0a0812 0%, #0f0b1b 52%, #140f24 100%) !important;
+color: #f8fafc !important;
+border-color: rgba(255, 255, 255, 0.1) !important;
 }
 .phone-dark .bg-white,
 .phone-dark .bg-white\/95,
 .phone-dark .bg-white\/90,
 .phone-dark .bg-white\/85 {
-background-color: rgba(42, 31, 66, 0.86) !important;
-border-color: rgba(244, 114, 182, 0.22) !important;
-color: #fdf2f8 !important;
+background-color: rgba(255, 255, 255, 0.048) !important;
+border-color: rgba(255, 255, 255, 0.09) !important;
+color: #f8fafc !important;
 }
 .phone-dark .bg-slate-50,
 .phone-dark .bg-\[\#fff9fb\],
@@ -335,8 +383,8 @@ color: #fdf2f8 !important;
 .phone-dark .bg-emerald-50\/80,
 .phone-dark .bg-pink-50\/70,
 .phone-dark .bg-indigo-50\/70 {
-background-color: rgba(34, 24, 54, 0.88) !important;
-color: #fdf2f8 !important;
+background-color: rgba(255, 255, 255, 0.05) !important;
+color: #f8fafc !important;
 }
 .phone-dark .from-emerald-50,
 .phone-dark .from-indigo-50,
@@ -345,36 +393,36 @@ color: #fdf2f8 !important;
 .phone-dark .from-pink-50,
 .phone-dark .from-teal-50,
 .phone-dark .from-purple-50 {
---tw-gradient-from: rgba(46, 33, 72, 0.92) var(--tw-gradient-from-position) !important;
---tw-gradient-to: rgba(32, 22, 52, 0.92) var(--tw-gradient-to-position) !important;
+--tw-gradient-from: rgba(255, 255, 255, 0.055) var(--tw-gradient-from-position) !important;
+--tw-gradient-to: rgba(255, 255, 255, 0.03) var(--tw-gradient-to-position) !important;
 --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
-border-color: rgba(244, 114, 182, 0.24) !important;
+border-color: rgba(255, 255, 255, 0.1) !important;
 }
 .phone-dark .text-slate-900,
 .phone-dark .text-slate-800,
 .phone-dark .text-slate-700,
 .phone-dark .text-pink-900 {
-color: #fce7f3 !important;
+color: #f8fafc !important;
 }
 .phone-dark .text-slate-600,
 .phone-dark .text-slate-500 {
-color: #c4b5fd !important;
+color: #a9a0c7 !important;
 }
 .phone-dark .border-slate-200,
 .phone-dark .border-slate-100,
 .phone-dark .border-pink-100,
 .phone-dark .border-pink-200\/80 {
-border-color: rgba(244, 114, 182, 0.2) !important;
+border-color: rgba(255, 255, 255, 0.09) !important;
 }
 .phone-dark {
 background-image:
-  radial-gradient(circle at 18% 16%, rgba(244, 114, 182, 0.14) 0%, transparent 32%),
-  radial-gradient(circle at 82% 28%, rgba(167, 139, 250, 0.14) 0%, transparent 36%),
-  radial-gradient(1.5px 1.5px at 22% 14%, rgba(255,255,255,0.65) 50%, transparent 100%),
-  radial-gradient(1.5px 1.5px at 78% 12%, rgba(253,230,138,0.65) 50%, transparent 100%),
-  radial-gradient(1px 1px at 45% 24%, rgba(255,255,255,0.5) 50%, transparent 100%),
-  radial-gradient(1.5px 1.5px at 88% 42%, rgba(253,230,138,0.5) 50%, transparent 100%),
-  linear-gradient(165deg, #161026 0%, #221738 55%, #19112b 100%) !important;
+  radial-gradient(circle at 84% 10%, rgba(244, 114, 182, 0.06) 0%, transparent 36%),
+  radial-gradient(circle at 16% 24%, rgba(167, 139, 250, 0.06) 0%, transparent 40%),
+  radial-gradient(1.2px 1.2px at 22% 14%, rgba(255,255,255,0.45) 50%, transparent 100%),
+  radial-gradient(1.2px 1.2px at 78% 11%, rgba(253,230,138,0.45) 50%, transparent 100%),
+  radial-gradient(1px 1px at 48% 22%, rgba(255,255,255,0.35) 50%, transparent 100%),
+  radial-gradient(1.2px 1.2px at 88% 36%, rgba(253,230,138,0.35) 50%, transparent 100%),
+  linear-gradient(165deg, #0a0812 0%, #0f0b1b 52%, #140f24 100%) !important;
 }
 .phone-dark .bg-gradient-to-r.from-\[\#fff4f8\],
 .phone-dark .from-\[\#fff4f8\],
@@ -424,9 +472,10 @@ border-color: rgba(244, 114, 182, 0.28) !important;
 border-color: rgba(244, 114, 182, 0.14) !important;
 }
 .phone-dark .theme-hero-grad {
-background-image: linear-gradient(135deg, #2d1b4e 0%, #4c1d6e 52%, #6d285f 100%) !important;
-border: 1px solid rgba(244, 114, 182, 0.28) !important;
-box-shadow: 0 12px 32px -8px rgba(15, 10, 30, 0.65) !important;
+background-image: radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.1) 0%, transparent 46%), linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+background-color: rgba(255, 255, 255, 0.05) !important;
+border: 1px solid rgba(255, 255, 255, 0.1) !important;
+box-shadow: 0 18px 42px -14px rgba(2, 1, 8, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
 }
 .phone-dark .bg-white\/80,
 .phone-dark .bg-white\/75,
@@ -821,13 +870,76 @@ html, body {
 }
 body.dark-mode .hero-aurora-card,
 .phone-dark .hero-aurora-card {
-  background: linear-gradient(135deg, #3b1c63 0%, #5b2178 48%, #28164a 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(244, 214, 255, 0.32), 0 22px 46px -14px rgba(139, 92, 246, 0.45) !important;
-  border: 1px solid rgba(216, 180, 254, 0.28) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-image: radial-gradient(circle at 90% 10%, rgba(244, 114, 182, 0.11) 0%, transparent 48%), linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  backdrop-filter: blur(24px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 48px -16px rgba(2, 1, 8, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
 }
 body.dark-mode .hero-aurora-card::before,
 .phone-dark .hero-aurora-card::before {
-  background: linear-gradient(90deg, transparent 0%, rgba(249, 168, 212, 0.55) 35%, rgba(243, 232, 255, 0.85) 50%, rgba(216, 180, 254, 0.55) 65%, transparent 100%);
+  background: linear-gradient(90deg, transparent 4%, rgba(255, 255, 255, 0.35) 35%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0.35) 65%, transparent 96%);
+}
+.home-header-chip {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(244, 166, 200, 0.45);
+  color: #523b4e;
+  box-shadow: 0 4px 12px -4px rgba(236, 72, 153, 0.14);
+}
+body.dark-mode .home-header-chip,
+.phone-dark .home-header-chip {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: #e2e8f0 !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+.home-sync-pill {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #047857;
+}
+body.dark-mode .home-sync-pill,
+.phone-dark .home-sync-pill {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+  color: #6ee7b7 !important;
+}
+.quicklog-capsule-bar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(244, 166, 200, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px -10px rgba(236, 72, 153, 0.18);
+}
+body.dark-mode .quicklog-capsule-bar,
+.phone-dark .quicklog-capsule-bar {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -12px rgba(2, 1, 8, 0.72) !important;
+}
+body.dark-mode .quicklog-capsule-bar input,
+.phone-dark .quicklog-capsule-bar input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #f8fafc !important;
+}
+.quicklog-glow-plus {
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 52%, #c084fc 100%);
+  box-shadow: 0 6px 20px -2px rgba(244, 114, 182, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.quicklog-preset-chip {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(244, 166, 200, 0.32);
+  color: #6b5369;
+}
+body.dark-mode .quicklog-preset-chip,
+.phone-dark .quicklog-preset-chip {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #9e95ba !important;
 }
 .hero-aurora-orb {
   animation: auroraDrift 7s ease-in-out infinite;
@@ -963,15 +1075,16 @@ body.dark-mode .hero-aurora-card::before,
 }
 body.dark-mode .asset-capsule-tile,
 .phone-dark .asset-capsule-tile {
-  background: linear-gradient(180deg, rgba(44, 28, 72, 0.84) 0%, rgba(30, 19, 52, 0.92) 100%) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-color: rgba(216, 180, 254, 0.22) !important;
-  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.24), 0 10px 26px -10px rgba(8, 3, 18, 0.62) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.028) 100%) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -12px rgba(2, 1, 8, 0.72) !important;
 }
 body.dark-mode .asset-capsule-tile::before,
 .phone-dark .asset-capsule-tile::before {
-  background: linear-gradient(90deg, transparent, rgba(244, 214, 255, 0.52), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
 }
 .ledger-hero-card,
 .ledger-toolbar-card {
@@ -4044,83 +4157,84 @@ const quickPresets = getQuickPresets();
 
 container.innerHTML = `
 ${ovSeg}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
 <div class="md:col-span-7 space-y-4 min-w-0">
-<div class="hero-aurora-card relative overflow-hidden rounded-[28px] theme-hero-grad hero-shimmer bg-gradient-to-br ${heroGrad} text-white">
-<div class="hero-starfield pointer-events-none absolute inset-0"></div>
-<div class="hero-aurora-orb pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/20 blur-2xl"></div>
-<div class="hero-aurora-orb pointer-events-none absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-purple-200/25 blur-2xl" style="animation-delay:-3.5s"></div>
-<div class="px-4 pt-3.5 pb-1 flex items-center justify-between gap-2 relative z-10">
-<div class="flex items-center gap-2.5 min-w-0">
-<button type="button" id="heroMascotTapBtn" title="點一下布可兔" class="mascot-aura tap-scale w-10 h-10 rounded-2xl bg-white/25 backdrop-blur ring-2 ${remainingBudget < 0 ? 'ring-amber-300/90 shadow-amber-400/30' : (todayExpense === 0 ? 'ring-emerald-300/90 shadow-emerald-400/30' : 'ring-white/80 shadow-pink-200/40')} shadow-md flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
-${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-base">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-full h-full object-cover" />`)}
+
+<div class="home-top-header flex items-center justify-between gap-2 px-0.5 pt-0.5">
+<div class="flex items-center gap-2.5 min-w-0 flex-1">
+<button type="button" id="heroMascotTapBtn" title="點一下布可醬" class="mascot-aura tap-scale w-10 h-10 rounded-full ring-2 ${remainingBudget < 0 ? 'ring-amber-300/80' : (todayExpense === 0 ? 'ring-emerald-300/70' : 'ring-pink-300/75')} shadow-md flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
+${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-base">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="布可醬" class="w-full h-full object-cover" />`)}
 </button>
-<div class="min-w-0">
-<div class="flex items-center gap-1.5 flex-wrap">
-<span class="text-xs font-extrabold tracking-wide truncate">${greeting}</span>
-${(() => {
-const stInfo = computeLoggingStreak();
-return stInfo.streak > 0
-  ? `<span class="px-2 py-0.5 rounded-full bg-white/20 text-[9px] font-bold text-white shrink-0">✨ 與${getMascotName()}約定 ${stInfo.streak} 天</span>`
-  : `<span class="px-2 py-0.5 rounded-full bg-white/15 text-[9px] font-semibold text-white/90 shrink-0">${stInfo.loggedToday ? '✨ 今日已記' : (todayExpense === 0 ? '🌟 星光守衛日' : '🌸 今日待記')}</span>`;
-})()}
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-sm font-extrabold tracking-tight text-slate-900 truncate">${greeting}</span>
 ${(() => {
 let cfg = {};
 try { cfg = JSON.parse(localStorage.getItem('flowwealth_cloud_sync_v1') || '{}'); } catch (e) {}
-const bound = !!window.__fbCurrentUser || !!(cfg.provider === 'gdrive' ? (cfg.gdriveUrl && cfg.gdriveSecret) : (cfg.token && cfg.gistId));
-const label = bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : '雲端已綁定') : '雲端同步';
-const dotCls = bound ? 'bg-emerald-300' : 'bg-white/55';
-return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立即從雲端同步最新帳本' : '點擊設定免費 GitHub 雲端自動同步'}" class="tap-scale inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[9px] font-bold text-white shrink-0 whitespace-nowrap transition"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span></button>`;
+const isFb = !!window.__fbCurrentUser;
+const bound = isFb || !!(cfg.provider === 'gdrive' ? (cfg.gdriveUrl && cfg.gdriveSecret) : (cfg.token && cfg.gistId));
+const syncTimeStr = window.__fbLastSyncTime || '';
+const label = isFb ? (syncTimeStr ? `即時同步 ${syncTimeStr}` : '即時同步') : (bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : '雲端已綁定') : '雲端同步');
+const dotCls = bound ? 'bg-emerald-400' : 'bg-slate-400';
+return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立即同步最新帳本' : '點擊設定雲端同步'}" class="home-sync-pill tap-scale inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap transition"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span></button>`;
 })()}
 </div>
-<div id="heroCompanionLine" class="text-[10px] text-white/90 truncate">${(state.theme?.motto && state.theme.motto.trim()) ? state.theme.motto.trim() : companionMoodMsg}</div>
-<div id="heroMascotBubble" class="hidden mt-1.5 px-2.5 py-1.5 rounded-2xl bg-white/25 backdrop-blur border border-white/35 text-[10px] font-semibold text-white leading-snug shadow-xs"></div>
+<div id="heroCompanionLine" class="text-[11px] text-slate-500 truncate mt-0.5">${(state.theme?.motto && state.theme.motto.trim()) ? state.theme.motto.trim() : companionMoodMsg}</div>
+<div id="heroMascotBubble" class="hidden mt-1.5 px-2.5 py-1.5 rounded-2xl bg-pink-500/15 backdrop-blur border border-pink-400/25 text-[10px] font-semibold text-pink-200 leading-snug"></div>
 </div>
 </div>
-<div class="flex items-center gap-1 shrink-0">
-<button type="button" id="heroAiAssistBtn" title="AI 財務小幫手" class="tap-scale w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/30 text-white flex items-center justify-center transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3v3M20.5 4.5h-3"/></svg></button>
-<button type="button" id="heroPrivacyBtn" title="${isPrivacy ? '顯示金額' : '隱藏金額'}" class="tap-scale w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/30 text-white flex items-center justify-center transition">${isPrivacy ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>
-<button type="button" id="heroSwitchCurrBtn" class="tap-scale text-[10px] px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-white font-bold transition">${base}</button>
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" id="heroPrivacyBtn" title="${isPrivacy ? '顯示金額' : '隱藏金額'}" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center transition">${isPrivacy ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>
+<button type="button" id="heroSwitchCurrBtn" class="home-header-chip tap-scale h-8 px-2.5 rounded-full text-[10px] font-extrabold tracking-wide transition">${base}</button>
+<button type="button" id="heroAiAssistBtn" title="AI 財務小幫手" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3v3M20.5 4.5h-3"/></svg></button>
 </div>
 </div>
+
+<div class="hero-aurora-card relative overflow-hidden rounded-[28px] theme-hero-grad bg-gradient-to-br ${heroGrad} text-white">
+<div class="hero-starfield pointer-events-none absolute inset-0"></div>
+<svg class="hero-crescent-ornament pointer-events-none absolute right-4 top-3 w-20 h-20 text-white opacity-[0.16]" viewBox="0 0 80 80" fill="none">
+<path d="M51 16A22 22 0 1 0 64 52a17 17 0 1 1-13-36Z" fill="currentColor"/>
+<circle cx="62" cy="20" r="2.2" fill="currentColor" opacity="0.85"/>
+<circle cx="34" cy="16" r="1.3" fill="currentColor" opacity="0.7"/>
+<path d="M22 26l1.2 3.2 3.2 1.2-3.2 1.2L22 34.8l-1.2-3.2-3.2-1.2 3.2-1.2L22 26Z" fill="currentColor" opacity="0.75"/>
+</svg>
 
 <div id="heroSwipeTrack" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth relative z-10">
-<div class="w-full shrink-0 snap-center px-5 py-4 text-center space-y-2">
-<div class="text-[10px] text-white/85 font-bold tracking-[0.12em] uppercase">實盤總淨資產 (${base})</div>
-<div id="heroNetWorthValue" class="text-[38px] leading-none font-black tracking-tight tabular-nums text-white drop-shadow-xs">${formatMoney(netWorth, base)}</div>
-<div class="text-[11px] font-semibold text-white/90 tabular-nums tracking-wide pt-0.5">
-總資產 ${formatMoney(totalAssets, base)} <span class="opacity-60 mx-1">·</span> 負債 ${formatMoney(totalLiabilities, base)}
+<div class="w-full shrink-0 snap-center px-5 pt-6 pb-4 text-center space-y-2.5">
+<div class="text-[11px] text-white/70 font-semibold tracking-[0.14em] uppercase">實盤總淨資產 (${base})</div>
+<div id="heroNetWorthValue" class="text-[34px] sm:text-[38px] leading-none font-black tracking-tight tabular-nums text-white truncate">${formatMoney(netWorth, base)}</div>
+<div class="text-xs font-medium text-white/75 tabular-nums tracking-wide">
+總資產 ${formatMoney(totalAssets, base)} <span class="opacity-45 mx-1.5">·</span> 負債 ${formatMoney(totalLiabilities, base)}
 </div>
-
-<div class="pt-1 flex items-center justify-center gap-1.5 flex-wrap">
-<button type="button" id="heroJumpRingBtn" class="tap-scale inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur border border-white/25 text-[10px] font-bold text-white transition">
-<span>${budgetLimit <= 0 ? '📝 尚未設定本月預算 · 點此查看' : `☕ 今日可花 ${formatMoney(dailySafe, base)}`}</span>
-${budgetLimit > 0 ? `<span class="opacity-85">· 今日已花 ${formatMoney(todayExpense, base)}</span>` : ''}
+<div class="pt-1 flex items-center justify-center">
+<button type="button" id="heroJumpRingBtn" class="tap-scale inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.09] hover:bg-white/[0.15] backdrop-blur border border-white/15 text-[11px] font-semibold text-white/95 transition">
+<span>${budgetLimit <= 0 ? '📝 尚未設定本月預算 · 點此設定' : `☕ 今日可花 ${formatMoney(dailySafe, base)}`}</span>
+${budgetLimit > 0 ? `<span class="opacity-75">· 已花 ${formatMoney(todayExpense, base)}</span>` : ''}
 </button>
 </div>
 </div>
 
-<div class="w-full shrink-0 snap-center px-4 py-2.5 flex items-center justify-between gap-3">
+<div class="w-full shrink-0 snap-center px-5 py-5 flex items-center justify-between gap-4">
 <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
 <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-<circle cx="40" cy="40" r="${ringR}" stroke="rgba(255,255,255,0.22)" stroke-width="7" fill="none" />
-<circle cx="40" cy="40" r="${ringR}" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" />
+<circle cx="40" cy="40" r="${ringR}" stroke="rgba(255,255,255,0.16)" stroke-width="7" fill="none" />
+<circle cx="40" cy="40" r="${ringR}" stroke="#f9a8d4" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" />
 </svg>
 <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-<span class="text-[9px] text-white/85 font-semibold">今日餘裕</span>
+<span class="text-[9px] text-white/75 font-semibold">今日餘裕</span>
 <span class="text-xs font-extrabold tabular-nums">${safeBarPct}%</span>
 </div>
 </div>
 <div class="flex-1 min-w-0 space-y-1 text-left">
-<div class="text-[10px] text-white/85 font-semibold">生活小確幸能量環</div>
-<div class="text-xl font-extrabold tabular-nums truncate">${formatMoney(dailySafe, base)} <span class="text-[11px] font-semibold text-white/85">/ 天</span></div>
-<div class="text-[11px] text-white/95 leading-snug">
+<div class="text-[10px] text-white/75 font-semibold">生活小確幸能量環</div>
+<div class="text-xl font-black tabular-nums truncate">${formatMoney(dailySafe, base)} <span class="text-[11px] font-semibold text-white/75">/ 天</span></div>
+<div class="text-[11px] text-white/85 leading-snug">
 ${budgetLimit <= 0 ? '📝 尚未設定本月預算，到「帳本 → 預算」拉動設定即可計算每日額度' : (remainingBudget < 0 ? '🌸 本期小超支，放慢腳步就穩住了' : `☕ 約等於 ${latteCount} 杯拿鐵額度 · 距結算 ${daysLeft} 天`)}
 </div>
 </div>
 </div>
 
-<div class="w-full shrink-0 snap-center px-4 py-3 space-y-2">
+<div class="w-full shrink-0 snap-center px-5 py-5 space-y-2.5">
 ${(() => {
 const curYm = getActiveMonthKey();
 const [yy, mm] = curYm.split('-').map(Number);
@@ -4131,98 +4245,96 @@ const momBadge = prevExp > 0 ? (() => {
 const diffPct = Math.round(((monthExpense - prevExp) / prevExp) * 100);
 return diffPct <= 0 ? `比上月省 ${Math.abs(diffPct)}% ✨` : `較上月 +${diffPct}%`;
 })() : `儲蓄率 ${savingsRate}%`;
-return `<div class="flex items-center justify-between text-[10px] text-white/85 font-semibold">
+return `<div class="flex items-center justify-between text-[10px] text-white/80 font-semibold">
 <span>本月收支動能 (${curYm})</span>
-<span class="px-2 py-0.5 rounded-full bg-white/15">${momBadge}</span>
+<span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/10">${momBadge}</span>
 </div>`;
 })()}
 <div class="grid grid-cols-3 gap-2">
-<div class="rounded-2xl bg-white/15 backdrop-blur px-2 py-2 text-center border border-white/15">
-<div class="text-[10px] text-white/80">本月收入</div>
+<div class="rounded-2xl bg-white/[0.08] backdrop-blur px-2 py-2.5 text-center border border-white/10">
+<div class="text-[10px] text-white/70">本月收入</div>
 <div class="text-xs font-extrabold mt-0.5 tabular-nums truncate">+${formatMoney(monthIncome, base)}</div>
 </div>
-<div class="rounded-2xl bg-white/15 backdrop-blur px-2 py-2 text-center border border-white/15">
-<div class="text-[10px] text-white/80">本月開支</div>
+<div class="rounded-2xl bg-white/[0.08] backdrop-blur px-2 py-2.5 text-center border border-white/10">
+<div class="text-[10px] text-white/70">本月開支</div>
 <div class="text-xs font-extrabold mt-0.5 tabular-nums truncate">-${formatMoney(monthExpense, base)}</div>
 </div>
-<div class="rounded-2xl bg-white/15 backdrop-blur px-2 py-2 text-center border border-white/15">
-<div class="text-[10px] text-white/80">淨儲蓄</div>
+<div class="rounded-2xl bg-white/[0.08] backdrop-blur px-2 py-2.5 text-center border border-white/10">
+<div class="text-[10px] text-white/70">淨儲蓄</div>
 <div class="text-xs font-extrabold mt-0.5 tabular-nums truncate">${monthNet >= 0 ? '+' : ''}${formatMoney(monthNet, base)}</div>
 </div>
 </div>
 </div>
 </div>
 
-<div class="pb-3 pt-1 flex items-center justify-center gap-1.5 relative z-10">
-<button type="button" data-hero-dot="0" aria-label="淨資產視角" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/30 text-[10px] font-bold text-white transition-all">淨資產</button>
-<button type="button" data-hero-dot="1" aria-label="小確幸能量環" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/15 text-[10px] font-semibold text-white/80 transition-all">今日額度</button>
-<button type="button" data-hero-dot="2" aria-label="收支動能" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/15 text-[10px] font-semibold text-white/80 transition-all">本月收支</button>
+<div class="pb-3.5 pt-0.5 flex items-center justify-center gap-1.5 relative z-10">
+<button type="button" data-hero-dot="0" aria-label="淨資產視角" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/20 text-[10px] font-bold text-white transition-all">淨資產</button>
+<button type="button" data-hero-dot="1" aria-label="小確幸能量環" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/[0.08] text-[10px] font-semibold text-white/70 transition-all">今日額度</button>
+<button type="button" data-hero-dot="2" aria-label="收支動能" class="hero-dot whitespace-nowrap shrink-0 px-3 py-1 rounded-full bg-white/[0.08] text-[10px] font-semibold text-white/70 transition-all">本月收支</button>
 </div>
 </div>
 
-<div class="command-dock rounded-[24px] p-2.5 space-y-2">
-<div class="flex items-center gap-1.5">
-<div class="flex-1 min-w-0 flex items-center gap-2 rounded-full bg-pink-50/55 border border-pink-100/90 pl-2 pr-1.5 py-1">
-<span class="w-7 h-7 rounded-full bg-white/90 text-pink-500 flex items-center justify-center shrink-0 shadow-2xs">
-<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+<div class="space-y-2">
+<div class="quicklog-capsule-bar rounded-full pl-2 pr-1.5 py-1.5 flex items-center gap-2">
+<span class="w-8 h-8 rounded-full bg-white/10 text-pink-400 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
 </span>
-<input id="smartNlpInput" type="text" placeholder="一句話秒記：如「咖啡 38」或語音輸入" class="flex-1 min-w-0 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none" />
-<button type="button" id="smartNlpSubmitBtn" class="tap-scale px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white text-[10px] font-extrabold shrink-0 whitespace-nowrap shadow-xs transition">秒記</button>
-</div>
-<button type="button" id="qaAddBtn" title="詳細記一筆 / 拍收據" class="tap-scale w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 text-white shadow-sm flex items-center justify-center shrink-0 transition">
+<input id="smartNlpInput" type="text" placeholder="一句話秒記：如「咖啡 38」..." class="flex-1 min-w-0 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+<button type="button" id="smartNlpSubmitBtn" class="tap-scale px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold text-pink-400 shrink-0 whitespace-nowrap transition">秒記</button>
+<button type="button" id="qaTransferBtn" title="戶口轉帳 / 換匯" class="tap-scale w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-400 hover:text-indigo-300 flex items-center justify-center shrink-0 transition">
+<i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+</button>
+<button type="button" id="qaAddBtn" title="詳細記一筆 / 拍收據" class="quicklog-glow-plus tap-scale w-9 h-9 rounded-full text-white flex items-center justify-center shrink-0 transition">
 <i data-lucide="plus" class="w-4 h-4"></i>
 </button>
-<button type="button" id="qaTransferBtn" title="戶口轉帳 / 換匯" class="tap-scale w-9 h-9 rounded-full bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-100 text-indigo-500 flex items-center justify-center shrink-0 transition">
-<i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-</button>
 </div>
-<div id="smartNlpPreview" class="hidden px-2 text-[10px] font-semibold text-pink-600 flex items-center gap-1.5 flex-wrap"></div>
-<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-<button type="button" id="openPaydayModalBtn" class="tap-scale shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-[10px] font-bold text-amber-800 transition flex items-center gap-1" title="發薪日一鍵資金分流">
+<div id="smartNlpPreview" class="hidden px-3 text-[10px] font-semibold text-pink-400 flex items-center gap-1.5 flex-wrap"></div>
+<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 opacity-85">
+<button type="button" id="openPaydayModalBtn" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1" title="發薪日一鍵資金分流">
 <span>💼</span><span>發薪分流</span>
 </button>
 ${quickPresets.map(p => `
-<button type="button" data-quick-preset-amt="${p.amt}" data-quick-preset-cat="${p.cat}" data-quick-preset-note="${p.note || p.label}" class="tap-scale shrink-0 px-2.5 py-1 rounded-full bg-pink-50/45 hover:bg-pink-50 border border-pink-100/80 text-[10px] font-semibold text-slate-700 transition flex items-center gap-1">
-<span>${p.emoji}</span><span>${p.label}</span><span class="text-[9px] text-slate-400 tabular-nums">$${p.amt}</span>
+<button type="button" data-quick-preset-amt="${p.amt}" data-quick-preset-cat="${p.cat}" data-quick-preset-note="${p.note || p.label}" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1">
+<span>${p.emoji}</span><span>${p.label}</span><span class="opacity-65 tabular-nums">$${p.amt}</span>
 </button>
 `).join('')}
-<button type="button" id="openEditPresetsBtn" title="自訂快記按鈕" class="tap-scale shrink-0 w-6 h-6 rounded-full bg-pink-50/60 hover:bg-pink-100 border border-pink-100/80 text-slate-400 hover:text-pink-600 flex items-center justify-center text-[10px] transition">✎</button>
+<button type="button" id="openEditPresetsBtn" title="自訂快記按鈕" class="quicklog-preset-chip tap-scale shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] transition">✎</button>
 </div>
 </div>
 
 <div class="space-y-2.5">
 <div class="flex items-center justify-between px-1">
-<span class="text-[11px] font-extrabold text-slate-500 tracking-wider flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>資產微膠囊</span>
-<button type="button" id="qaAiBtn" class="tap-scale text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 text-emerald-700 transition">✨ AI 選股顧問 →</button>
+<span class="text-[11px] font-bold text-slate-400 tracking-wider">資產概覽</span>
+<button type="button" id="qaAiBtn" class="tap-scale text-[10px] font-bold text-pink-400 hover:underline transition">✨ AI 選股顧問 →</button>
 </div>
 <div class="grid grid-cols-2 gap-3">
-<button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5"><span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 tabular-nums shrink-0">${state.accounts.length}戶 · ${cashRatioPct}%</span>
+<button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
+<span class="text-[10px] font-semibold text-emerald-400/90 tabular-nums shrink-0">${cashRatioPct}%</span>
 </div>
-<div class="text-[17px] font-black text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(cashTotal, base)}</div>
+<div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(cashTotal, base)}</div>
 </button>
-<button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5"><span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${pnlPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'}">${pnlPositive ? '+' : ''}${formatMoney(portfolioPnL, base)}</span>
+<button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
+<span class="text-[10px] font-bold tabular-nums truncate max-w-[46%] ${pnlPositive ? 'text-emerald-400' : 'text-rose-400'}">${pnlPositive ? '+' : ''}${formatMoney(portfolioPnL, base)}</span>
 </div>
-<div class="text-[17px] font-black text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(portfolioTotal, base)}</div>
+<div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(portfolioTotal, base)}</div>
 </button>
-<button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5"><span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 tabular-nums shrink-0">${(state.goals || []).length}個 · ${goalsAvgPct}%</span>
+<button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+<span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
+<span class="text-[10px] font-semibold text-amber-400/90 tabular-nums shrink-0">${goalsAvgPct}%</span>
 </div>
-<div class="text-[17px] font-black text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(goalsSavedTotal, base)}</div>
+<div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(goalsSavedTotal, base)}</div>
 </button>
-<button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] px-4 py-3.5 space-y-2 relative overflow-hidden">
-<div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500">
-<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>信用卡負債</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap truncate ${debtToCashPct >= 50 ? 'bg-rose-50 text-rose-600' : (totalLiabilities <= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500')}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `佔 ${debtToCashPct}%`) : '零負債 ✨'}</span>
+<button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+<div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
+<span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>總負債</span>
+<span class="text-[10px] font-semibold tabular-nums whitespace-nowrap truncate ${totalLiabilities > 0 ? 'text-rose-400' : 'text-emerald-400'}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `${debtToCashPct}%`) : '零負債'}</span>
 </div>
-<div class="text-[17px] font-black ${totalLiabilities > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums tracking-tight truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
+<div class="text-[19px] font-black ${totalLiabilities > 0 ? 'text-rose-500' : 'text-emerald-500'} tabular-nums tracking-tight text-left truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
 </button>
 </div>
 </div>
@@ -6798,14 +6910,14 @@ if (phoneEl && state.theme) {
 const isDarkNow = !!state.theme.darkMode;
 phoneEl.classList.toggle('phone-dark', isDarkNow);
 document.body.classList.toggle('dark-mode', isDarkNow);
-const statusBg = isDarkNow ? '#160b24' : '#fff5f9';
+const statusBg = isDarkNow ? '#0a0812' : '#fff5f9';
 const metaTheme = document.getElementById('dynamicThemeColor');
 if (metaTheme) metaTheme.setAttribute('content', statusBg);
 document.documentElement.style.backgroundColor = statusBg;
 const mainWrap = document.querySelector('main');
-if (mainWrap) mainWrap.style.backgroundColor = isDarkNow ? '#0f071c' : '';
+if (mainWrap) mainWrap.style.backgroundColor = isDarkNow ? '#0a0812' : '';
 document.body.style.background = isDarkNow
-  ? 'linear-gradient(160deg, #160b24 0%, #1e1033 50%, #140a21 100%)'
+  ? 'linear-gradient(165deg, #0a0812 0%, #0f0b1b 52%, #140f24 100%)'
   : 'linear-gradient(160deg, #fff5f9 0%, #fffafd 50%, #f9f5ff 100%)';
 try {
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
@@ -9400,6 +9512,7 @@ async function pushToFirestoreNow(silent = true) {
     });
     fbLastRemoteTs = ts;
     fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+    window.__fbLastSyncTime = fbLastSyncTime;
     updateFirebaseAuthUI();
     if (!silent) showToast(`☁️ 已同步至雲端 (${fbLastSyncTime})`);
     return true;
@@ -9522,6 +9635,7 @@ function startFirestoreRealtimeSync(user) {
         applySyncedApiKeys(data.apiKeys, isFromOtherDevice);
         fbLastRemoteTs = remoteTs;
         fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+        window.__fbLastSyncTime = fbLastSyncTime;
         try {
           const localPayload = pickPersistable(state);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(localPayload));
@@ -9540,6 +9654,7 @@ function startFirestoreRealtimeSync(user) {
       const keysUpdated = applySyncedApiKeys(data.apiKeys, false);
       fbLastRemoteTs = Math.max(fbLastRemoteTs, remoteTs);
       fbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+      window.__fbLastSyncTime = fbLastSyncTime;
       if (keysUpdated) {
         if (typeof fillUnifiedApiInputs === 'function') fillUnifiedApiInputs();
         renderApp();
@@ -9613,6 +9728,7 @@ document.getElementById('fbLogoutBtn')?.addEventListener('click', async () => {
   if (fbUnsubInbox) { fbUnsubInbox(); fbUnsubInbox = null; }
   await fbAuth.signOut();
   fbLastSyncTime = '';
+  window.__fbLastSyncTime = '';
   fbLastRemoteTs = 0;
   updateFirebaseAuthUI();
   if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
