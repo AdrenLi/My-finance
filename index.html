@@ -1645,6 +1645,67 @@ body.dark-mode .bm-crystal-btn.is-locked-btn .bm-crystal-title,
 .phone-dark .bm-crystal-btn.is-locked-btn .bm-crystal-title {
   color: rgba(203, 195, 227, 0.56) !important;
 }
+/* Buckme 6.5 System & Security: Obsidian Aurora Glass & Porcelain */
+.bm-sys-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  padding-left: 4px;
+}
+body.dark-mode .bm-sys-section-label,
+.phone-dark .bm-sys-section-label {
+  color: rgba(203, 195, 227, 0.62) !important;
+}
+.bm-sys-card {
+  position: relative;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 253, 0.93) 100%);
+  border: 1px solid rgba(244, 166, 200, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 12px 26px -16px rgba(157, 78, 128, 0.16);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+body.dark-mode .bm-sys-card,
+.phone-dark .bm-sys-card {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 34px -18px rgba(3, 1, 10, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+}
+body.dark-mode .bm-sys-card:hover,
+.phone-dark .bm-sys-card:hover {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+.bm-sys-icon {
+  background: linear-gradient(145deg, rgba(255, 245, 251, 0.95), rgba(245, 243, 255, 0.9));
+  border: 1px solid rgba(244, 166, 200, 0.26);
+}
+body.dark-mode .bm-sys-icon,
+.phone-dark .bm-sys-icon {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.bm-sys-divider {
+  border-color: rgba(244, 166, 200, 0.22);
+}
+body.dark-mode .bm-sys-divider,
+.phone-dark .bm-sys-divider {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+@keyframes bmSyncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+  50% { opacity: 0.78; transform: scale(1.12); box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); }
+}
+.bm-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #34d399;
+  display: inline-block;
+  animation: bmSyncPulse 2.2s ease-in-out infinite;
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -4934,7 +4995,7 @@ return `
 </span>
 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/105 border border-white text-slate-600 shadow-2xs whitespace-nowrap shrink-0">${flagMap[acc.currency] || ''} ${acc.currency}</span>
 </div>
-<span class="text-[10px] font-bold ${cardTheme.accent} bg-white/100 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
+<span class="text-[10px] font-bold ${cardTheme.accent} bg-white/80 px-2 py-0.5 rounded-full shrink-0">${acc.last4 ? `••${acc.last4}` : '管理'} ›</span>
 </div>
 <div class="relative z-10">
 <div class="text-[11px] text-slate-500 font-bold truncate">${acc.bank ? `${acc.bank} · ` : ''}${acc.name}</div>
@@ -5638,11 +5699,11 @@ const heroHtml = `
 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${healthTone}">${healthLabel}</span>
 </div>
 <div class="grid grid-cols-2 gap-2">
-<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/100 border border-pink-100/80'}">
+<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/80 border border-pink-100/80'}">
 <div class="text-[10px] font-semibold ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">本月儲蓄率</div>
 <div class="text-sm font-black tabular-nums mt-0.5 ${isDark ? 'text-white' : 'text-[#2d1629]'}">${monthIncome > 0 ? savingsRate + '%' : '待入帳'}</div>
 </div>
-<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/100 border border-purple-100/80'}">
+<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/80 border border-purple-100/80'}">
 <div class="text-[10px] font-semibold ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">備用金可撐</div>
 <div class="text-sm font-black tabular-nums mt-0.5 ${isDark ? 'text-white' : 'text-[#2d1629]'}">${emergencyMonths} 月</div>
 </div>
@@ -6399,7 +6460,7 @@ ${positive ? '▲ +' : '▼ '}${hGainPct}%
 
 <div class="flex items-center justify-between gap-2 pt-1">
 <div class="flex items-center gap-1.5 flex-1">
-<div class="flex-1 h-1.5 rounded-full bg-white/100 overflow-hidden"><div class="holding-weight-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${weightPct}%"></div></div>
+<div class="flex-1 h-1.5 rounded-full bg-white/80 overflow-hidden"><div class="holding-weight-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${weightPct}%"></div></div>
 <span class="text-[10px] font-bold text-slate-400 tabular-nums shrink-0">${weightPct}%</span>
 </div>
 <div class="flex items-center gap-1 shrink-0">
@@ -7281,210 +7342,229 @@ return;
 
 container.innerHTML = `
 ${settingsSeg}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-6 space-y-4 min-w-0">
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 divide-y divide-pink-50 card-soft overflow-hidden">
-<div class="px-4 py-3.5 space-y-2.5">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-3 min-w-0">
-<span class="w-8 h-8 rounded-2xl bg-purple-100/70 text-purple-600 flex items-center justify-center shrink-0"><i data-lucide="moon-star" class="w-4 h-4"></i></span>
-<div class="min-w-0">
-<div class="text-xs font-bold text-slate-900">外觀模式</div>
-<div class="text-[10px] text-slate-400 truncate">${state.theme?.autoNightMode ? `${String(state.theme?.nightStartHour ?? 19).padStart(2, '0')}:00 – ${String(state.theme?.nightEndHour ?? 7).padStart(2, '0')}:00 自動星月夜間` : (state.theme?.darkMode ? '星月夜間模式' : '櫻花日間模式')}</div>
-</div>
-</div>
-<div class="inline-flex items-center bg-pink-50/90 border border-pink-100 rounded-full p-0.5 shrink-0">
-${[
-  ['day', '日間', !state.theme?.autoNightMode && !state.theme?.darkMode],
-  ['night', '夜間', !state.theme?.autoNightMode && !!state.theme?.darkMode],
-  ['auto', '自動', !!state.theme?.autoNightMode]
-].map(([mode, label, active]) => `<button type="button" data-appearance-mode="${mode}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition whitespace-nowrap ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'}">${label}</button>`).join('')}
-</div>
-</div>
-${state.theme?.autoNightMode ? `
-<div class="grid grid-cols-2 gap-2 pt-0.5">
-<div class="flex items-center justify-between gap-1 rounded-xl bg-pink-50/50 border border-pink-100 px-2.5 py-1.5">
-<span class="text-[10px] font-semibold text-slate-500 shrink-0">夜間開始</span>
-<div class="flex items-center gap-1 shrink-0">
-<button type="button" data-night-start-delta="-1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">−</button>
-<span class="text-[11px] font-extrabold text-slate-800 tabular-nums w-9 text-center">${String(state.theme?.nightStartHour ?? 19).padStart(2,'0')}:00</span>
-<button type="button" data-night-start-delta="1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">+</button>
-</div>
-</div>
-<div class="flex items-center justify-between gap-1 rounded-xl bg-pink-50/50 border border-pink-100 px-2.5 py-1.5">
-<span class="text-[10px] font-semibold text-slate-500 shrink-0">日間恢復</span>
-<div class="flex items-center gap-1 shrink-0">
-<button type="button" data-night-end-delta="-1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">−</button>
-<span class="text-[11px] font-extrabold text-slate-800 tabular-nums w-9 text-center">${String(state.theme?.nightEndHour ?? 7).padStart(2,'0')}:00</span>
-<button type="button" data-night-end-delta="1" class="tap-scale w-5 h-5 rounded-full bg-white/100 border border-pink-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center leading-none">+</button>
-</div>
-</div>
-</div>` : ''}
-</div>
+<div class="pb-36 space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+  <!-- Left Column: 外觀與隱私 + 雲端與帳本 (Data & Currency) -->
+  <div class="md:col-span-6 space-y-5 min-w-0">
+    <!-- Section 1: 外觀與隱私 -->
+    <div class="space-y-2">
+      <div class="bm-sys-section-label">外觀與隱私</div>
+      <div class="bm-sys-card overflow-hidden">
+        <div class="px-4 py-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="moon-star" class="w-4 h-4"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">外觀模式</div>
+                <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${state.theme?.autoNightMode ? `${String(state.theme?.nightStartHour ?? 19).padStart(2, '0')}:00 – ${String(state.theme?.nightEndHour ?? 7).padStart(2, '0')}:00 自動星月夜間` : (state.theme?.darkMode ? '星月夜間模式' : '櫻花日間模式')}</div>
+              </div>
+            </div>
+            <div class="inline-flex items-center rounded-full p-0.5 shrink-0 ${isDarkSp ? 'bg-white/10 border border-white/15' : 'bg-pink-50/90 border border-pink-100'}">
+              ${[
+                ['day', '日間', !state.theme?.autoNightMode && !state.theme?.darkMode],
+                ['night', '夜間', !state.theme?.autoNightMode && !!state.theme?.darkMode],
+                ['auto', '自動', !!state.theme?.autoNightMode]
+              ].map(([mode, label, active]) => `<button type="button" data-appearance-mode="${mode}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition whitespace-nowrap ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : (isDarkSp ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">${label}</button>`).join('')}
+            </div>
+          </div>
 
-<div class="px-4 py-3 flex items-center justify-between gap-2">
-<div class="flex items-center gap-3">
-<span class="w-8 h-8 rounded-2xl bg-pink-100/70 text-pink-600 flex items-center justify-center shrink-0"><i data-lucide="eye-off" class="w-4 h-4"></i></span>
-<div>
-<div class="text-xs font-bold text-slate-900">隱私金額遮罩</div>
-<div class="text-[10px] text-slate-400">外出開啟 App 時自動隱藏所有餘額</div>
-</div>
-</div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input id="settingsPrivacyToggle" type="checkbox" ${(state.privacyMode || (state.theme && state.theme.hideAmounts)) ? 'checked' : ''} class="sr-only peer" />
-<div class="w-10 h-5 bg-pink-100 rounded-full peer peer-checked:bg-pink-400 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-</label>
-</div>
-</div>
+          ${state.theme?.autoNightMode ? `
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <div class="flex items-center justify-between gap-1 rounded-2xl px-2.5 py-2 ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-pink-50/55 border border-pink-100'}">
+              <span class="text-[10px] font-semibold shrink-0 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">夜間開始</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-night-start-delta="-1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">−</button>
+                <span class="text-[11px] font-extrabold tabular-nums w-9 text-center ${isDarkSp ? 'text-white' : 'text-slate-800'}">${String(state.theme?.nightStartHour ?? 19).padStart(2,'0')}:00</span>
+                <button type="button" data-night-start-delta="1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">+</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-1 rounded-2xl px-2.5 py-2 ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-pink-50/55 border border-pink-100'}">
+              <span class="text-[10px] font-semibold shrink-0 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">日間恢復</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-night-end-delta="-1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">−</button>
+                <span class="text-[11px] font-extrabold tabular-nums w-9 text-center ${isDarkSp ? 'text-white' : 'text-slate-800'}">${String(state.theme?.nightEndHour ?? 7).padStart(2,'0')}:00</span>
+                <button type="button" data-night-end-delta="1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">+</button>
+              </div>
+            </div>
+          </div>` : ''}
+        </div>
 
-<div class="bg-white/95 rounded-[22px] border ${needReminder ? 'border-amber-200/80' : 'border-pink-100/90'} p-4 card-soft space-y-2.5">
-<div class="flex items-center justify-between gap-3">
-<div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">本機資料安全與帳本管理</div>
-<div class="text-[10px] ${needReminder ? 'text-amber-700 font-semibold' : 'text-slate-400'} mt-0.5">${backupStatusLine}</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="openDataModalBtn" class="tap-scale px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 text-[11px] font-bold whitespace-nowrap transition">管理帳本</button>
-<button type="button" id="quickJsonBackupBtn" class="tap-scale px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 hover:opacity-95 text-white text-[11px] font-bold shadow-xs whitespace-nowrap transition">一鍵備份</button>
-</div>
-</div>
-</div>
+        <div class="bm-sys-divider border-t px-4 py-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="eye-off" class="w-4 h-4"></i></span>
+            <div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">隱私金額遮罩</div>
+              <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">外出開啟 App 時自動隱藏所有餘額</div>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="settingsPrivacyToggle" type="checkbox" ${(state.privacyMode || (state.theme && state.theme.hideAmounts)) ? 'checked' : ''} class="sr-only peer" />
+            <div class="w-10 h-5 rounded-full peer after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 ${isDarkSp ? 'bg-white/15 peer-checked:bg-pink-400' : 'bg-pink-100 peer-checked:bg-pink-400'}"></div>
+          </label>
+        </div>
+      </div>
+    </div>
 
-<details class="group bg-white/95 rounded-[22px] border border-pink-100/90 card-soft overflow-hidden">
-<summary class="list-none cursor-pointer px-4 py-3.5 flex items-center justify-between hover:bg-pink-50/40 transition gap-2">
-<div class="flex items-center gap-2.5 min-w-0">
-<span class="w-8 h-8 rounded-2xl bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0"><i data-lucide="globe" class="w-4 h-4"></i></span>
-<div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">幣別與澳門匯率偏好</div>
-<div class="text-[10px] text-slate-400 truncate">${currFlag} · ${state.hkdParityMode ? '澳門港幣 1:1 開啟' : '即時市場匯率'}</div>
-</div>
-</div>
-<span class="text-[10px] font-bold text-pink-500 group-open:hidden shrink-0">調整</span>
-<span class="text-[10px] font-bold text-slate-400 hidden group-open:inline shrink-0">收合</span>
-</summary>
-<div class="px-4 pb-4 pt-1 space-y-3">
-<div>
-<div class="flex items-center justify-between mb-2">
-<span class="text-xs font-bold text-slate-900">${t('defaultCurrency')}</span>
-<button type="button" id="refreshRatesBtn" class="text-[11px] text-pink-500 font-bold flex items-center gap-1 hover:underline">
-<i data-lucide="refresh-cw" class="w-3 h-3"></i><span>更新匯率</span>
-</button>
-</div>
-<div class="grid grid-cols-4 gap-1.5">
-${currOpts.map(([code, label]) => {
-const active = state.baseCurrency === code;
-return `<button type="button" data-currency="${code}" class="currency-btn tap-scale py-2 px-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-pink-400 text-white shadow-sm' : 'bg-pink-50/70 text-slate-600 hover:text-slate-900'}">${label}</button>`;
-}).join('')}
-</div>
-<div class="text-[10px] text-slate-400 mt-1.5 tabular-nums">
-1 USD = ${(state.rates?.HKD || 7.8344).toFixed(3)} HKD · ${(state.rates?.MOP || 8.0982).toFixed(3)} MOP · ${(state.rates?.CNY || 6.6612).toFixed(3)} CNY
-</div>
-</div>
-<label class="flex items-center justify-between bg-[#fff5fa] rounded-2xl px-3.5 py-2.5 border border-pink-100 cursor-pointer">
-<div>
-<div class="text-xs font-bold text-slate-800">澳門商戶港幣 1:1 模式</div>
-<div class="text-[10px] text-slate-400">HKD 與 MOP 按 1:1 等值換算</div>
-</div>
-<input id="hkdParityToggle" type="checkbox" ${state.hkdParityMode ? 'checked' : ''} class="w-4 h-4 accent-pink-400" />
-</label>
-</div>
-</details>
-</div>
+    <!-- Section 2: 雲端與帳本 (Local Backup & Currency) -->
+    <div class="space-y-2.5">
+      <div class="bm-sys-section-label">雲端與帳本</div>
+      <div class="bm-sys-card p-4 space-y-2.5 ${needReminder ? (isDarkSp ? 'border-amber-400/35' : 'border-amber-200/90') : ''}">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">本機資料安全與帳本管理</div>
+            <div class="text-[10px] mt-0.5 ${needReminder ? (isDarkSp ? 'text-amber-300 font-semibold' : 'text-amber-700 font-semibold') : (isDarkSp ? 'text-slate-400' : 'text-slate-500')}">${backupStatusLine}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="openDataModalBtn" class="tap-scale px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}">管理帳本</button>
+            <button type="button" id="quickJsonBackupBtn" class="bm-primary-pill tap-scale px-3.5 py-1.5 rounded-full text-white text-[11px] font-bold whitespace-nowrap transition">一鍵備份</button>
+          </div>
+        </div>
+      </div>
 
-<div class="md:col-span-6 space-y-4 min-w-0">
-<div class="grid grid-cols-2 gap-3">
-<button type="button" id="openThemeModalBtn" class="tap-scale text-left rounded-[22px] bg-gradient-to-br from-[#fff0f7] via-white to-[#fdf2ff] border border-pink-100/90 hover:border-pink-300 p-3.5 card-soft flex flex-col justify-between gap-2.5 transition">
-<div class="flex items-center justify-between w-full">
-<span class="w-9 h-9 rounded-2xl bg-pink-100/80 text-pink-600 flex items-center justify-center shadow-xs"><i data-lucide="palette" class="w-4 h-4"></i></span>
-<div class="flex items-center gap-1">${curAccentInfo.dots.map(c => `<span class="w-2.5 h-2.5 rounded-full" style="background:${c}"></span>`).join('')}</div>
-</div>
-<div>
-<div class="text-xs font-extrabold text-slate-900">個性化檔案</div>
-<div class="text-[10px] text-pink-500 font-semibold mt-0.5">頭像・色票・首頁模組</div>
-</div>
-</button>
+      <details class="group bm-sys-card overflow-hidden">
+        <summary class="list-none cursor-pointer px-4 py-3.5 flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-rose-300' : 'text-rose-500'}"><i data-lucide="globe" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">幣別與澳門匯率偏好</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${currFlag} · ${state.hkdParityMode ? '澳門港幣 1:1 開啟' : '即時市場匯率'}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold group-open:hidden shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">調整</span>
+          <span class="text-[10px] font-bold hidden group-open:inline shrink-0 ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">收合</span>
+        </summary>
+        <div class="px-4 pb-4 pt-1 space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('defaultCurrency')}</span>
+              <button type="button" id="refreshRatesBtn" class="text-[11px] font-bold flex items-center gap-1 hover:underline ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>更新匯率</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${currOpts.map(([code, label]) => {
+                const active = state.baseCurrency === code;
+                return `<button type="button" data-currency="${code}" class="currency-btn tap-scale py-2 px-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-sm' : (isDarkSp ? 'bg-white/10 text-slate-300 hover:text-white border border-white/10' : 'bg-pink-50/70 text-slate-600 hover:text-slate-900')}">${label}</button>`;
+              }).join('')}
+            </div>
+            <div class="text-[10px] mt-1.5 tabular-nums ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">
+              1 USD = ${(state.rates?.HKD || 7.8344).toFixed(3)} HKD · ${(state.rates?.MOP || 8.0982).toFixed(3)} MOP · ${(state.rates?.CNY || 6.6612).toFixed(3)} CNY
+            </div>
+          </div>
+          <label class="flex items-center justify-between rounded-2xl px-3.5 py-2.5 cursor-pointer ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-[#fff5fa] border border-pink-100'}">
+            <div>
+              <div class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-800'}">澳門商戶港幣 1:1 模式</div>
+              <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">HKD 與 MOP 按 1:1 等值換算</div>
+            </div>
+            <input id="hkdParityToggle" type="checkbox" ${state.hkdParityMode ? 'checked' : ''} class="w-4 h-4 accent-pink-400" />
+          </label>
+        </div>
+      </details>
+    </div>
+  </div>
 
-<button type="button" id="openCloudModalBtn" class="tap-scale text-left rounded-[22px] bg-gradient-to-br from-[#f2fcf8] via-white to-[#effcf6] border border-emerald-100/90 hover:border-emerald-300 p-3.5 card-soft flex flex-col justify-between gap-2.5 transition">
-<div class="flex items-center justify-between w-full">
-<span class="w-9 h-9 rounded-2xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shadow-xs"><i data-lucide="cloud" class="w-4 h-4"></i></span>
-<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isCloudAuto ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-100'}">${isFbSignedIn ? '即時同步' : (isCloudAuto ? '自動中' : '未綁定')}</span>
-</div>
-<div>
-<div class="text-xs font-extrabold text-slate-900">${t('setCloudTitle')}</div>
-<div class="text-[10px] text-emerald-600/85 font-semibold mt-0.5">${isFbSignedIn ? 'Google 帳號即時同步中' : (isCloudAuto ? 'Gist 雲端備份中' : '跨裝置同步與代理')}</div>
-</div>
-</button>
+  <!-- Right Column: 2x2 功能磚 + 系統維護 -->
+  <div class="md:col-span-6 space-y-5 min-w-0">
+    <!-- 2x2 De-noised Feature Tiles -->
+    <div class="space-y-2">
+      <div class="bm-sys-section-label">核心功能設定</div>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="openThemeModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
+          <div class="flex items-center justify-between w-full">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="palette" class="w-4 h-4"></i></span>
+            <div class="flex items-center gap-1">${curAccentInfo.dots.map(c => `<span class="w-2 h-2 rounded-full opacity-85" style="background:${c}"></span>`).join('')}</div>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">個性化檔案</div>
+            <div class="text-[10px] mt-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">頭像・色票・首頁模組</div>
+          </div>
+        </button>
 
-<button type="button" id="openSecurityModalBtn" class="tap-scale text-left rounded-[22px] bg-gradient-to-br from-[#f5f3ff] via-white to-[#faf5ff] border border-purple-100/90 hover:border-purple-300 p-3.5 card-soft flex flex-col justify-between gap-2.5 transition">
-<div class="flex items-center justify-between w-full">
-<span class="w-9 h-9 rounded-2xl bg-purple-100/80 text-purple-600 flex items-center justify-center shadow-xs"><i data-lucide="scan-face" class="w-4 h-4"></i></span>
-<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${lockOn ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-100'}">${lockOn ? '已保護' : '未開啟'}</span>
-</div>
-<div>
-<div class="text-xs font-extrabold text-slate-900">${t('setSecTitle')}</div>
-<div class="text-[10px] text-purple-600/85 font-semibold mt-0.5">${lockOn ? '4 位 PIN 密碼鎖' : '開啟隱私密碼鎖'}</div>
-</div>
-</button>
+        <button type="button" id="openCloudModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-emerald-300' : 'text-emerald-600'}"><i data-lucide="cloud" class="w-4 h-4"></i></span>
+            ${isCloudAuto
+              ? `<span class="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'}"><span class="bm-sync-dot"></span><span>${isFbSignedIn ? '即時同步' : '自動同步'}</span></span>`
+              : `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${isDarkSp ? 'bg-white/10 text-slate-400 border border-white/10' : 'bg-slate-100 text-slate-500'}">未綁定</span>`}
+          </div>
+          <div>
+            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('setCloudTitle')}</div>
+            <div class="text-[10px] mt-0.5 truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${isFbSignedIn ? 'Google 帳號即時同步中' : (isCloudAuto ? 'Gist 雲端備份中' : '跨裝置同步與代理')}</div>
+          </div>
+        </button>
 
-<button type="button" id="openCategoriesModalBtn" class="tap-scale text-left rounded-[22px] bg-gradient-to-br from-[#fffbeb] via-white to-[#fff5f2] border border-amber-100/90 hover:border-amber-300 p-3.5 card-soft flex flex-col justify-between gap-2.5 transition">
-<div class="flex items-center justify-between w-full">
-<span class="w-9 h-9 rounded-2xl bg-amber-100/80 text-amber-600 flex items-center justify-center shadow-xs"><i data-lucide="tags" class="w-4 h-4"></i></span>
-<span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white text-amber-600 border border-amber-100">${getExpenseCategoryObjs().length + getIncomeCategoryObjs().length} 個分類</span>
-</div>
-<div>
-<div class="text-xs font-extrabold text-slate-900">自訂收支分類</div>
-<div class="text-[10px] text-amber-700/85 font-semibold mt-0.5">新增或管理收支項目</div>
-</div>
-</button>
-</div>
+        <button type="button" id="openSecurityModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
+          <div class="flex items-center justify-between w-full">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="scan-face" class="w-4 h-4"></i></span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('setSecTitle')}</div>
+            <div class="text-[10px] mt-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${lockOn ? '已保護 · 4 位 PIN 密碼鎖' : '未開啟 · 隱私密碼鎖'}</div>
+          </div>
+        </button>
 
-<details class="group bg-white/95 rounded-[22px] border border-pink-100/90 card-soft overflow-hidden">
-<summary class="list-none cursor-pointer px-4 py-3.5 flex items-center justify-between hover:bg-pink-50/40 transition">
-<div class="flex items-center gap-2.5">
-<span class="w-8 h-8 rounded-2xl bg-purple-100/70 text-purple-600 flex items-center justify-center shrink-0"><i data-lucide="key-round" class="w-4 h-4"></i></span>
-<div>
-<div class="text-xs font-extrabold text-slate-900">進階與 API 連線金鑰</div>
-<div class="text-[10px] text-slate-400">Gemini AI 與 Finnhub 即時報價（選填）</div>
-</div>
-</div>
-<span class="text-[10px] font-bold text-pink-500 group-open:hidden">展開</span>
-<span class="text-[10px] font-bold text-slate-400 hidden group-open:inline">收合</span>
-</summary>
-<div class="pb-1.5 divide-y divide-pink-50/60">
-<button type="button" id="openGeminiModalBtn" class="w-full px-4 py-3 text-left hover:bg-pink-50/40 flex items-center justify-between gap-2 transition">
-<div class="flex items-center gap-3">
-<span class="w-8 h-8 rounded-2xl bg-fuchsia-100/70 text-fuchsia-600 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
-<span class="text-xs font-bold text-slate-900">Gemini AI 顧問與收據辨識</span>
-</div>
-<div class="flex items-center gap-1.5">
-<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${hasGemini ? 'bg-emerald-50 text-emerald-700' : 'bg-pink-50 text-pink-500'}">${hasGemini ? '已連接' : '未綁定'}</span>
-<i data-lucide="chevron-right" class="w-4 h-4 text-pink-300"></i>
-</div>
-</button>
-<button type="button" id="openFinnhubModalBtn" class="w-full px-4 py-3 text-left hover:bg-pink-50/40 flex items-center justify-between gap-2 transition">
-<div class="flex items-center gap-3">
-<span class="w-8 h-8 rounded-2xl bg-sky-100/70 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="candlestick-chart" class="w-4 h-4"></i></span>
-<span class="text-xs font-bold text-slate-900">Finnhub 即時美股報價</span>
-</div>
-<div class="flex items-center gap-1.5">
-<span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${hasFinnhub ? 'bg-emerald-50 text-emerald-700' : 'bg-pink-50 text-pink-500'}">${hasFinnhub ? '已連接' : '未綁定'}</span>
-<i data-lucide="chevron-right" class="w-4 h-4 text-pink-300"></i>
-</div>
-</button>
-</div>
-</details>
+        <button type="button" id="openCategoriesModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
+          <div class="flex items-center justify-between w-full">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"><i data-lucide="tags" class="w-4 h-4"></i></span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">自訂收支分類</div>
+            <div class="text-[10px] mt-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">共 ${getExpenseCategoryObjs().length + getIncomeCategoryObjs().length} 個分類項目</div>
+          </div>
+        </button>
+      </div>
+    </div>
 
-<button type="button" id="forceUpdateVersionBtn" class="tap-scale w-full rounded-[22px] bg-white/95 border border-pink-100/90 hover:border-pink-300 px-4 py-3.5 card-soft flex items-center justify-between gap-3 text-left transition">
-<div class="flex items-center gap-2.5 min-w-0">
-<span class="w-8 h-8 rounded-2xl bg-pink-100/80 text-pink-600 flex items-center justify-center shrink-0"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
-<div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">檢查／強制更新版本</div>
-<div class="text-[10px] text-slate-400">清除快取並帶時間參數重整（保留帳本資料）</div>
-</div>
-</div>
-<span class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-pink-50 text-pink-600 border border-pink-100 shrink-0">立即更新</span>
-</button>
-</div>
+    <!-- Section 3: 系統維護 -->
+    <div class="space-y-2.5">
+      <div class="bm-sys-section-label">系統維護</div>
+      <details class="group bm-sys-card overflow-hidden">
+        <summary class="list-none cursor-pointer px-4 py-3.5 flex items-center justify-between transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="key-round" class="w-4 h-4"></i></span>
+            <div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">進階與 API 連線金鑰</div>
+              <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">Gemini AI 與 Finnhub 即時報價（選填）</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold group-open:hidden ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">展開</span>
+          <span class="text-[10px] font-bold hidden group-open:inline ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">收合</span>
+        </summary>
+        <div class="bm-sys-divider border-t pb-1 divide-y ${isDarkSp ? 'divide-white/10' : 'divide-pink-50/80'}">
+          <button type="button" id="openGeminiModalBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+            <div class="flex items-center gap-3">
+              <span class="bm-sys-icon w-8 h-8 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-fuchsia-300' : 'text-fuchsia-600'}"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+              <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">Gemini AI 顧問與收據辨識</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${hasGemini ? (isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700') : (isDarkSp ? 'bg-white/10 text-slate-400' : 'bg-pink-50 text-pink-500')}">${hasGemini ? '已連接' : '未綁定'}</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+            </div>
+          </button>
+          <button type="button" id="openFinnhubModalBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+            <div class="flex items-center gap-3">
+              <span class="bm-sys-icon w-8 h-8 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-sky-300' : 'text-sky-600'}"><i data-lucide="candlestick-chart" class="w-4 h-4"></i></span>
+              <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">Finnhub 即時美股報價</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${hasFinnhub ? (isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700') : (isDarkSp ? 'bg-white/10 text-slate-400' : 'bg-pink-50 text-pink-500')}">${hasFinnhub ? '已連接' : '未綁定'}</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+            </div>
+          </button>
+        </div>
+      </details>
+
+      <button type="button" id="forceUpdateVersionBtn" class="bm-sys-card tap-scale w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">檢查／強制更新版本</div>
+            <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">清除快取並帶時間參數重整（保留帳本資料）</div>
+          </div>
+        </div>
+        <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-pink-200 border border-white/15' : 'bg-pink-50 text-pink-600 border border-pink-100'}">立即更新</span>
+      </button>
+    </div>
+  </div>
 </div>
 `;
 }
