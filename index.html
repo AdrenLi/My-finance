@@ -323,15 +323,13 @@ backdrop-filter: blur(22px) saturate(180%);
 border: 1px solid rgba(255, 255, 255, 0.85);
 box-shadow: 0 10px 30px -6px rgba(244, 114, 182, 0.22), 0 2px 10px rgba(15, 23, 42, 0.08);
 padding: 5px 8px;
-transform: none !important;
-opacity: 1 !important;
-pointer-events: auto !important;
-transition: background 0.24s ease, border-color 0.24s ease;
+will-change: transform, opacity;
+transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
 .app-bottomnav.nav-hidden {
-transform: none !important;
-opacity: 1 !important;
-pointer-events: auto !important;
+transform: translateY(calc(100% + 32px));
+opacity: 0;
+pointer-events: none;
 }
 .phone-dark .app-bottomnav {
 background: rgba(34, 24, 54, 0.74) !important;
@@ -1807,7 +1805,7 @@ body.dark-mode .hero-mascot-popover,
 <div class="mt-4 text-xl font-extrabold tracking-tight bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 bg-clip-text text-transparent">Buckme 6.5</div>
 <div class="mt-1 text-xs font-semibold text-slate-500">把每一筆小日常，存成發光的自由 ✨</div>
 </div>
-<div id="appScreenBody" class="flex-1 md:order-2 overflow-y-auto no-scrollbar px-4 md:px-6 pb-32 md:pb-16 space-y-4" style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);">
+<div id="appScreenBody" class="flex-1 md:order-2 overflow-y-auto no-scrollbar px-4 md:px-6 pb-28 md:pb-16 space-y-4" style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem); padding-bottom: max(96px, calc(env(safe-area-inset-bottom, 0px) + 96px));">
 </div>
 <div id="floatingQuickCapsule" class="hidden md:flex floating-capsule absolute right-4 bottom-4 z-10 items-center gap-1 bg-white/85 backdrop-blur-md border border-pink-200/70 rounded-full px-1.5 py-1 shadow-md">
 <button id="openAiAssistantTopBtn" type="button" class="w-7 h-7 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-600 flex items-center justify-center transition" title="AI 財務小幫手">
@@ -4777,11 +4775,7 @@ const heroModes = [
 const curHeroView = heroModes[heroMode] || heroModes[0];
 
 container.innerHTML = `
-${ovSeg}
-<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-7 space-y-4 min-w-0">
-
-<!-- Block 1: Ultra-Minimalist Top Header -->
+<!-- Block 1: Top Greeting & Sync Header (Pinned at Safe-Area Top) -->
 <div class="relative">
   <div class="home-top-header flex items-center justify-between gap-2 px-0.5 pt-0.5">
     <div class="flex items-center gap-2.5 min-w-0">
@@ -4806,6 +4800,12 @@ ${ovSeg}
   <!-- On-demand Mascot Quote Popover Bubble (hidden by default) -->
   <div id="heroMascotBubble" class="hero-mascot-popover hidden mt-2 px-3.5 py-2.5 rounded-2xl text-[11px] font-semibold leading-relaxed"></div>
 </div>
+
+<!-- Segmented View Switcher (Below Greeting, Above Hero) -->
+${ovSeg}
+
+<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="md:col-span-7 space-y-4 min-w-0">
 
 <!-- Block 2: 3-Layer Golden Ratio Hero Card (Day: Pearlescent Sakura Porcelain / Night: Obsidian Frosted Glass) -->
 <div class="hero-aurora-card relative overflow-hidden rounded-[28px] px-6 py-5">
@@ -4977,15 +4977,6 @@ ${mods.showWallets !== false ? `
     }).join('') : `<div class="py-5 text-center text-xs ${state.theme?.darkMode ? 'text-slate-400' : 'text-slate-400'}">尚未新增帳戶，點右上角「+ 帳戶」開始建立 ✨</div>`}
   </div>
 </section>
-` : ''}
-${mods.showRecent !== false ? `
-<div class="bm-sys-card rounded-[26px] p-4">
-<div class="flex items-center justify-between mb-1.5">
-<span class="text-xs font-extrabold flex items-center gap-1.5 ${state.theme?.darkMode ? 'text-white' : 'text-slate-800'}"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>最近動態</span>
-<button type="button" data-go-tab="ledger" class="text-[11px] font-bold ${state.theme?.darkMode ? 'text-pink-300' : 'text-pink-600'} hover:underline">查看帳本 &gt;</button>
-</div>
-<div>${recentTxHtml || `<div class="py-5 text-center space-y-2"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-12 h-12 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">還沒有紀錄，點擊上方輸入框或「+」開始記一筆吧</div></div>`}</div>
-</div>
 ` : ''}
 </div>
 </div>
@@ -6362,6 +6353,21 @@ ${getMiniSparklineSvg(positive)}
 <div class="flex items-end justify-between gap-2">
 <div>
 <div class="text-lg font-black text-slate-900 tabular-nums tracking-tight">${formatMoney(h.value, h.currency)}</div>
+${getBespokeHoldingIcon(h)}
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-nowrap">
+<span class="text-sm font-black text-slate-900 tracking-tight truncate">${h.symbol}</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white border border-pink-100 text-slate-500 font-bold whitespace-nowrap shrink-0">${h.assetClass}</span>
+</div>
+<div class="text-[11px] text-slate-500 truncate mt-0.5">${h.name}</div>
+</div>
+</button>
+${getMiniSparklineSvg(positive)}
+</div>
+
+<div class="flex items-end justify-between gap-2">
+<div>
+<div class="text-lg font-black text-slate-900 tabular-nums tracking-tight">${formatMoney(h.value, h.currency)}</div>
 ${h.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(valBase, base)}</div>` : ''}
 </div>
 <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tabular-nums ${positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">
@@ -7563,29 +7569,38 @@ const bNavShow = document.querySelector('.app-bottomnav');
 const fCapShow = document.getElementById('floatingQuickCapsule');
 if (bNavShow) bNavShow.classList.remove('nav-hidden');
 if (fCapShow) fCapShow.classList.remove('capsule-hidden');
+const scrollerInit = document.getElementById('appScreenBody');
+window.__navLastScrollY = scrollerInit ? Math.max(0, scrollerInit.scrollTop) : 0;
 if (!window.__scrollNavBound) {
 window.__scrollNavBound = true;
 const scroller = document.getElementById('appScreenBody');
-let lastScrollY = 0;
 if (scroller) {
 scroller.addEventListener('scroll', () => {
 const bNav = document.querySelector('.app-bottomnav');
 const fCap = document.getElementById('floatingQuickCapsule');
-if (bNav) bNav.classList.remove('nav-hidden');
-const y = scroller.scrollTop;
-const maxScroll = scroller.scrollHeight - scroller.clientHeight;
-if (y <= 24 || (maxScroll > 40 && y >= maxScroll - 16)) {
+if (!bNav) return;
+const rawY = scroller.scrollTop;
+const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+if (rawY <= 20) {
+bNav.classList.remove('nav-hidden');
 if (fCap) fCap.classList.remove('capsule-hidden');
-lastScrollY = y;
+window.__navLastScrollY = Math.max(0, rawY);
 return;
 }
-const diff = y - lastScrollY;
-if (diff > 10 && y > 48) {
+if (maxScroll > 0 && rawY >= maxScroll) {
+window.__navLastScrollY = maxScroll;
+return;
+}
+const lastY = Number(window.__navLastScrollY) || 0;
+const diff = rawY - lastY;
+if (rawY > 40 && diff > 8) {
+bNav.classList.add('nav-hidden');
 if (fCap) fCap.classList.add('capsule-hidden');
-lastScrollY = y;
-} else if (diff < -8) {
+window.__navLastScrollY = rawY;
+} else if (diff < -4) {
+bNav.classList.remove('nav-hidden');
 if (fCap) fCap.classList.remove('capsule-hidden');
-lastScrollY = y;
+window.__navLastScrollY = rawY;
 }
 }, { passive: true });
 }
