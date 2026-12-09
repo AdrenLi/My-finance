@@ -5519,7 +5519,7 @@ ${subSeg}
 `;
 }
 function renderBudget(container, prefixHtml = '') {
-const { cashTotal, totalAssets, totalLiabilities, monthIncome, monthExpense, budgetLimit } = getTotals();
+const { monthExpense, budgetLimit } = getTotals();
 const base = state.baseCurrency;
 const isDark = !!(state.theme && state.theme.darkMode);
 const activeYm = getActiveMonthKey();
@@ -5529,102 +5529,18 @@ const daysInMonth = new Date(activeYearNum, activeMonthNum, 0).getDate();
 const nowDate = new Date();
 const isCurrentMonth = nowDate.getFullYear() === activeYearNum && (nowDate.getMonth() + 1) === activeMonthNum;
 const daysLeft = isCurrentMonth ? Math.max(1, daysInMonth - nowDate.getDate() + 1) : daysInMonth;
+const todayDay = nowDate.getDate();
 
 const pct = budgetLimit > 0 ? Math.round((monthExpense / budgetLimit) * 100) : 0;
 const clampedPct = Math.min(100, pct);
 const remaining = budgetLimit - monthExpense;
 const dailyRemain = remaining > 0 ? Math.round(remaining / daysLeft) : 0;
-const savingsRate = monthIncome > 0 ? Math.round(((monthIncome - monthExpense) / monthIncome) * 100) : 0;
-const avgMonthlyBurn = Math.max(1, budgetLimit || monthExpense || 10000);
-const emergencyMonthsNum = cashTotal > 0 ? (cashTotal / avgMonthlyBurn) : 0;
-const emergencyMonths = emergencyMonthsNum.toFixed(1);
-const hasFinancialData = totalAssets > 0 || totalLiabilities > 0 || monthIncome > 0 || monthExpense > 0;
-let healthScore = null;
-if (hasFinancialData) {
-const emPts = Math.min(35, Math.round(emergencyMonthsNum * 6));
-const savePts = monthIncome > 0 ? Math.max(0, Math.min(35, Math.round((savingsRate / 40) * 35))) : 0;
-const budgetPts = budgetLimit > 0 ? (pct <= 80 ? 15 : (pct <= 100 ? 8 : 0)) : 0;
-const debtRatio = cashTotal > 0 ? (totalLiabilities / cashTotal) : (totalLiabilities > 0 ? 1 : 0);
-const debtPts = totalAssets > 0 ? (totalLiabilities <= 0 ? 15 : (debtRatio < 0.3 ? 10 : (debtRatio < 0.5 ? 5 : 0))) : 0;
-healthScore = Math.max(0, Math.min(100, emPts + savePts + budgetPts + debtPts));
-}
-const healthLabel = healthScore === null ? '待建立數據' : (healthScore >= 80 ? '財務穩健' : (healthScore >= 60 ? '節奏良好' : (healthScore >= 35 ? '留意現金流' : '需優先儲備')));
-const healthTone = healthScore === null ? 'bg-slate-100 text-slate-500' : (healthScore >= 80 ? 'bg-emerald-100/90 text-emerald-700' : (healthScore >= 60 ? 'bg-pink-100/90 text-pink-700' : 'bg-amber-100/90 text-amber-700'));
-const ringCirc = 2 * Math.PI * 30;
-const ringOffset = ringCirc * (1 - (healthScore === null ? 0 : Math.min(100, Math.max(0, healthScore))) / 100);
 
 const expenseCats = getExpenseCategoryObjs();
 const catBudgetSumMOP = expenseCats.reduce((sum, cat) => sum + ((state.categoryBudgetsMOP && state.categoryBudgetsMOP[cat.name]) || 2000), 0);
 const catBudgetSumBase = convertCurrency(catBudgetSumMOP, 'MOP', base);
-const todayDay = nowDate.getDate();
-
-// Compute upcoming 30-day bills count for focus pill badge
-const upcoming = [];
-(state.creditCards || []).forEach(cc => {
-if (Number(cc.used) > 0) {
-const d = Math.min(31, Math.max(1, Number(cc.dueDay) || 5));
-const diff = d >= todayDay ? (d - todayDay) : (daysInMonth - todayDay + d);
-upcoming.push({ title: `${cc.bank} •••• ${cc.last4}`, kind: '信用卡', days: diff, amtBase: convertCurrency(cc.used, cc.currency, base), orig: formatMoney(cc.used, cc.currency) });
-}
-});
-(state.subscriptions || []).forEach(sb => {
-const d = Math.min(31, Math.max(1, Number(sb.day) || 1));
-const diff = d >= todayDay ? (d - todayDay) : (daysInMonth - todayDay + d);
-upcoming.push({ title: sb.name, kind: '訂閱', days: diff, amtBase: convertCurrency(sb.amount, sb.currency, base), orig: formatMoney(sb.amount, sb.currency) });
-});
-upcoming.sort((a, b) => a.days - b.days);
-
-const view = ['control', 'cashflow', 'reports'].includes(state.budgetSubView) ? state.budgetSubView : 'control';
 const showBudgetEditor = !!state.budgetEditOpen || budgetLimit <= 0;
 
-const heroHtml = `
-<div class="ledger-hero-card rounded-[26px] p-4 flex items-center gap-4">
-<div class="relative w-[76px] h-[76px] shrink-0 flex items-center justify-center">
-<svg class="w-[76px] h-[76px] -rotate-90" viewBox="0 0 72 72">
-<defs>
-<linearGradient id="healthRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-<stop offset="0%" stop-color="#f472b6"/>
-<stop offset="100%" stop-color="#a78bfa"/>
-</linearGradient>
-</defs>
-<circle cx="36" cy="36" r="30" fill="none" stroke="${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(244,114,182,0.16)'}" stroke-width="6.5"/>
-<circle cx="36" cy="36" r="30" fill="none" stroke="url(#healthRingGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"/>
-</svg>
-<div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
-<span class="text-xl font-black tabular-nums ${isDark ? 'text-white' : 'text-[#2d1629]'}">${healthScore === null ? '--' : healthScore}</span>
-<span class="text-[9px] font-bold mt-0.5 ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">健康分</span>
-</div>
-</div>
-<div class="flex-1 min-w-0 space-y-2">
-<div class="flex items-center justify-between gap-2">
-<span class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-[#2d1629]'}">本月財務體檢</span>
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${healthTone}">${healthLabel}</span>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/80 border border-pink-100/80'}">
-<div class="text-[10px] font-semibold ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">本月儲蓄率</div>
-<div class="text-sm font-black tabular-nums mt-0.5 ${isDark ? 'text-white' : 'text-[#2d1629]'}">${monthIncome > 0 ? savingsRate + '%' : '待入帳'}</div>
-</div>
-<div class="rounded-2xl px-2.5 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-white/80 border border-purple-100/80'}">
-<div class="text-[10px] font-semibold ${isDark ? 'text-purple-200/65' : 'text-slate-400'}">備用金可撐</div>
-<div class="text-sm font-black tabular-nums mt-0.5 ${isDark ? 'text-white' : 'text-[#2d1629]'}">${emergencyMonths} 月</div>
-</div>
-</div>
-</div>
-</div>`;
-
-const focusBarHtml = `
-<div class="grid grid-cols-3 gap-1.5 rounded-2xl p-1 ${isDark ? 'bg-white/5 border border-white/15' : 'bg-pink-50/75 border border-pink-100/80'}">
-<button type="button" data-budget-view="control" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${view === 'control' ? (isDark ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'bg-white text-pink-600 shadow-xs') : (isDark ? 'text-purple-200/75' : 'text-slate-500')}">預算控管</button>
-<button type="button" data-budget-view="cashflow" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1 ${view === 'cashflow' ? (isDark ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'bg-white text-purple-600 shadow-xs') : (isDark ? 'text-purple-200/75' : 'text-slate-500')}">
-<span>帳單現金流</span>${upcoming.length ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold ${view === 'cashflow' ? (isDark ? 'bg-white/25 text-white' : 'bg-purple-100 text-purple-700') : (isDark ? 'bg-rose-500/25 text-rose-200' : 'bg-rose-100 text-rose-600')}">${upcoming.length}</span>` : ''}
-</button>
-<button type="button" data-budget-view="reports" class="tap-scale py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${view === 'reports' ? (isDark ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : 'bg-white text-pink-600 shadow-xs') : (isDark ? 'text-purple-200/75' : 'text-slate-500')}">報表與省錢</button>
-</div>`;
-
-let bodyViewHtml = '';
-
-if (view === 'control') {
 const budgetPresets = [
   { label: `對齊分類 (${Math.round(catBudgetSumMOP / 1000 * 10) / 10}k)`, val: catBudgetSumMOP, special: true },
   { label: '8k', val: 8000 },
@@ -5632,304 +5548,178 @@ const budgetPresets = [
   { label: '15k', val: 15000 },
   { label: '20k', val: 20000 }
 ];
+
 const catCardsHtml = expenseCats.map(cat => {
-const spentMOP = state.transactions
-  .filter(t => t.type === 'expense' && t.category === cat.name && (t.date || '').startsWith(activeYm))
-  .reduce((sum, t) => sum + convertCurrency(t.amount, t.currency, 'MOP'), 0);
-const capMOP = (state.categoryBudgetsMOP && state.categoryBudgetsMOP[cat.name]) || 2000;
-const spentBase = convertCurrency(spentMOP, 'MOP', base);
-const capBase = convertCurrency(capMOP, 'MOP', base);
-const remBase = capBase - spentBase;
-const cpct = capMOP > 0 ? Math.min(100, Math.round((spentMOP / capMOP) * 100)) : 0;
-const barCls = cpct >= 100 ? 'bg-rose-500' : (cpct >= 80 ? 'bg-amber-400' : 'bg-gradient-to-r from-pink-400 to-purple-400');
-const pctCls = cpct >= 100 ? 'bg-rose-100 text-rose-700' : (cpct >= 80 ? 'bg-amber-100 text-amber-700' : 'bg-pink-50 text-pink-600');
-return `
-<button type="button" data-edit-cat-budget="${cat.name}" class="budget-cat-card tap-scale text-left rounded-[20px] p-3 card-soft flex flex-col justify-between gap-2.5 transition">
-<div class="flex items-start justify-between gap-2">
-${getBespokeCatIcon(cat.name, 'expense')}
-<div class="flex items-center gap-1 shrink-0">
-<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${pctCls}">${cpct}%</span>
-<span class="w-5 h-5 rounded-full bg-slate-100/80 text-slate-400 flex items-center justify-center"><i data-lucide="sliders-horizontal" class="w-2.5 h-2.5"></i></span>
-</div>
-</div>
-<div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900 truncate">${cat.name}</div>
-<div class="text-[11px] font-extrabold text-slate-800 tabular-nums mt-0.5 truncate">${formatMoney(spentBase, base)}</div>
-<div class="text-[10px] text-slate-400 tabular-nums truncate">上限 ${formatMoney(capBase, base)}</div>
-</div>
-<div class="space-y-1">
-<div class="h-1.5 rounded-full bg-pink-100/70 overflow-hidden">
-<div class="h-full rounded-full transition-all ${barCls}" style="width:${cpct}%"></div>
-</div>
-<div class="text-[9px] font-semibold tabular-nums ${remBase < 0 ? 'text-rose-500' : 'text-slate-400'} truncate">
-${remBase >= 0 ? `剩餘 ${formatMoney(remBase, base)}` : `超支 ${formatMoney(Math.abs(remBase), base)}`}
-</div>
-</div>
-</button>`;
+  const spentMOP = state.transactions
+    .filter(t => t.type === 'expense' && t.category === cat.name && (t.date || '').startsWith(activeYm))
+    .reduce((sum, t) => sum + convertCurrency(t.amount, t.currency, 'MOP'), 0);
+  const capMOP = (state.categoryBudgetsMOP && state.categoryBudgetsMOP[cat.name]) || 2000;
+  const spentBase = convertCurrency(spentMOP, 'MOP', base);
+  const capBase = convertCurrency(capMOP, 'MOP', base);
+  const remBase = capBase - spentBase;
+  const cpct = capMOP > 0 ? Math.min(100, Math.round((spentMOP / capMOP) * 100)) : 0;
+  const barCls = cpct >= 100 ? 'bg-rose-500' : (cpct >= 80 ? 'bg-amber-400' : 'bg-gradient-to-r from-pink-400 to-purple-400');
+  const pctCls = cpct >= 100
+    ? (isDark ? 'bg-rose-500/20 text-rose-300' : 'bg-rose-100 text-rose-700')
+    : (cpct >= 80
+      ? (isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-700')
+      : (isDark ? 'bg-pink-500/15 text-pink-300' : 'bg-pink-50 text-pink-600'));
+  return `
+  <button type="button" data-edit-cat-budget="${cat.name}" class="budget-cat-card tap-scale text-left rounded-[20px] p-3.5 flex flex-col justify-between gap-2.5 transition ${isDark ? 'bg-white/5 border border-white/10 hover:border-white/20' : 'card-soft'}">
+    <div class="flex items-start justify-between gap-2">
+      ${getBespokeCatIcon(cat.name, 'expense')}
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${pctCls}">${cpct}%</span>
+        <span class="w-5 h-5 rounded-full flex items-center justify-center ${isDark ? 'bg-white/10 text-slate-400' : 'bg-slate-100/80 text-slate-400'}"><i data-lucide="sliders-horizontal" class="w-2.5 h-2.5"></i></span>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <div class="text-xs font-extrabold truncate ${isDark ? 'text-white' : 'text-slate-900'}">${cat.name}</div>
+      <div class="text-[12px] font-black tabular-nums mt-0.5 truncate ${isDark ? 'text-purple-100' : 'text-slate-800'}">${formatMoney(spentBase, base)}</div>
+      <div class="text-[10px] tabular-nums truncate ${isDark ? 'text-slate-400' : 'text-slate-400'}">上限 ${formatMoney(capBase, base)}</div>
+    </div>
+    <div class="space-y-1">
+      <div class="h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-pink-100/70'}">
+        <div class="h-full rounded-full transition-all ${barCls}" style="width:${cpct}%"></div>
+      </div>
+      <div class="text-[9px] font-semibold tabular-nums truncate ${remBase < 0 ? (isDark ? 'text-rose-300' : 'text-rose-500') : (isDark ? 'text-slate-400' : 'text-slate-400')}">
+        ${remBase >= 0 ? `剩餘 ${formatMoney(remBase, base)}` : `超支 ${formatMoney(Math.abs(remBase), base)}`}
+      </div>
+    </div>
+  </button>`;
 }).join('');
 
-bodyViewHtml = `
-<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-5 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-start justify-between gap-2">
-<div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">${activeMonthNum} 月總預算進度</div>
-<div class="text-[10px] text-slate-400 mt-0.5">${budgetLimit > 0 ? `本月尚餘 ${daysLeft} 天 · 日均可用 ${formatMoney(dailyRemain, base)}` : '尚未設定月預算，點下方快速套用'}</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" id="toggleBudgetEditBtn" class="tap-scale px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-600 text-[10px] font-bold whitespace-nowrap transition">${showBudgetEditor ? '收合設定' : '調整額度'}</button>
-<button type="button" id="copyMonthSummaryBtn" class="tap-scale px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 text-[10px] font-bold whitespace-nowrap transition">複製月結</button>
-</div>
-</div>
-<div class="flex items-end justify-between gap-2">
-<div>
-<div class="text-[10px] font-semibold text-slate-400">${remaining >= 0 ? '剩餘可用額度' : '已超出預算'}</div>
-<div class="text-2xl font-extrabold tabular-nums tracking-tight ${remaining < 0 ? 'text-rose-500' : 'text-slate-900'}">${formatMoney(Math.abs(remaining), base)}</div>
-</div>
-<div class="text-right">
-<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${pct >= 100 ? 'bg-rose-100 text-rose-700' : pct >= 80 ? 'bg-amber-100 text-amber-700' : 'bg-pink-100 text-pink-700'}">${pct}%</span>
-<div class="text-[10px] text-slate-400 tabular-nums mt-0.5">目標 ${formatMoney(budgetLimit, base)}</div>
-</div>
-</div>
-<div class="h-2.5 rounded-full bg-pink-50 overflow-hidden">
-<div class="h-full rounded-full transition-all ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-400' : 'bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400'}" style="width:${clampedPct}%"></div>
-</div>
-${showBudgetEditor ? `
-<div class="pt-2.5 border-t border-pink-50 space-y-2">
-<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-${budgetPresets.map(p => {
-const isSel = Number(state.monthlyBudgetMOP) === Number(p.val);
-return `<button type="button" data-budget-preset="${p.val}" class="tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold border transition whitespace-nowrap ${isSel ? 'bg-pink-500 border-pink-500 text-white shadow-xs' : (p.special ? 'bg-purple-50 border-purple-200/80 text-purple-700 hover:bg-purple-100' : 'bg-pink-50/60 border-pink-100 text-slate-600 hover:bg-pink-100/70')}">${p.label}</button>`;
-}).join('')}
-</div>
-<div class="flex items-center gap-2">
-<div class="flex-1 relative">
-<span class="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">MOP$</span>
-<input id="customBudgetInput" type="number" min="0" step="500" value="${state.monthlyBudgetMOP}" placeholder="自訂月預算" class="w-full pl-12 pr-3 py-1.5 rounded-xl border border-pink-100 bg-[#FFFDF9] text-xs font-bold text-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300" />
-</div>
-<button type="button" id="applyCustomBudgetBtn" class="tap-scale px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-white text-[11px] font-bold shrink-0 whitespace-nowrap shadow-xs transition">套用</button>
-</div>
-</div>` : ''}
-</div>
-</div>
+// Subscriptions paid / unpaid summary for current month
+const subsList = Array.isArray(state.subscriptions) ? state.subscriptions : [];
+let subPaidCount = 0;
+let subPaidBase = 0;
+let subUnpaidCount = 0;
+let subUnpaidBase = 0;
+const subRowsData = subsList.map(sb => {
+  const amtBase = convertCurrency(sb.amount, sb.currency, base);
+  const isPaid = (state.transactions || []).some(tx =>
+    tx.type === 'expense' &&
+    (tx.date || '').startsWith(activeYm) &&
+    ((tx.note || '').includes(sb.name) || (tx.methodLabel === '固定帳單' && tx.note === sb.name))
+  );
+  if (isPaid) { subPaidCount += 1; subPaidBase += amtBase; }
+  else { subUnpaidCount += 1; subUnpaidBase += amtBase; }
+  const billDay = Math.min(31, Math.max(1, Number(sb.day) || 1));
+  const diffDays = billDay >= todayDay ? (billDay - todayDay) : (daysInMonth - todayDay + billDay);
+  return { sb, amtBase, isPaid, billDay, diffDays };
+});
 
-<div class="md:col-span-7 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">分類預算卡片牆</div>
-<div class="text-[10px] text-slate-400 mt-0.5">合計上限 ${formatMoney(catBudgetSumBase, base)} · 點卡片調整額度</div>
-</div>
-<span class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-600 text-[10px] font-bold shrink-0">${expenseCats.length} 類</span>
-</div>
-<div class="grid grid-cols-2 gap-2.5">${catCardsHtml}</div>
-</div>
-</div>
-</div>`;
-} else if (view === 'cashflow') {
-const due30Total = upcoming.reduce((s, u) => s + u.amtBase, 0);
-const safeAfter30 = cashTotal - due30Total;
-const statusText = safeAfter30 < 0 ? '現金吃緊預警' : (due30Total > 0 && safeAfter30 < cashTotal * 0.25 ? '留意預留現金' : '現金流充裕');
-const statusCls = safeAfter30 < 0 ? 'bg-rose-100 text-rose-700' : (due30Total > 0 && safeAfter30 < cashTotal * 0.25 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700');
-const subTotalBase = (state.subscriptions || []).reduce((sum, sb) => sum + convertCurrency(sb.amount, sb.currency, base), 0);
-const subsHtml = (state.subscriptions || []).length ? state.subscriptions.map(sb => {
-const billDay = Math.min(31, Math.max(1, Number(sb.day) || 1));
-const diffDays = billDay >= todayDay ? (billDay - todayDay) : (daysInMonth - todayDay + billDay);
-const dueBadge = diffDays === 0 ? '今日扣款' : (diffDays <= 3 ? `${diffDays} 天後` : `每月 ${billDay} 日`);
-const dueTone = diffDays <= 3 ? 'bg-rose-50 text-rose-600 border-rose-200/80' : 'bg-purple-50 text-purple-600 border-purple-200/70';
-return `
-<div class="rounded-2xl bg-pink-50/35 border border-pink-100/80 px-3 py-2.5 flex items-center justify-between gap-2">
-<div class="min-w-0">
-<div class="flex items-center gap-1.5">
-<span class="text-xs font-bold text-slate-900 truncate">${sb.name}</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${dueTone}">${dueBadge}</span>
-</div>
-<div class="text-[10px] text-slate-400 tabular-nums mt-0.5">${formatMoney(sb.amount, sb.currency)} / 月</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" data-log-sub="${sb.id}" class="tap-scale px-2.5 py-1 rounded-full bg-pink-500 hover:bg-pink-600 text-white text-[10px] font-bold whitespace-nowrap transition">入帳</button>
-<button type="button" data-del-sub="${sb.id}" class="p-1.5 rounded-full text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition" title="刪除訂閱"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-</div>
-</div>`;
+const subsHtml = subRowsData.length ? subRowsData.map(({ sb, isPaid, billDay, diffDays }) => {
+  const dueBadge = isPaid ? '本月已繳 ✓' : (diffDays === 0 ? '今日扣款' : (diffDays <= 3 ? `${diffDays} 天後` : `每月 ${billDay} 日`));
+  const dueTone = isPaid
+    ? (isDark ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' : 'bg-emerald-50 text-emerald-700 border-emerald-200/80')
+    : (diffDays <= 3
+      ? (isDark ? 'bg-rose-500/20 text-rose-300 border-rose-400/30' : 'bg-rose-50 text-rose-600 border-rose-200/80')
+      : (isDark ? 'bg-purple-500/15 text-purple-200 border-purple-400/25' : 'bg-purple-50 text-purple-600 border-purple-200/70'));
+  return `
+  <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-pink-50/40 border border-pink-100/80'}">
+    <div class="min-w-0">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs font-extrabold truncate ${isDark ? 'text-white' : 'text-slate-900'}">${sb.name}</span>
+        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${dueTone}">${dueBadge}</span>
+      </div>
+      <div class="text-[10px] tabular-nums mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}">${formatMoney(sb.amount, sb.currency)} / 月</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" data-log-sub="${sb.id}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isPaid ? (isDark ? 'bg-white/10 hover:bg-white/15 text-slate-300 border border-white/15' : 'bg-white hover:bg-slate-100 text-slate-500 border border-slate-200') : 'bm-primary-pill text-white shadow-xs'}">${isPaid ? '再入帳' : '入帳'}</button>
+      <button type="button" data-del-sub="${sb.id}" class="p-1.5 rounded-full transition ${isDark ? 'text-slate-500 hover:text-rose-400 hover:bg-rose-500/15' : 'text-slate-300 hover:text-rose-500 hover:bg-rose-50'}" title="刪除訂閱"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+    </div>
+  </div>`;
 }).join('') : `
-<div class="rounded-2xl border border-dashed border-pink-200/80 bg-pink-50/25 py-5 px-4 text-center space-y-1">
-<div class="text-xs font-bold text-slate-700">尚無固定訂閱帳單</div>
-<div class="text-[10px] text-slate-400">加入房租、電話費、Netflix 或 iCloud，每月一鍵入帳</div>
+<div class="rounded-2xl border border-dashed py-5 px-4 text-center space-y-1 ${isDark ? 'border-white/15 bg-white/5' : 'border-pink-200/80 bg-pink-50/25'}">
+  <div class="text-xs font-bold ${isDark ? 'text-purple-100' : 'text-slate-700'}">尚無固定訂閱帳單</div>
+  <div class="text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-400'}">加入房租、電話費、Netflix 或 iCloud，每月一鍵入帳</div>
 </div>`;
-
-bodyViewHtml = `
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-6 space-y-4 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">未來 30 天現金流預演</div>
-<div class="text-[10px] text-slate-400">預扣即將到期的卡數與固定訂閱</div>
-</div>
-<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusCls}">${statusText}</span>
-</div>
-<div class="grid grid-cols-3 gap-2 text-center">
-<div class="rounded-2xl bg-pink-50/45 border border-pink-100/80 p-2">
-<div class="text-[9px] text-slate-400 font-semibold">目前現金</div>
-<div class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5 truncate">${formatMoney(cashTotal, base)}</div>
-</div>
-<div class="rounded-2xl bg-rose-50/45 border border-rose-100/80 p-2">
-<div class="text-[9px] text-slate-400 font-semibold">30天必繳</div>
-<div class="text-xs font-extrabold text-rose-500 tabular-nums mt-0.5 truncate">-${formatMoney(due30Total, base)}</div>
-</div>
-<div class="rounded-2xl bg-purple-50/50 border border-purple-100/80 p-2">
-<div class="text-[9px] text-slate-400 font-semibold">扣帳安全餘額</div>
-<div class="text-xs font-extrabold tabular-nums mt-0.5 truncate ${safeAfter30 < 0 ? 'text-rose-600' : 'text-emerald-600'}">${safeAfter30 < 0 ? '-' : ''}${formatMoney(Math.abs(safeAfter30), base)}</div>
-</div>
-</div>
-${upcoming.length ? `
-<div class="space-y-1.5">
-${upcoming.slice(0, 6).map(u => `
-<div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-xl bg-pink-50/30">
-<div class="flex items-center gap-2 min-w-0">
-<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 ${u.days <= 3 ? 'bg-rose-100 text-rose-600' : 'bg-purple-100/80 text-purple-600'}">${u.days === 0 ? '今日' : u.days + '天後'}</span>
-<span class="font-bold text-slate-800 truncate">${u.title}</span>
-<span class="text-[9px] text-slate-400 shrink-0">${u.kind}</span>
-</div>
-<span class="font-extrabold text-slate-900 tabular-nums shrink-0">-${u.orig}</span>
-</div>`).join('')}
-</div>` : '<div class="text-[10px] text-slate-400 text-center py-2">未來 30 天無待繳卡數或訂閱帳單</div>'}
-</div>
-</div>
-
-<div class="md:col-span-6 space-y-4 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div class="flex items-center justify-between gap-2">
-<div>
-<div class="text-xs font-extrabold text-slate-900">訂閱制與固定帳單</div>
-<div class="text-[10px] text-slate-400 mt-0.5">每月固定合計 ≈ ${formatMoney(subTotalBase, base)}</div>
-</div>
-<button type="button" id="openAddSubBtn" class="tap-scale px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 text-[11px] font-bold shrink-0 whitespace-nowrap transition">+ 新增訂閱</button>
-</div>
-<div class="space-y-2">${subsHtml}</div>
-</div>
-</div>
-</div>`;
-} else {
-const monthRebateBase = (state.transactions || [])
-  .filter(t => (t.date || '').startsWith(activeYm) && Number(t.rebate) > 0)
-  .reduce((s, t) => s + convertCurrency(Number(t.rebate) || 0, t.currency || 'MOP', base), 0);
-const savedWishBase = convertCurrency(state.savedFromWishlistMOP || 0, 'MOP', base);
-const totalSavedBonus = monthRebateBase + savedWishBase;
-const curYearStr = String(new Date().getFullYear());
-const yearTx = (state.transactions || []).filter(t => (t.date || '').startsWith(curYearStr));
-const yearInc = yearTx.filter(t => t.type === 'income').reduce((s, t) => s + convertTxAmount(t, base), 0);
-const yearExp = yearTx.filter(t => t.type === 'expense').reduce((s, t) => s + convertTxAmount(t, base), 0);
-const yearNet = yearInc - yearExp;
-
-bodyViewHtml = `
-<div class="space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-<div class="md:col-span-5 space-y-5 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft space-y-3">
-<div>
-<div class="text-xs font-extrabold text-slate-900">優惠回贈與年度圖卡中心</div>
-<div class="text-[10px] text-slate-400">累計 MPay／信用卡立減與年度財富回顧</div>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<div class="rounded-2xl bg-emerald-50/55 border border-emerald-100/80 px-3 py-2">
-<div class="text-[10px] font-semibold text-emerald-700">本月優惠立減省下</div>
-<div class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">${formatMoney(monthRebateBase, base)}</div>
-</div>
-<div class="rounded-2xl bg-amber-50/55 border border-amber-100/80 px-3 py-2">
-<div class="text-[10px] font-semibold text-amber-700">優惠＋心願單總省下</div>
-<div class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">${formatMoney(totalSavedBonus, base)}</div>
-</div>
-</div>
-<div class="rounded-2xl bg-pink-50/40 border border-pink-100/80 px-3 py-2 flex items-center justify-between gap-2 text-[10px]">
-<span class="font-bold text-slate-600">${curYearStr} 年度淨結餘</span>
-<span class="font-extrabold tabular-nums ${yearNet >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${yearNet >= 0 ? '+' : '-'}${formatMoney(Math.abs(yearNet), base)}</span>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<button type="button" id="budgetPosterBtn" class="tap-scale py-2 px-3 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold shadow-xs flex items-center justify-center gap-1 whitespace-nowrap">
-<i data-lucide="sparkles" class="w-3 h-3"></i><span>月報圖卡</span>
-</button>
-<button type="button" id="annualWrappedPosterBtn" class="tap-scale py-2 px-3 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-[11px] font-bold shadow-xs flex items-center justify-center gap-1 whitespace-nowrap">
-<i data-lucide="award" class="w-3 h-3"></i><span>${curYearStr} 年度回顧</span>
-</button>
-</div>
-</div>
-</div>
-
-<div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft">
-<div class="text-xs font-extrabold text-slate-900 mb-2">本月支出分類佔比（${base}）</div>
-<div class="relative h-48"><canvas id="categoryChart"></canvas></div>
-</div>
-<div class="bg-white/95 rounded-[24px] border border-pink-100/90 p-4 card-soft">
-<div class="text-xs font-extrabold text-slate-900 mb-2">近 6 個月收支趨勢（${base}）</div>
-<div class="relative h-48"><canvas id="trendChart"></canvas></div>
-</div>
-</div>
-</div>`;
-}
 
 container.innerHTML = `
 ${prefixHtml}
 <div class="space-y-4">
-${heroHtml}
-${focusBarHtml}
-${bodyViewHtml}
+  <!-- 1. Streamlined Monthly Total Budget Progress Card -->
+  <div class="ledger-hero-card rounded-[26px] p-5 space-y-3.5">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-[#2d1629]'}">${activeMonthNum} 月總預算進度</div>
+        <div class="text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}">${budgetLimit > 0 ? `本月尚餘 ${daysLeft} 天 · 日均可用 ${formatMoney(dailyRemain, base)}` : '尚未設定月預算，請從下方快速設定'}</div>
+      </div>
+      <button type="button" id="toggleBudgetEditBtn" class="tap-scale h-7 px-3 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 transition ${isDark ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-100 text-pink-600'}">${showBudgetEditor ? '收合' : '調整預算'}</button>
+    </div>
+
+    <div class="flex items-end justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}">${budgetLimit <= 0 ? '尚未設定目標' : (remaining >= 0 ? '剩餘可用額度' : '已超出預算')}</div>
+        <div class="text-[30px] leading-tight font-black tabular-nums tracking-tight truncate ${remaining < 0 && budgetLimit > 0 ? (isDark ? 'text-rose-300' : 'text-rose-600') : (isDark ? 'text-white' : 'text-[#2d1629]')}">${budgetLimit > 0 ? formatMoney(Math.abs(remaining), base) : formatMoney(0, base)}</div>
+      </div>
+      <div class="text-right shrink-0">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${pct >= 100 ? (isDark ? 'bg-rose-500/20 text-rose-300' : 'bg-rose-100 text-rose-700') : pct >= 80 ? (isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-700') : (isDark ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-100 text-pink-700')}">${pct}%</span>
+        <div class="text-[10px] tabular-nums mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}">目標 ${formatMoney(budgetLimit, base)}</div>
+      </div>
+    </div>
+
+    <div class="h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-pink-100/80'}">
+      <div class="h-full rounded-full transition-all ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-400' : 'bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400'}" style="width:${clampedPct}%"></div>
+    </div>
+
+    ${showBudgetEditor ? `
+    <div class="pt-3 border-t space-y-2.5 ${isDark ? 'border-white/10' : 'border-pink-100/80'}">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        ${budgetPresets.map(p => {
+          const isSel = Number(state.monthlyBudgetMOP) === Number(p.val);
+          return `<button type="button" data-budget-preset="${p.val}" class="tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold border transition whitespace-nowrap ${isSel ? 'bg-gradient-to-r from-pink-400 to-purple-400 border-transparent text-white shadow-xs' : (isDark ? 'bg-white/10 border-white/15 text-purple-100 hover:bg-white/15' : (p.special ? 'bg-purple-50 border-purple-200/80 text-purple-700 hover:bg-purple-100' : 'bg-pink-50/70 border-pink-100 text-slate-600 hover:bg-pink-100/70'))}">${p.label}</button>`;
+        }).join('')}
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex-1 relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-400'}">MOP$</span>
+          <input id="customBudgetInput" type="number" min="0" step="500" value="${state.monthlyBudgetMOP}" placeholder="自訂月預算" class="compact-pill-input w-full pl-12 pr-3 h-8 rounded-xl border text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300 ${isDark ? 'bg-white/10 border-white/15 text-white' : 'border-pink-100 bg-[#FFFDF9] text-slate-800'}" />
+        </div>
+        <button type="button" id="applyCustomBudgetBtn" class="bm-primary-pill tap-scale h-8 px-4 rounded-full text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition">套用</button>
+      </div>
+    </div>` : ''}
+  </div>
+
+  <!-- 2. Category Budget 2-Column Card Wall -->
+  <div class="bm-sys-card rounded-[24px] p-4 space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}">分類預算卡片牆</div>
+        <div class="text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}">合計上限 ${formatMoney(catBudgetSumBase, base)} · 點擊卡片調整額度</div>
+      </div>
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isDark ? 'bg-white/10 text-pink-200' : 'bg-pink-50 text-pink-600'}">${expenseCats.length} 類</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5">${catCardsHtml}</div>
+  </div>
+
+  <!-- 3. Standalone Fixed Bills & Subscriptions Card -->
+  <div class="bm-sys-card rounded-[24px] p-4 space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}">固定帳單與訂閱扣款</div>
+        <div class="text-[10px] mt-0.5 tabular-nums truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}">
+          ${subsList.length ? `本月待繳 ${subUnpaidCount} 筆 (${formatMoney(subUnpaidBase, base)}) · 已繳 ${subPaidCount} 筆` : '管理房租、通訊費與每月固定訂閱'}
+        </div>
+      </div>
+      <button type="button" id="openAddSubBtn" class="tap-scale h-7 px-3 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap transition ${isDark ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-100 text-pink-600'}">+ 新增訂閱</button>
+    </div>
+    ${subsList.length ? `
+    <div class="grid grid-cols-2 gap-2">
+      <div class="rounded-2xl px-3 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-rose-50/55 border border-rose-100/80'}">
+        <div class="text-[9px] font-semibold ${isDark ? 'text-slate-400' : 'text-rose-600/80'}">本月待繳 (${subUnpaidCount})</div>
+        <div class="text-xs font-black tabular-nums mt-0.5 truncate ${isDark ? 'text-rose-300' : 'text-rose-600'}">${formatMoney(subUnpaidBase, base)}</div>
+      </div>
+      <div class="rounded-2xl px-3 py-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-emerald-50/55 border border-emerald-100/80'}">
+        <div class="text-[9px] font-semibold ${isDark ? 'text-slate-400' : 'text-emerald-700/80'}">本月已繳 (${subPaidCount})</div>
+        <div class="text-xs font-black tabular-nums mt-0.5 truncate ${isDark ? 'text-emerald-300' : 'text-emerald-700'}">${formatMoney(subPaidBase, base)}</div>
+      </div>
+    </div>` : ''}
+    <div class="space-y-2">${subsHtml}</div>
+  </div>
 </div>
 `;
-
-const catCanvas = document.getElementById('categoryChart');
-const trendCanvas = document.getElementById('trendChart');
-if (catCanvas && trendCanvas && typeof Chart !== 'undefined') {
-const legendColor = isDark ? '#e9d5ff' : '#475569';
-const gridColor = isDark ? 'rgba(216,180,254,0.12)' : 'rgba(244,114,182,0.12)';
-const catSums = {};
-expenseCats.forEach(c => { catSums[c.name] = 0; });
-state.transactions
-  .filter(t => t.type === 'expense' && (t.date || '').startsWith(activeYm))
-  .forEach(t => {
-    const val = convertCurrency(t.amount, t.currency, base);
-    catSums[t.category] = (catSums[t.category] || 0) + val;
-  });
-const catLabels = Object.keys(catSums).filter(k => catSums[k] > 0);
-const catValues = catLabels.map(k => Math.round(catSums[k]));
-categoryChartInstance = new Chart(catCanvas.getContext('2d'), {
-type: 'doughnut',
-data: {
-labels: catLabels.length ? catLabels : ['尚無支出'],
-datasets: [{
-data: catValues.length ? catValues : [1],
-backgroundColor: catValues.length ? ['#f472b6', '#a78bfa', '#38bdf8', '#fbbf24', '#34d399', '#fb7185'] : [isDark ? '#3b2458' : '#f1f5f9'],
-borderWidth: 0
-}]
-},
-options: {
-responsive: true,
-maintainAspectRatio: false,
-cutout: '64%',
-plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: legendColor, font: { size: 10 } } } }
-}
-});
-trendChartInstance = new Chart(trendCanvas.getContext('2d'), {
-type: 'bar',
-data: {
-labels: state.monthlyHistoryMOP.map(m => m.month),
-datasets: [
-{ label: '收入', data: state.monthlyHistoryMOP.map(m => Math.round(convertCurrency(m.income, 'MOP', base))), backgroundColor: '#f472b6', borderRadius: 6 },
-{ label: '支出', data: state.monthlyHistoryMOP.map(m => Math.round(convertCurrency(m.expense, 'MOP', base))), backgroundColor: '#a78bfa', borderRadius: 6 }
-]
-},
-options: {
-responsive: true,
-maintainAspectRatio: false,
-plugins: { legend: { labels: { boxWidth: 10, color: legendColor, font: { size: 10 } } } },
-scales: {
-y: { beginAtZero: true, ticks: { color: legendColor, font: { size: 10 } }, grid: { color: gridColor } },
-x: { ticks: { color: legendColor, font: { size: 10 } }, grid: { display: false } }
-}
-}
-});
-}
 }
 function getBespokeHoldingIcon(h) {
 const ac = (h.assetClass || '') + ' ' + (h.symbol || '');
@@ -8539,6 +8329,7 @@ document.querySelectorAll('[data-budget-preset]').forEach(btn => {
 btn.addEventListener('click', () => {
 const val = Math.max(0, Math.round(Number(btn.dataset.budgetPreset) || 0));
 state.monthlyBudgetMOP = val;
+if (val > 0) state.budgetEditOpen = false;
 showToast(`已設定月預算為 ${formatMoney(val, 'MOP')}`);
 renderApp();
 });
@@ -8549,6 +8340,7 @@ if (applyCustomBudgetBtn && customBudgetInput) {
 const applyBudgetFn = () => {
 const val = Math.max(0, Math.round(Number(customBudgetInput.value) || 0));
 state.monthlyBudgetMOP = val;
+if (val > 0) state.budgetEditOpen = false;
 showToast(`已更新月預算為 ${formatMoney(val, 'MOP')}`);
 renderApp();
 };
