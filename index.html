@@ -315,7 +315,7 @@ position: absolute;
 left: 14px;
 right: 14px;
 bottom: max(12px, env(safe-area-inset-bottom));
-z-index: 15;
+z-index: 18;
 border-radius: 9999px;
 background: rgba(255, 250, 253, 0.74);
 backdrop-filter: blur(22px) saturate(180%);
@@ -323,12 +323,15 @@ backdrop-filter: blur(22px) saturate(180%);
 border: 1px solid rgba(255, 255, 255, 0.85);
 box-shadow: 0 10px 30px -6px rgba(244, 114, 182, 0.22), 0 2px 10px rgba(15, 23, 42, 0.08);
 padding: 5px 8px;
-transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+transform: none !important;
+opacity: 1 !important;
+pointer-events: auto !important;
+transition: background 0.24s ease, border-color 0.24s ease;
 }
 .app-bottomnav.nav-hidden {
-transform: translateY(110px);
-opacity: 0;
-pointer-events: none;
+transform: none !important;
+opacity: 1 !important;
+pointer-events: auto !important;
 }
 .phone-dark .app-bottomnav {
 background: rgba(34, 24, 54, 0.74) !important;
@@ -874,8 +877,12 @@ html, body {
   50% { transform: translateY(-2.5px); }
 }
 .hero-aurora-card {
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 20px 42px -14px rgba(236, 72, 153, 0.38);
+  background: linear-gradient(155deg, #ffffff 0%, #fdf2f8 100%);
+  border: 1px solid rgba(244, 166, 200, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 18px 38px -18px rgba(157, 78, 128, 0.22);
+  color: #2d1b2e;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
 }
 .hero-aurora-card::before {
   content: "";
@@ -884,9 +891,53 @@ html, body {
   left: 10%;
   right: 10%;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 35%, rgba(255, 255, 255, 0.96) 50%, rgba(255, 255, 255, 0.72) 65%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.82) 35%, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0.82) 65%, transparent 100%);
   pointer-events: none;
   z-index: 20;
+}
+.hero-aurora-card .hero-crescent-ornament,
+.hero-aurora-card .hero-starfield {
+  display: none;
+}
+body.dark-mode .hero-aurora-card .hero-crescent-ornament,
+.phone-dark .hero-aurora-card .hero-crescent-ornament,
+body.dark-mode .hero-aurora-card .hero-starfield,
+.phone-dark .hero-aurora-card .hero-starfield {
+  display: block;
+}
+.hero-aurora-card .hero-amount-fluid {
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  line-height: 1.08;
+  color: #2d1b2e;
+}
+body.dark-mode .hero-aurora-card .hero-amount-fluid,
+.phone-dark .hero-aurora-card .hero-amount-fluid {
+  color: #ffffff !important;
+}
+.hero-aurora-card .hero-muted-copy {
+  color: #7e6478;
+}
+body.dark-mode .hero-aurora-card .hero-muted-copy,
+.phone-dark .hero-aurora-card .hero-muted-copy {
+  color: rgba(255, 255, 255, 0.74) !important;
+}
+.hero-aurora-card .hero-curr-pill {
+  background: rgba(252, 231, 243, 0.82);
+  border: 1px solid rgba(244, 114, 182, 0.34);
+  color: #db2777;
+}
+body.dark-mode .hero-aurora-card .hero-curr-pill,
+.phone-dark .hero-aurora-card .hero-curr-pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+.hero-aurora-card .hero-budget-link {
+  color: #db2777;
+}
+body.dark-mode .hero-aurora-card .hero-budget-link,
+.phone-dark .hero-aurora-card .hero-budget-link {
+  color: #f9a8d4 !important;
 }
 body.dark-mode .hero-aurora-card,
 .phone-dark .hero-aurora-card {
@@ -896,6 +947,7 @@ body.dark-mode .hero-aurora-card,
   -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 48px -16px rgba(2, 1, 8, 0.82) !important;
   border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #ffffff !important;
 }
 body.dark-mode .hero-aurora-card::before,
 .phone-dark .hero-aurora-card::before {
@@ -1341,17 +1393,21 @@ body.dark-mode .app-bottomnav .nav-tab.is-active,
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .v6-seg-bar {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 244, 250, 0.72) 100%) !important;
+  position: sticky;
+  top: 0;
+  z-index: 16;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 244, 250, 0.86) 100%) !important;
   backdrop-filter: blur(20px) saturate(175%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px -8px rgba(236, 72, 153, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 -14px 10px 8px rgba(255, 245, 249, 0.92), 0 6px 20px -8px rgba(236, 72, 153, 0.18) !important;
   border-radius: 20px !important;
 }
-.phone-dark .v6-seg-bar {
-  background: linear-gradient(180deg, rgba(44, 24, 72, 0.78) 0%, rgba(26, 14, 46, 0.84) 100%) !important;
+.phone-dark .v6-seg-bar,
+body.dark-mode .v6-seg-bar {
+  background: linear-gradient(180deg, rgba(44, 24, 72, 0.88) 0%, rgba(26, 14, 46, 0.92) 100%) !important;
   border: 1px solid rgba(216, 180, 254, 0.22) !important;
-  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.20), 0 8px 22px -8px rgba(6, 2, 16, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.20), 0 -14px 10px 8px rgba(10, 8, 18, 0.94), 0 8px 22px -8px rgba(6, 2, 16, 0.65) !important;
 }
 .v6-seg-bar button {
   border-radius: 15px !important;
@@ -1753,7 +1809,7 @@ body.dark-mode .hero-mascot-popover,
 </div>
 <div id="appScreenBody" class="flex-1 md:order-2 overflow-y-auto no-scrollbar px-4 md:px-6 pb-32 md:pb-16 space-y-4" style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);">
 </div>
-<div id="floatingQuickCapsule" class="hidden md:flex floating-capsule absolute right-4 bottom-4 z-10 items-center gap-1 bg-white/105 backdrop-blur-md border border-pink-200/70 rounded-full px-1.5 py-1 shadow-md">
+<div id="floatingQuickCapsule" class="hidden md:flex floating-capsule absolute right-4 bottom-4 z-10 items-center gap-1 bg-white/85 backdrop-blur-md border border-pink-200/70 rounded-full px-1.5 py-1 shadow-md">
 <button id="openAiAssistantTopBtn" type="button" class="w-7 h-7 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-600 flex items-center justify-center transition" title="AI 財務小幫手">
 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
 </button>
@@ -4751,8 +4807,8 @@ ${ovSeg}
   <div id="heroMascotBubble" class="hero-mascot-popover hidden mt-2 px-3.5 py-2.5 rounded-2xl text-[11px] font-semibold leading-relaxed"></div>
 </div>
 
-<!-- Block 2: 3-Layer Golden Ratio Hero Card (35% slimmer) -->
-<div class="hero-aurora-card relative overflow-hidden rounded-[28px] theme-hero-grad bg-gradient-to-br ${heroGrad} text-white px-5 py-5">
+<!-- Block 2: 3-Layer Golden Ratio Hero Card (Day: Pearlescent Sakura Porcelain / Night: Obsidian Frosted Glass) -->
+<div class="hero-aurora-card relative overflow-hidden rounded-[28px] px-6 py-5">
   <div class="hero-starfield pointer-events-none absolute inset-0"></div>
   <svg class="hero-crescent-ornament pointer-events-none absolute right-4 top-3 w-20 h-20 text-white opacity-[0.15]" viewBox="0 0 80 80" fill="none">
     <path d="M51 16A22 22 0 1 0 64 52a17 17 0 1 1-13-36Z" fill="currentColor"/>
@@ -4764,23 +4820,29 @@ ${ovSeg}
     <!-- Layer 1: View Title + Subtle Mode Dots + Clickable Currency Switch -->
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="text-[11px] text-white/75 font-bold tracking-[0.08em]">${curHeroView.label}</span>
+        <span class="hero-muted-copy text-[11px] font-bold tracking-[0.08em]">${curHeroView.label}</span>
         <div class="flex items-center gap-1" aria-hidden="true">
-          ${[0, 1, 2].map(i => `<span class="h-1 rounded-full transition-all ${heroMode === i ? 'w-3.5' : 'w-1'}" style="background:${heroMode === i ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.32)'}"></span>`).join('')}
+          ${[0, 1, 2].map(i => {
+            const isDkH = !!(state.theme && state.theme.darkMode);
+            const bgCol = heroMode === i
+              ? (isDkH ? 'rgba(255,255,255,0.92)' : '#ec4899')
+              : (isDkH ? 'rgba(255,255,255,0.30)' : 'rgba(126,100,120,0.22)');
+            return `<span class="h-1 rounded-full transition-all ${heroMode === i ? 'w-3.5' : 'w-1'}" style="background:${bgCol}"></span>`;
+          }).join('')}
         </div>
       </div>
-      <button type="button" id="heroSwitchCurrBtn" title="點擊切換顯示幣別" class="tap-scale px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[10px] font-extrabold tracking-wider text-white/95 shrink-0 transition">${base} ▾</button>
+      <button type="button" id="heroSwitchCurrBtn" title="點擊切換顯示幣別" class="hero-curr-pill tap-scale px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider shrink-0 transition">${base} ▾</button>
     </div>
 
-    <!-- Layer 2: Giant Luminous Tabular Amount (Click to Cycle Views) -->
+    <!-- Layer 2: Fluid High-Contrast Tabular Amount (>=24px side breathing room) -->
     <button type="button" id="heroCycleViewBtn" title="點擊金額切換：總淨資產 / 今日額度 / 本月收支" class="tap-scale block w-full text-left py-0.5 focus:outline-none">
-      <span id="heroNetWorthValue" class="block text-[38px] sm:text-[40px] leading-none font-black tracking-tight tabular-nums text-white truncate">${curHeroView.value}</span>
+      <span id="heroNetWorthValue" class="hero-amount-fluid block font-black tracking-tight tabular-nums truncate">${curHeroView.value}</span>
     </button>
 
     <!-- Layer 3: Single Clean Summary Line + Subtle Optional Budget Link -->
-    <div class="flex items-center justify-between gap-2 text-[11px] font-medium text-white/75 tabular-nums">
+    <div class="hero-muted-copy flex items-center justify-between gap-2 text-[11px] font-medium tabular-nums">
       <span class="truncate">${curHeroView.subHtml}</span>
-      ${curHeroView.showBudgetLink ? `<button type="button" id="heroSetBudgetLink" class="tap-scale shrink-0 text-[10px] font-bold text-white/75 hover:text-white underline-offset-2 hover:underline transition whitespace-nowrap">${curHeroView.budgetLinkText}</button>` : ''}
+      ${curHeroView.showBudgetLink ? `<button type="button" id="heroSetBudgetLink" class="hero-budget-link tap-scale shrink-0 text-[10px] font-extrabold underline-offset-2 hover:underline transition whitespace-nowrap">${curHeroView.budgetLinkText}</button>` : ''}
     </div>
   </div>
 </div>
@@ -4827,7 +4889,12 @@ ${ovSeg}
     <button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
       <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
         <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
-        <span class="text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${pnlPositive ? 'text-emerald-400' : 'text-rose-400'}">${pnlPositive ? '+' : '-'}${Math.abs(portfolioPnL) >= 10000 ? `${(Math.abs(portfolioPnL) / 1000).toFixed(1)}K` : Math.round(Math.abs(portfolioPnL)).toLocaleString()}</span>
+        ${(() => {
+          const costBase = portfolioTotal - portfolioPnL;
+          const pctVal = costBase > 0 ? Math.round((portfolioPnL / costBase) * 1000) / 10 : 0;
+          const pctStr = `${pctVal >= 0 ? '+' : ''}${pctVal}%`;
+          return `<span class="text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${pctVal >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pctStr}</span>`;
+        })()}
       </div>
       <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(portfolioTotal, base)}</div>
     </button>
@@ -4917,7 +4984,7 @@ ${mods.showRecent !== false ? `
 <span class="text-xs font-extrabold flex items-center gap-1.5 ${state.theme?.darkMode ? 'text-white' : 'text-slate-800'}"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>最近動態</span>
 <button type="button" data-go-tab="ledger" class="text-[11px] font-bold ${state.theme?.darkMode ? 'text-pink-300' : 'text-pink-600'} hover:underline">查看帳本 &gt;</button>
 </div>
-<div>${recentTxHtml || `<div class="py-5 text-center space-y-2"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-12 h-12 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">還沒有紀錄，點上方「記一筆」或「澳門快記」開始吧</div></div>`}</div>
+<div>${recentTxHtml || `<div class="py-5 text-center space-y-2"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-12 h-12 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">還沒有紀錄，點擊上方輸入框或「+」開始記一筆吧</div></div>`}</div>
 </div>
 ` : ''}
 </div>
@@ -7504,22 +7571,19 @@ if (scroller) {
 scroller.addEventListener('scroll', () => {
 const bNav = document.querySelector('.app-bottomnav');
 const fCap = document.getElementById('floatingQuickCapsule');
-if (!bNav) return;
+if (bNav) bNav.classList.remove('nav-hidden');
 const y = scroller.scrollTop;
 const maxScroll = scroller.scrollHeight - scroller.clientHeight;
 if (y <= 24 || (maxScroll > 40 && y >= maxScroll - 16)) {
-bNav.classList.remove('nav-hidden');
 if (fCap) fCap.classList.remove('capsule-hidden');
 lastScrollY = y;
 return;
 }
 const diff = y - lastScrollY;
 if (diff > 10 && y > 48) {
-bNav.classList.add('nav-hidden');
 if (fCap) fCap.classList.add('capsule-hidden');
 lastScrollY = y;
 } else if (diff < -8) {
-bNav.classList.remove('nav-hidden');
 if (fCap) fCap.classList.remove('capsule-hidden');
 lastScrollY = y;
 }
@@ -10560,18 +10624,17 @@ window.updateHeroSyncBadge = (syncing = false) => {
 const el = document.getElementById('heroCloudSyncBtn');
 if (!el) return;
 if (syncing) {
-el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span><span>同步中...</span>';
+el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>同步中</span>';
 return;
 }
 if (fbCurrentUser) {
-const fbLabel = fbLastSyncTime ? `即時同步 ${fbLastSyncTime}` : '即時同步中';
-el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span><span>${fbLabel}</span>`;
+el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>已同步</span>';
 return;
 }
 const cfg = loadCloudCfg();
 const bound = isCloudBound(cfg);
-const label = bound ? (cfg.lastSync ? `已同步 ${cfg.lastSync}` : (cfg.provider === 'gdrive' ? 'Drive 已綁定' : '雲端已綁定')) : '登入同步';
-const dotCls = bound ? 'bg-emerald-300' : 'bg-white/55';
+const label = bound ? '已同步' : '未同步';
+const dotCls = bound ? 'bg-emerald-400' : 'bg-slate-400';
 el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span>`;
 };
 window.triggerQuickCloudSync = async () => {
