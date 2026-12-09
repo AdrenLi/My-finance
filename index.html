@@ -5798,7 +5798,7 @@ const healthMsg = state.holdings.length === 0
 ? `組合穩健獲利中 ✨（總報酬 +${gainPct}%，持續保持定期定額節奏）`
 : `短期市場微幅回檔（${gainPct}%），維持紀律定投可平滑成本`);
 const subTabsHtml = `
-<div class="v6-seg-bar grid grid-cols-4 gap-1 bg-pink-50/90 p-1 rounded-2xl border border-pink-100">
+<div class="v6-seg-bar mb-[14px] grid grid-cols-4 gap-1 bg-pink-50/90 p-1 rounded-2xl border border-pink-100">
 <button type="button" data-port-subtab="holdings" class="py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap ${state.portfolioSubTab === 'holdings' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">持倉</button>
 <button type="button" data-port-subtab="goals" class="py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap ${state.portfolioSubTab === 'goals' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">儲蓄目標</button>
 <button type="button" data-port-subtab="fire" class="py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap ${state.portfolioSubTab === 'fire' ? 'bg-white text-purple-600 shadow-sm' : 'text-slate-600'}">FIRE 央積金</button>
@@ -6024,9 +6024,6 @@ return true;
 const ranked = filteredStocks
 .map(st => ({ ...st, aiScore: computeAiScore(st), isStarred: starredSet.has(st.symbol) }))
 .sort((a, b) => (b.isStarred === a.isStarred ? b.aiScore - a.aiScore : (state.aiTypeFilter === 'starred' ? b.aiScore - a.aiScore : (b.aiScore - a.aiScore))));
-const fallbackRanked = state.marketStocks.map(st => ({ ...st, aiScore: computeAiScore(st) })).sort((a, b) => b.aiScore - a.aiScore);
-const topPick = ranked[0] || fallbackRanked[0];
-const topPriceBase = topPick ? convertCurrency(topPick.price, topPick.currency, base) : 0;
 const strategies = [
 ['balanced', '綜合最優'],
 ['value', '價值低估'],
@@ -6184,23 +6181,7 @@ ${subTabsHtml}
 </div>
 </div>
 
-${topPick ? `
-<div class="rounded-2xl bg-white/10 border border-white/15 p-3 flex items-center justify-between gap-2 backdrop-blur">
-<div class="min-w-0">
-<div class="text-[10px] font-semibold text-amber-200">✨ 最適合目前策略的 AI 首選</div>
-<div class="text-sm font-extrabold text-white mt-0.5 truncate">${topPick.symbol} · ${topPick.name}</div>
-<div class="text-[11px] text-emerald-100/85 tabular-nums mt-0.5">
-${formatMoney(topPick.price, topPick.currency, true)}${topPick.currency !== base ? ` (≈ ${formatMoney(topPriceBase, base)})` : ''} · P/E ${topPick.pe}x
-</div>
-</div>
-<div class="text-center bg-emerald-400/20 border border-emerald-300/30 rounded-2xl px-3 py-1.5 shrink-0">
-<div class="text-[9px] text-emerald-200">AI 評分</div>
-<div class="text-lg font-extrabold text-white tabular-nums leading-tight">${topPick.aiScore}</div>
-</div>
-</div>
-` : ''}
-
-<details class="group pt-0.5">
+<details class="group pt-1 border-t border-white/10">
 <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-semibold text-emerald-100/90 hover:text-white transition">
 <span>📰 展開近期財經新聞與風險摘要 (${(sent.news || []).slice(0, 3).length} 則)</span>
 <span class="text-[10px] opacity-75 group-open:rotate-180 transition-transform">▼</span>
@@ -6238,10 +6219,10 @@ ${newsHtml}
 <span class="text-[10px] font-semibold text-slate-400 tabular-nums">${ranked.length} 檔標的</span>
 </div>
 
-<div class="relative">
-<div class="flex gap-2">
-<input id="customTickerInput" type="text" autocomplete="off" maxlength="16" placeholder="搜尋美股或 ETF（如 VOO、QQQ、NVDA）" class="ledger-search-input flex-1 h-9 px-3.5 rounded-full border border-pink-100 bg-[#fff9fb] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
-<button type="button" id="addCustomTickerBtn" class="bm-primary-pill tap-scale h-9 px-4 rounded-full text-white text-[11px] font-bold shrink-0 transition">+ 追蹤</button>
+<div class="relative w-full min-w-0">
+<div class="flex items-center gap-2 w-full min-w-0">
+<input id="customTickerInput" type="text" autocomplete="off" maxlength="16" placeholder="搜尋美股或 ETF（如 VOO、QQQ）" class="ledger-search-input compact-pill-input flex-1 min-w-0 w-full h-8 px-3.5 rounded-full border border-pink-100 bg-[#fff9fb] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
+<button type="button" id="addCustomTickerBtn" class="bm-primary-pill tap-scale h-8 px-4 rounded-full text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition">+ 追蹤</button>
 </div>
 <div id="tickerSuggestBox" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-pink-200 shadow-xl z-30 max-h-56 overflow-y-auto divide-y divide-pink-50"></div>
 </div>
@@ -6274,27 +6255,25 @@ ${label}
 </details>
 </div>
 
-<div class="ai-diagnosis-glass rounded-[24px] p-5 space-y-3.5">
+<div class="ai-diagnosis-glass rounded-[24px] p-4">
 <div class="flex items-center justify-between gap-2.5">
 <div class="flex items-center gap-2.5 min-w-0">
 <span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-500 text-white flex items-center justify-center shrink-0 shadow-sm">
 <i data-lucide="sparkles" class="w-4 h-4"></i>
 </span>
 <div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">AI 個人化投資診斷</div>
-<div class="text-[10px] text-slate-400 truncate">${(getGeminiKey() || getProxyUrl()) ? '已連線 Gemini 雲端模型' : '免金鑰本機智慧引擎 · 結合負債與 VIX'}</div>
+<div class="text-xs font-extrabold text-slate-900 truncate">AI 個人化投資診斷</div>
+<div class="text-[10px] text-slate-400 truncate">${(getGeminiKey() || getProxyUrl()) ? 'Gemini 雲端 · 結合淨資產與負債比' : '本機智慧引擎 · 結合負債與 VIX'}</div>
 </div>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
-${(!getGeminiKey() && !getProxyUrl()) ? `<button type="button" id="openGeminiModalFromAiBtn" class="ledger-ctrl-btn tap-scale h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold transition">綁定 Key</button>` : ''}
+${(!getGeminiKey() && !getProxyUrl()) ? `<button type="button" id="openGeminiModalFromAiBtn" class="ledger-ctrl-btn tap-scale h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold whitespace-nowrap transition">綁定 Key</button>` : ''}
 <button type="button" id="runGeminiAnalysisBtn" class="bm-primary-pill tap-scale h-8 px-3.5 rounded-full text-white text-[11px] font-bold transition whitespace-nowrap">
 ✨ 一鍵診斷
 </button>
 </div>
 </div>
-<div id="geminiAnalysisOutput" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-white/75 rounded-2xl p-3.5 border border-pink-100/80">
-${state.lastGeminiAdvice || '點擊「✨ 一鍵診斷」，系統將立即綜合你的真實淨資產、總負債比、目前 VIX 恐慌指數與投資性格，給出專屬買進節奏與配置思路。'}
-</div>
+<div id="geminiAnalysisOutput" class="${state.lastGeminiAdvice ? '' : 'hidden '}mt-3.5 text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-white/75 rounded-2xl p-3.5 border border-pink-100/80">${state.lastGeminiAdvice || ''}</div>
 </div>
 
 ${(() => {
@@ -11184,13 +11163,13 @@ const line3 = p1 && p2
   ? `3️⃣ 策略首選 (${stratMap[state.aiStrategy] || '綜合'})：目前評分最高為 ${p1.symbol} (${p1.aiScore} 分，P/E ${p1.pe}x) 與 ${p2.symbol} (${p2.aiScore} 分，殖利率 ${p2.divYield}%)，可按 70% 核心 ETF + 30% 衛星個股思路觀察。（本機多因子摘要，僅供研究參考）`
   : `3️⃣ 建議先從廣泛分散的核心 ETF 開始建立核心部位。（僅供研究參考）`;
 state.lastGeminiAdvice = [line1, line2, line3].join('\n');
-if (outEl) outEl.textContent = state.lastGeminiAdvice;
+if (outEl) { outEl.classList.remove('hidden'); outEl.textContent = state.lastGeminiAdvice; }
 saveStateToStorage();
 showToast('✨ 已生成個人化財務與選股診斷');
 return;
 }
 
-if (outEl) outEl.textContent = '✨ Gemini AI 正在分析你的淨資產、總負債與最新 VIX 數據，請稍候...';
+if (outEl) { outEl.classList.remove('hidden'); outEl.textContent = '✨ Gemini AI 正在分析你的淨資產、總負債與最新 VIX 數據，請稍候...'; }
 const stockSummary = state.marketStocks.slice(0, 10).map(st =>
 `${st.symbol} (${st.kind === 'etf' ? 'ETF' : '個股'}): 價格 $${st.price}, 日漲跌 ${st.changePct}%, P/E ${st.pe}, 殖利率 ${st.divYield}%`
 ).join('\n');
@@ -11228,12 +11207,12 @@ const cleanReply = String(reply)
   .replace(/\n{3,}/g, '\n\n')
   .trim();
 state.lastGeminiAdvice = cleanReply;
-if (outEl) outEl.textContent = state.lastGeminiAdvice;
+if (outEl) { outEl.classList.remove('hidden'); outEl.textContent = state.lastGeminiAdvice; }
 saveStateToStorage();
 showToast('✨ Gemini AI 深度診斷已更新');
 } catch (err) {
 const reason = err && err.message ? err.message : '網路連線失敗';
-if (outEl) outEl.textContent = `Gemini API 請求失敗：${reason}`;
+if (outEl) { outEl.classList.remove('hidden'); outEl.textContent = `Gemini API 請求失敗：${reason}`; }
 showToast(`Gemini 錯誤：${reason}`);
 }
 };
