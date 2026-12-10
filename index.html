@@ -2987,6 +2987,143 @@ return await fetch(url, { ...options, signal: controller.signal });
 clearTimeout(timer);
 }
 }
+function buildCuratedMarketStocks100() {
+  // Compact schema: [symbol, kind, name, sector, currency, price, changePct, pe, divYield, low52, high52, marketCap, [val, gro, def], fitFor, reason]
+  const raw = [
+    // === ETF (35 檔): 美股大盤與成長 (9) ===
+    ['VOO','etf','Vanguard 標普500指數 ETF','美股大盤 ETF','USD',558.40,0.42,23.5,1.30,468.20,572.10,'ETF',[78,76,96],'懶人長期定投','分散持有美國前 500 大企業，超低費用率 0.03%，長期複利核心首選。'],
+    ['VTI','etf','Vanguard 美國全市場 ETF','全市場指數 ETF','USD',296.80,0.35,23.0,1.35,246.50,305.40,'ETF',[80,78,95],'一檔買下全美股','橫跨大中小型美股逾 3,600 家企業，市場涵蓋度比標普 500 更全面。'],
+    ['SPY','etf','SPDR 標普500指數 ETF','美股大盤 ETF','USD',605.20,0.38,23.6,1.25,508.10,618.90,'ETF',[77,76,95],'高流動性大盤','全球成交量最大的標普 500 ETF，流動性極佳、進出價差極小。'],
+    ['QQQ','etf','Invesco 納斯達克100 ETF','科技成長 ETF','USD',524.60,0.68,28.8,0.58,423.40,540.80,'ETF',[74,90,78],'科技指數配置','一籃子囊括美國百大非金融科技龍頭，適合中長線定投分享 AI 紅利。'],
+    ['QQQM','etf','Invesco 納指100迷你版 ETF','科技成長 ETF','USD',216.10,0.65,28.8,0.62,174.30,223.00,'ETF',[76,91,79],'低費率納指定投','與 QQQ 追蹤相同指數但費用率更低 (0.15%) 且單價親民，長抱定投更划算。'],
+    ['VT','etf','Vanguard 全世界股票 ETF','全球配置 ETF','USD',121.40,0.22,19.8,1.95,103.50,125.60,'ETF',[83,72,94],'一檔分散全球','涵蓋美股、歐洲、日本及新興市場近萬檔股票，極致分散單一國家風險。'],
+    ['VXUS','etf','Vanguard 美國以外全球 ETF','國際股票 ETF','USD',63.80,0.18,14.8,3.10,56.20,66.90,'ETF',[88,65,86],'國際估值分散','補足美股以外的歐亞已開發與新興市場，估值相對偏低且股息率較高。'],
+    ['SCHG','etf','Schwab 美國大型成長股 ETF','美股成長 ETF','USD',27.85,0.54,31.2,0.42,22.10,29.40,'ETF',[78,93,76],'低費率成長定投','0.04% 超低費用率聚焦美國大型成長龍頭，單價親民適合小資分批累積。'],
+    ['VUG','etf','Vanguard 美國成長股 ETF','美股成長 ETF','USD',412.30,0.58,31.8,0.48,332.00,428.50,'ETF',[75,91,77],'大型藍籌成長','由 Vanguard 發行的大型成長股指數，兼顧科技巨頭與高品質成長企業。'],
+    // === ETF: 高股息與現金流 (6) ===
+    ['SCHD','etf','Schwab 美國紅利高股息 ETF','高股息 ETF','USD',28.60,0.32,16.8,3.55,24.80,29.75,'ETF',[88,66,92],'現金流配息族','嚴選連續 10 年穩定配息且財務健康的高息藍籌，兼顧殖利率與股息成長。'],
+    ['VYM','etf','Vanguard 美國高股息 ETF','高股息 ETF','USD',131.50,0.25,17.2,2.95,112.40,135.20,'ETF',[86,64,91],'穩健價值收息','分散持有逾 500 檔高股息美股，產業涵蓋金融、消費與能源，波動低。'],
+    ['VIG','etf','Vanguard 股息成長 ETF','股息成長 ETF','USD',198.40,0.28,21.5,1.72,171.20,204.60,'ETF',[82,74,93],'進可攻退可守','鎖定連續 10 年以上調升股息的績優股，牛市跟漲、熊市抗跌力佳。'],
+    ['JEPI','etf','JPMorgan 標普溢價月配 ETF','高息月配 ETF','USD',58.90,0.14,19.5,7.40,54.20,60.40,'ETF',[83,56,92],'低波動月配息','以防禦型標普成分股搭配選擇權溢價策略，每月發放現金流且波動低。'],
+    ['JEPQ','etf','JPMorgan 納指溢價月配 ETF','高息月配 ETF','USD',56.40,0.45,24.5,9.20,49.80,59.10,'ETF',[84,68,86],'高息月配現金流','結合納斯達克 100 與掩護性買權，提供高頻月配息與部分科技成長性。'],
+    ['DGRO','etf','iShares 股息成長核心 ETF','股息成長 ETF','USD',63.20,0.26,18.9,2.28,54.50,65.30,'ETF',[85,72,91],'平衡股息成長','兼顧殖利率與 5 年連續增息門檻，有效排除高息陷阱，適合長期核心配息。'],
+    // === ETF: 債券與避險 (7) ===
+    ['SGOV','etf','iShares 0-3月超短美債 ETF','短債避險 ETF','USD',100.48,0.02,0,4.55,100.22,100.75,'ETF',[82,40,99],'類現金停泊避險','極短天期美國國庫券 ETF，幾乎無利率波動風險，閒置美元停泊領息首選。'],
+    ['BIL','etf','SPDR 1-3月美國國庫券 ETF','短債避險 ETF','USD',91.56,0.01,0,4.48,91.32,91.84,'ETF',[81,40,99],'美元活期替代','高流動性 1-3 個月美債 ETF，適合作為股市回調前保留的現金彈藥庫。'],
+    ['TLT','etf','iShares 20年期以上長債 ETF','長天期美債 ETF','USD',90.25,-0.35,0,4.15,85.40,101.60,'ETF',[84,48,82],'降息循環避險','長天期美國公債對降息高度敏感，可作為股市大幅修正時的資產對沖工具。'],
+    ['BND','etf','Vanguard 美國總體債券 ETF','綜合債券 ETF','USD',72.80,0.08,0,3.85,70.10,75.40,'ETF',[80,45,94],'股債平衡核心','一檔涵蓋美國公債與投資級公司債逾萬檔債券，經典股債配置基石。'],
+    ['AGG','etf','iShares 美國核心綜合債 ETF','綜合債券 ETF','USD',98.40,0.06,0,3.82,94.80,101.90,'ETF',[80,45,94],'穩健收息配置','追蹤彭博美國綜合債券指數，月配息穩定且信用評級高，降低組合波動。'],
+    ['GLD','etf','SPDR 黃金信託避險 ETF','黃金避險 ETF','USD',248.60,0.52,0,0,188.40,258.90,'ETF',[72,66,92],'通膨與地緣避險','全球規模最大實物黃金 ETF，對沖地緣政治與貨幣貶值風險的經典工具。'],
+    ['IAU','etf','iShares 黃金信託低費率 ETF','黃金避險 ETF','USD',50.85,0.50,0,0,38.50,52.95,'ETF',[75,66,93],'長抱黃金首選','同樣持有實物黃金但年費僅 0.25%（較 GLD 低），更適合長期資產避險配置。'],
+    // === ETF: 產業主題 (9) ===
+    ['SMH','etf','VanEck 半導體產業龍頭 ETF','半導體 ETF','USD',251.40,1.15,29.5,0.48,186.20,283.10,'ETF',[77,94,68],'AI 晶片核心','重倉輝達、台積電與博通等前 25 大半導體巨頭，AI 算力趨勢最直接受惠。'],
+    ['SOXX','etf','iShares 半導體指數 ETF','半導體 ETF','USD',224.80,0.92,28.4,0.68,182.50,260.40,'ETF',[78,90,70],'均衡半導體配置','單一持股上限較 SMH 分散，涵蓋美國上市主要晶片設計與設備廠。'],
+    ['XLK','etf','SPDR 美國科技類股 ETF','科技類股 ETF','USD',236.50,0.64,30.2,0.66,192.40,244.80,'ETF',[74,89,78],'純美股科技核心','聚焦標普 500 資訊科技板塊，重倉微軟、蘋果與輝達，純度高於 QQQ。'],
+    ['XLF','etf','SPDR 美國金融類股 ETF','金融類股 ETF','USD',49.85,0.34,16.4,1.42,38.20,51.60,'ETF',[84,72,82],'金融復甦價值','涵蓋波克夏、摩根大通與 Visa 等金融巨頭，估值相對大盤偏低。'],
+    ['XLE','etf','SPDR 美國能源類股 ETF','能源股息 ETF','USD',91.40,-0.28,13.5,3.25,81.90,98.60,'ETF',[86,62,80],'抗通膨能源收息','聚焦埃克森美孚與雪佛龍等能源巨頭，具高自由現金流與通膨對沖屬性。'],
+    ['XLV','etf','SPDR 美國醫療保健 ETF','醫療防禦 ETF','USD',144.20,0.19,20.4,1.58,136.80,159.40,'ETF',[83,72,90],'景氣抗跌防禦','醫療需求具剛性不受景氣循環影響，結合禮來與聯合健康等藥企龍頭。'],
+    ['XLP','etf','SPDR 美國必需消費防禦 ETF','必需消費 ETF','USD',81.60,0.12,21.8,2.55,72.40,84.50,'ETF',[79,60,94],'熊市避風港','網羅好市多、沃爾瑪、寶僑與可口可樂，市場震盪時防守力表現突出。'],
+    ['ARKK','etf','ARK 新興顛覆創新 ETF','主題成長 ETF','USD',56.80,1.85,48.0,0,39.50,64.20,'ETF',[62,86,44],'高彈性衛星倉','主動聚焦自駕、基因與新興科技題材，波動極大僅適合小比例衛星配置。'],
+    ['IBIT','etf','iShares 比特幣現貨 ETF','數位資產 ETF','USD',54.20,2.10,0,0,26.80,61.50,'ETF',[64,92,42],'合規加密資產','貝萊德發行之比特幣現貨 ETF，免管理冷錢包即可在券商帳戶小額配置。'],
+    // === ETF: 港股常用 ETF (4) ===
+    ['2800.HK','etf','盈富基金 Tracker Fund','港股大盤 ETF','HKD',22.42,-0.55,10.5,3.42,17.80,24.90,'126B',[92,62,86],'港澳港幣收息首選','追蹤香港恒生指數，估值僅約 10.5x 且殖利率逾 3.4%，港幣買入零匯損。'],
+    ['3033.HK','etf','南方東英恆生科技 ETF','港股科技 ETF','HKD',4.86,1.12,17.8,0.45,3.25,5.68,'38B',[85,84,62],'一鍵佈局中概科技','涵蓋騰訊、阿里、美團、小米等 30 大科技股，低門檻捕捉港股科技反彈。'],
+    ['2828.HK','etf','恆生中國企業指數 ETF','港股國企 ETF','HKD',78.50,-0.40,9.4,3.65,60.20,86.40,'32B',[90,60,84],'低估值國企指數','聚焦香港上市核心中資龍頭與大型國企，本益比不到 10 倍具估值保護。'],
+    ['3110.HK','etf','Global X 恆生高股息率 ETF','港股高息 ETF','HKD',26.40,0.28,7.6,7.85,21.50,27.90,'4.8B',[91,52,88],'高息港幣現金流','精選 50 檔香港高股息藍籌與內銀公用股，股息率近 7.8%，適合收息族。'],
+
+    // === 美股 (40 檔): 科技與 AI 龍頭 (19) ===
+    ['AAPL','stock','Apple 蘋果','消費電子生態系','USD',242.80,0.35,33.2,0.42,164.08,248.90,'3.68T',[68,76,88],'高護城河核心','軟硬體生態黏著度全球第一，服務營收毛利高且回購力道強勁。'],
+    ['MSFT','stock','Microsoft 微軟','雲端與企業 AI','USD',442.50,0.48,31.5,0.75,385.58,468.35,'3.29T',[82,88,89],'穩健核心成長','Azure 雲端與 Copilot 企業級 AI 現金流極度穩健，兼具防禦與成長。'],
+    ['NVDA','stock','NVIDIA 輝達','AI 運算晶片','USD',138.60,1.45,42.5,0.03,75.60,152.89,'3.40T',[82,97,65],'AI 算力絕對霸主','全球資料中心 GPU 市佔逾 8 成，CUDA 護城河深厚，適合逢回分批佈局。'],
+    ['GOOGL','stock','Alphabet 谷歌','搜尋與雲端 AI','USD',186.40,0.82,22.4,0.44,140.50,196.80,'2.28T',[93,86,85],'低估值 AI 巨頭','本益比在美股七雄中最具性價比，搜尋、YouTube 與雲端三引擎齊發。'],
+    ['AMZN','stock','Amazon 亞馬遜','電商與 AWS 雲端','USD',224.80,0.95,38.4,0,151.61,231.20,'2.36T',[84,91,82],'雲端電商雙引擎','AWS 雲端市佔領先全球且廣告業務高毛利快速擴張，獲利能力持續攀升。'],
+    ['META','stock','Meta Platforms','社群廣告與 AI','USD',618.40,0.72,26.8,0.32,414.50,638.40,'1.56T',[86,89,78],'高利潤 AI 廣告','AI 演算法大幅提升社群廣告變現效率，自由現金流極為充沛。'],
+    ['TSLA','stock','Tesla 特斯拉','電動車與自駕 AI','USD',388.50,-1.25,95.0,0,138.80,425.00,'1.24T',[52,92,50],'高波動題材觀察','FSD 自駕、機器人與儲能想像空間龐大，但估值與波動高宜控制倉位。'],
+    ['AVGO','stock','Broadcom 博通','客製化 AI 晶片','USD',182.40,1.65,36.8,1.28,119.75,198.50,'852B',[78,92,76],'ASIC 與網通龍頭','雲端巨頭客製化 AI 晶片 (ASIC) 核心供應商，兼具股息成長與高毛利。'],
+    ['TSM','stock','台積電 ADR','晶圓代工龍頭','USD',198.60,0.88,26.4,1.35,125.78,212.60,'1.03T',[86,91,80],'先進製程無可取代','全球所有頂級 AI 晶片皆仰賴其先進製程代工，護城河極深且估值合理。'],
+    ['AMD','stock','AMD 超微半導體','AI 與伺服器晶片','USD',136.20,-0.65,34.5,0,121.80,227.30,'221B',[84,88,66],'AI 晶片二哥','資料中心 CPU 市佔穩步提升，股價回調至 52 週低檔區具反彈潛力。'],
+    ['ASML','stock','ASML 艾司摩爾','半導體微影設備','USD',712.50,0.52,32.8,0.95,645.20,1110.09,'281B',[85,86,78],'獨佔 EUV 設備','全球唯一極紫外光 (EUV) 曝光機壟斷供應商，回檔後浮現中長線價值。'],
+    ['NFLX','stock','Netflix 網飛','串流媒體龍頭','USD',912.40,0.78,44.2,0,542.01,936.50,'390B',[68,86,76],'串流現金牛','付費會員規模與廣告方案持續帶動獲利創高，內容定價權領先同業。'],
+    ['ORCL','stock','Oracle 甲骨文','雲端資料庫 AI','USD',176.80,0.44,29.6,0.90,112.10,198.31,'492B',[78,86,80],'企業雲端翻身','OCI 雲端基礎設施受惠 AI 算力大單高速成長，傳統資料庫現金流穩定。'],
+    ['CRM','stock','Salesforce 賽富時','企業 SaaS 與 AI','USD',348.20,0.36,33.5,0.46,212.00,369.00,'334B',[77,82,78],'AI 代理軟體領袖','全球 CRM 龍頭，推動 Agentforce 企業級 AI 代理開啟新一輪訂閱變現。'],
+    ['ADBE','stock','Adobe 奧多比','創意軟體訂閱','USD',478.60,-0.82,25.4,0,433.97,638.25,'211B',[85,80,78],'高毛利訂閱護城河','創意與文件軟體訂閱制毛利逾 88%，回調至 52 週偏低區間具估值優勢。'],
+    ['PLTR','stock','Palantir 帕蘭泰爾','政府與企業 AI','USD',72.40,2.35,145.0,0,20.33,80.91,'164B',[48,95,54],'AI 軟體明星股','AIP 企業 AI 平台落地強勁並納入標普 500，但本益比極高僅宜小額追勢。'],
+    ['QCOM','stock','Qualcomm 高通','邊緣 AI 晶片','USD',162.80,0.28,15.8,2.10,148.50,230.63,'181B',[90,78,76],'低估值邊緣 AI','手機與車用晶片龍頭，本益比不到 16x 並配發逾 2% 股息，估值安全邊際高。'],
+    ['INTC','stock','Intel 英特爾','傳統晶片與代工','USD',22.40,-1.10,45.0,0,18.51,46.63,'96B',[76,54,58],'轉型谷底觀察','正處於晶圓代工重組與縮減開支陣痛期，股價深跌僅適合高風險逆向觀察。'],
+    ['MU','stock','Micron 美光科技','HBM 記憶體','USD',104.50,1.20,16.5,0.44,84.12,157.54,'116B',[86,85,62],'AI 記憶體受惠','AI 伺服器對高頻寬記憶體 (HBM) 需求倍增，循環回調後估值具吸引力。'],
+    // === 美股: 消費與金融護城河 (13) ===
+    ['BRK.B','stock','Berkshire Hathaway 波克夏','綜合價值旗艦','USD',468.50,0.30,21.5,0,382.10,491.67,'1.01T',[84,72,96],'抗跌價值防禦','巴菲特旗艦坐擁龐大現金與保險實業護城河，市場震盪時抗跌力極佳。'],
+    ['JPM','stock','JPMorgan 摩根大通','美國金融龍頭','USD',244.20,0.42,13.6,2.05,176.40,254.31,'689B',[88,74,85],'全美最強銀行','資產品質與獲利能力居華爾街之冠，估值合理且股息穩定成長。'],
+    ['V','stock','Visa 威士卡','全球支付網路','USD',312.40,0.38,29.2,0.76,252.70,318.20,'614B',[78,82,91],'印鈔級支付壟斷','全球刷卡手續費抽成生意，營業利潤率逾 65% 且不受信用呆帳風險影響。'],
+    ['MA','stock','Mastercard 萬事達卡','全球支付網路','USD',526.80,0.41,34.5,0.58,428.86,537.70,'485B',[76,84,90],'跨境消費受惠','與 Visa 雙寡頭壟斷全球支付網路，跨境旅遊與數位支付長期順風。'],
+    ['COST','stock','Costco 好市多','會員制必需消費','USD',978.40,0.55,52.8,0.48,708.10,998.50,'434B',[60,79,93],'優質消費護城河','會員續費率逾 92% 現金流極穩健，但目前估值偏高建議逢回分批配置。'],
+    ['WMT','stock','Walmart 沃爾瑪','零售量販霸主','USD',94.60,0.40,36.2,0.88,58.56,96.18,'760B',[70,76,94],'抗通膨零售王','平價日用消費與電商廣告成長雙收，景氣好壞皆能維持強勁客流。'],
+    ['KO','stock','Coca-Cola 可口可樂','股息王防禦消費','USD',63.40,0.12,22.4,3.06,57.93,73.53,'273B',[84,58,95],'連增 60 年股息','全球飲料龍頭具強大定價權，連續逾 60 年調高股息，經典防守收息股。'],
+    ['PEP','stock','PepsiCo 百事公司','零食飲料防禦','USD',158.20,-0.15,19.4,3.42,154.10,183.41,'217B',[88,60,93],'低檔高息消費','兼營零食與飲料，股價回落至 52 週低檔使殖利率升至 3.4% 以上。'],
+    ['MCD','stock','McDonald\'s 麥當勞','全球餐飲特許','USD',294.50,0.22,24.8,2.40,243.53,317.90,'211B',[81,66,91],'收租型餐飲龍頭','以加盟權利金與黃金地段收租為核心獲利，毛利穩定且連續增息。'],
+    ['SBUX','stock','Starbucks 星巴克','全球咖啡連鎖','USD',98.40,-0.30,28.5,2.48,71.55,107.66,'112B',[78,68,78],'品牌重塑觀察','新任執行長啟動門市體驗與營運改革，具品牌黏性但須追蹤同店銷售復甦。'],
+    ['NKE','stock','Nike 耐吉','運動服飾龍頭','USD',78.60,-0.45,24.2,2.04,70.75,107.43,'117B',[84,64,78],'超跌品牌修復','運動鞋龍頭近年經歷庫存調整與換帥，股價位於 52 週低檔區等待拐點。'],
+    ['PG','stock','Procter & Gamble 寶僑','日用消費品股息王','USD',171.20,0.15,25.2,2.36,154.25,180.43,'402B',[79,60,96],'極致日用防禦','旗下涵蓋洗護與家清日用品，需求極剛性，為熊市防禦資產標配。'],
+    ['DIS','stock','Walt Disney 迪士尼','娛樂與主題樂園','USD',114.80,0.48,22.8,0.87,83.91,123.74,'208B',[82,72,76],'IP 樂園復甦','串流業務轉虧為盈加上主題樂園現金流穩健，估值修復空間浮現。'],
+    // === 美股: 醫療與工業能源 (8) ===
+    ['LLY','stock','Eli Lilly 禮來製藥','減重藥與創新醫藥','USD',798.50,0.92,48.5,0.66,680.10,972.53,'758B',[72,94,82],'醫藥成長霸主','GLP-1 減重與糖尿病神藥需求爆發，長線營收成長動能領先全球藥廠。'],
+    ['UNH','stock','UnitedHealth 聯合健康','醫療保險龍頭','USD',562.40,-0.35,20.2,1.50,436.38,630.73,'518B',[86,78,89],'穩健醫療藍籌','全美最大醫保與健康服務集團，長期獲利複合成長穩定，回檔具防禦價值。'],
+    ['JNJ','stock','Johnson & Johnson 嬌生','多元製藥與醫材','USD',151.80,0.14,15.2,3.26,143.13,168.85,'366B',[90,62,95],'AAA 評級高息防禦','少數獲 AAA 最高信評企業，本益比 15x 且股息率逾 3.2%，防禦性極強。'],
+    ['XOM','stock','Exxon Mobil 埃克森美孚','能源石油巨頭','USD',115.60,-0.25,13.8,3.42,102.20,126.34,'508B',[87,64,84],'高息能源巨擘','全球最大上市石油公司之一，低成本油田帶來龐大現金流與穩定增息。'],
+    ['CVX','stock','Chevron 雪佛龍','能源高股息龍頭','USD',158.40,-0.18,14.6,4.12,135.37,167.11,'285B',[88,62,85],'4% 高息抗通膨','逾 4% 殖利率搭配強勁庫藏股回購，是能源板塊兼顧現金流的防禦選股。'],
+    ['CAT','stock','Caterpillar 卡特彼勒','基建與工業機械','USD',386.20,0.52,17.8,1.46,288.40,418.50,'187B',[82,78,80],'基建與資料中心受惠','重型工程機械龍頭並受惠 AI 資料中心備用發電設備需求，獲利穩健。'],
+    ['BA','stock','Boeing 波音','航太國防製造','USD',168.50,-0.62,0,0,137.03,215.20,'126B',[66,64,56],'雙寡頭轉機觀察','全球民航雙寡頭在手訂單龐大，但產能與品質重整需耐心觀察基本面翻身。'],
+    ['COIN','stock','Coinbase 加密交易所','數位金融平台','USD',296.40,2.85,42.0,0,114.51,349.75,'74B',[62,90,42],'加密週期高彈性','美國最大合規加密貨幣交易所，高度連動比特幣行情，波動劇烈宜嚴控倉位。'],
+
+    // === 港股 (25 檔): 科技互聯網 (8) ===
+    ['0700.HK','stock','騰訊控股 Tencent','港股科技龍頭','HKD',412.60,0.85,15.8,1.12,260.20,482.00,'3.82T',[91,82,82],'港股核心壓艙石','微信生態、遊戲與廣告現金流極強，持續大手筆回購註銷，港股首選龍頭。'],
+    ['9988.HK','stock','阿里巴巴 Alibaba','電商與雲端 AI','HKD',86.40,0.62,11.2,1.85,64.60,118.70,'1.65T',[93,74,76],'低估值電商回購','本益比僅約 11x 且帳上現金龐大，積極派息回購並押注通義千問雲端 AI。'],
+    ['3690.HK','stock','美團 Meituan','本地生活龍頭','HKD',164.80,1.25,21.5,0,61.15,217.00,'996B',[82,86,70],'外賣到店護城河','中國外賣與本地生活龍頭市佔穩固，獲利進入釋放期且積極拓展海外市場。'],
+    ['1810.HK','stock','小米集團 Xiaomi','智慧家電與電車','HKD',30.85,1.65,28.4,0,12.12,32.40,'770B',[76,90,72],'人車家全生態成長','智慧手機穩居全球前三，小米汽車 SU7 銷量超預期打開全新成長曲線。'],
+    ['9618.HK','stock','京東集團 JD.com','自營電商物流','HKD',146.20,0.75,10.8,2.15,81.55,192.30,'432B',[92,72,76],'低估家電消費受惠','自營供應鏈與物流體驗領先，受惠家電以舊換新政策且本益比僅約 11 倍。'],
+    ['9999.HK','stock','網易 NetEase','遊戲研發現金牛','HKD',142.60,0.48,13.5,2.65,114.20,178.40,'458B',[90,74,80],'穩健遊戲高毛利','長青精品遊戲現金流極穩健，估值約 13.5x 搭配穩定派息與回購。'],
+    ['9888.HK','stock','百度集團 Baidu','搜尋與無人駕駛','HKD',84.50,-0.40,9.8,0,75.20,116.80,'237B',[92,68,72],'超跌 AI 與自駕','核心搜尋面臨競爭但估值不到 10 倍，蘿蔔快跑無人車與文心 AI 具選擇權價值。'],
+    ['1211.HK','stock','比亞迪股份 BYD','新能源車全球龍頭','HKD',272.40,1.10,19.6,1.25,167.80,320.80,'792B',[84,88,76],'電動車垂直霸主','全球新能源車銷量第一，自研電池與混動成本優勢領先並加速出海擴張。'],
+    // === 港股: 高息收息與銀行 (11) ===
+    ['0941.HK','stock','中國移動 China Mobile','高息電訊防禦','HKD',74.20,0.28,10.8,6.75,62.40,78.90,'1.59T',[91,60,96],'港澳穩健收息王','電訊壟斷現金流如印鈔機，股息率近 6.8% 且派息比率提升，防禦首選。'],
+    ['0005.HK','stock','匯豐控股 HSBC','國際高息銀行','HKD',73.85,0.45,7.9,6.85,58.20,76.40,'1.33T',[92,62,88],'季配高息＋回購','港澳人最熟悉的老牌銀行，季度穩定派息近 7% 加上持續回購支撐股價。'],
+    ['1299.HK','stock','友邦保險 AIA','港澳亞太保險龍頭','HKD',58.40,0.35,14.2,2.85,45.25,74.55,'642B',[88,76,84],'港澳訪客保單受惠','深耕港澳與東南亞高淨值壽險市場，新業務價值強勁且股價處中低檔區。'],
+    ['0388.HK','stock','香港交易所 HKEX','金融基礎設施','HKD',306.40,0.95,30.5,2.88,212.20,397.80,'388B',[80,78,86],'獨佔港股收費站','獨佔香港股市與互聯互通交易結算，大市成交放大時獲利爆發力極強。'],
+    ['0939.HK','stock','建設銀行 CCB','國有大行高息','HKD',6.18,0.16,4.5,7.15,4.42,6.42,'1.55T',[94,50,90],'7% 穩健收息內銀','四大國有銀行核心標的，本益比不到 5 倍、股息率逾 7%，適合長線收息。'],
+    ['1398.HK','stock','工商銀行 ICBC','宇宙第一大行','HKD',4.82,0.20,4.6,6.95,3.62,5.02,'1.72T',[94,50,91],'超低估高息藍籌','資產規模全球最大銀行，派息紀錄極穩健，與港幣計價配置相得益彰。'],
+    ['3988.HK','stock','中國銀行 BOC','跨境外匯大行','HKD',3.84,0.18,4.8,6.75,2.86,3.98,'1.13T',[93,52,90],'港澳背景穩健派息','海外與港澳業務比重最高的國有大行，低門檻即可累積高息現金流。'],
+    ['2388.HK','stock','中銀香港 BOCHK','香港本地銀行','HKD',25.40,0.32,7.4,6.65,18.90,26.85,'268B',[91,58,90],'粵港澳大灣區銀行','資產質素優異的香港發鈔銀行，受惠大灣區跨境理財通並享逾 6.6% 高息。'],
+    ['0883.HK','stock','中國海油 CNOOC','高息能源央企','HKD',18.96,-0.42,5.8,7.40,12.80,23.80,'901B',[93,64,84],'低成本高息油股','桶油開採成本全球極低，現金流豐厚且股息率逾 7%，兼具抗通膨特性。'],
+    ['1088.HK','stock','中國神華 Shenhua','高息煤炭電力','HKD',33.60,0.25,10.2,7.20,26.50,40.30,'668B',[90,56,90],'高息派息典範','煤電一體化龍頭獲利穩定度高，長年維持高派息比率，為港股防禦收息名股。'],
+    ['2318.HK','stock','中國平安 Ping An','綜合金融保險','HKD',46.80,0.65,7.2,5.65,29.80,59.80,'852B',[92,68,78],'低估高息保險','壽險改革見效並受惠陸港股市回暖，本益比約 7 倍、股息率逾 5.6%。'],
+    // === 港股: 公用與本地藍籌 (6) ===
+    ['0002.HK','stock','中電控股 CLP','香港電力公用','HKD',66.80,0.15,14.5,4.65,60.40,71.85,'168B',[85,54,95],'港人經典公用收息','香港九龍新界電力供應龍頭，季度派息穩定，公用股中的防禦核心。'],
+    ['0003.HK','stock','香港中華煤氣 Towngas','香港燃氣公用','HKD',6.15,0.10,18.2,5.68,5.42,6.68,'115B',[82,52,92],'剛性燃氣收息','香港唯一管道煤氣供應商，現金流穩定且殖利率逾 5.6%，波動偏低。'],
+    ['0006.HK','stock','電能實業 Power Assets','全球基建公用','HKD',51.90,0.22,18.0,5.45,41.60,55.20,'111B',[86,54,96],'零負債高息公用','業務遍佈英澳港電網基建，財務極為保守穩健，股息率逾 5.4% 抗跌力強。'],
+    ['0016.HK','stock','新鴻基地產 SHKP','香港地產龍頭','HKD',78.40,0.38,10.6,4.85,65.65,91.10,'227B',[88,58,84],'優質收租物業龍頭','香港資產負債表最穩健的地產商，核心商場收租現金流厚實且估值折讓大。'],
+    ['0001.HK','stock','長和 CK Hutchison','全球基建港口零售','HKD',41.20,0.24,6.8,6.10,35.60,45.80,'158B',[91,54,86],'多元跨國低估值','涵蓋港口、屈臣氏零售與歐亞基建，股價大幅折讓於資產淨值並配息逾 6%。'],
+    ['0027.HK','stock','銀河娛樂 Galaxy Ent.','澳門綜合渡假村','HKD',35.60,0.82,16.5,2.80,27.90,46.40,'156B',[86,74,76],'澳門本土龍頭藍籌','澳門綜合旅遊休閒龍頭，財務零淨負債且受惠港澳旅客回升，恢復穩健派息。']
+  ];
+  return raw.map(([symbol, kind, name, sector, currency, price, changePct, pe, divYield, low52, high52, marketCap, sc, fitFor, reason]) => ({
+    symbol,
+    kind,
+    ...(currency === 'HKD' ? { market: 'HK' } : {}),
+    name,
+    sector,
+    currency,
+    price,
+    changePct,
+    pe,
+    divYield,
+    low52,
+    high52,
+    marketCap,
+    scores: { value: sc[0], growth: sc[1], defensive: sc[2] },
+    fitFor,
+    reason
+  }));
+}
+const CURATED_MARKET_STOCKS_100 = buildCuratedMarketStocks100();
 const state = {
 mode: 'prototype', // 'prototype' | 'flow'
 activeTab: 'overview', // 'overview' | 'ledger' | 'budget' | 'goals' | 'portfolio'
@@ -3122,148 +3259,7 @@ marketPulse: [
 { tag: '宏觀利率', title: 'Fed 12/8–9 會議前夕', desc: 'Core CPI 年化 3.7% 具黏性，市場關注利率決策與防禦性配置。' },
 { tag: '板塊動態', title: 'AI 半導體近期回調', desc: '晶片龍頭波動加劇，NVDA 本益比回落至 16.3x，估值重估中。' }
 ],
-marketStocks: [
-{
-symbol: 'VOO', kind: 'etf', name: 'Vanguard S&P 500 ETF', sector: '大盤指數 ETF', currency: 'USD',
-price: 679.17, changePct: -0.02, pe: 23.5, divYield: 1.30,
-low52: 578.46, high52: 718.47, marketCap: 'ETF',
-scores: { value: 78, growth: 76, defensive: 96 },
-fitFor: '懶人長期定投', reason: '分散持有美國前 500 大企業，在利率不確定期具高防禦性。'
-},
-{
-symbol: 'QQQ', kind: 'etf', name: 'Invesco QQQ Trust (Nasdaq 100)', sector: '科技成長 ETF', currency: 'USD',
-price: 666.26, changePct: -0.55, pe: 28.0, divYield: 0.60,
-low52: 555.60, high52: 762.86, marketCap: '260B',
-scores: { value: 74, growth: 90, defensive: 78 },
-fitFor: '科技指數配置', reason: '一籃子涵蓋美國前百大科技龍頭，適合中長線定期定額分散個股風險。'
-},
-{
-symbol: 'SCHD', kind: 'etf', name: 'Schwab US Dividend Equity ETF', sector: '高股息 ETF', currency: 'USD',
-price: 35.60, changePct: 0.76, pe: 17.5, divYield: 3.50,
-low52: 27.21, high52: 36.38, marketCap: 'ETF',
-scores: { value: 88, growth: 66, defensive: 92 },
-fitFor: '現金流配息族', reason: '聚焦穩定配息與低估值藍籌股，波動較科技股低。'
-},
-{
-symbol: 'SGOV', kind: 'etf', name: 'iShares 0-3 Month Treasury Bond ETF', sector: '短天期美債 ETF', currency: 'USD',
-price: 100.42, changePct: 0.02, pe: 0, divYield: 4.50,
-low52: 100.27, high52: 100.74, marketCap: 'ETF',
-scores: { value: 82, growth: 40, defensive: 99 },
-fitFor: '類現金停泊避險', reason: '極短天期美國公債 ETF，波動極低且享債息收益，適合閒置美元停泊。'
-},
-{
-symbol: 'MSFT', kind: 'stock', name: 'Microsoft Corp', sector: '雲端與企業 AI', currency: 'USD',
-price: 476.54, changePct: 0.23, pe: 24.89, divYield: 0.82,
-low52: 349.20, high52: 559.15, marketCap: '3.54T',
-scores: { value: 84, growth: 88, defensive: 86 },
-fitFor: '穩健核心成長', reason: '企業級 AI 與雲端現金流穩健，P/E 24.9x 低於歷史均值。'
-},
-{
-symbol: 'TSM', kind: 'stock', name: '台積電 ADR', sector: '晶圓代工龍頭', currency: 'USD',
-price: 370.61, changePct: -1.97, pe: 24.88, divYield: 1.09,
-low52: 275.08, high52: 487.47, marketCap: '1.66T+',
-scores: { value: 85, growth: 90, defensive: 78 },
-fitFor: '半導體龍頭配置', reason: 'AI 晶片先進製程核心受惠者，近期回調後本益比約 24.9x。'
-},
-{
-symbol: 'NVDA', kind: 'stock', name: 'NVIDIA Corp', sector: 'AI 運算晶片', currency: 'USD',
-price: 151.72, changePct: -2.98, pe: 16.30, divYield: 0.66,
-low52: 124.50, high52: 243.37, marketCap: '3.65T',
-scores: { value: 94, growth: 92, defensive: 62 },
-fitFor: '逢低分批佈局', reason: '近月大幅回調後 P/E 降至 16.3x，估值具吸引力但短期波動高。'
-},
-{
-symbol: 'AAPL', kind: 'stock', name: 'Apple Inc', sector: '消費電子生態系', currency: 'USD',
-price: 350.95, changePct: -0.07, pe: 39.09, divYield: 0.31,
-low52: 243.42, high52: 360.83, marketCap: '5.10T',
-scores: { value: 65, growth: 74, defensive: 84 },
-fitFor: '高護城河觀察', reason: '股價接近 52 週高點，護城河深厚但目前 P/E 39.1x 偏高。'
-},
-{
-symbol: 'SCHG', kind: 'etf', name: 'Schwab 美國大型成長股 ETF', sector: '美股成長 ETF', currency: 'USD',
-price: 32.57, changePct: -2.34, pe: 31.2, divYield: 0.42,
-low52: 27.96, high52: 37.10, marketCap: 'ETF',
-scores: { value: 78, growth: 93, defensive: 76 },
-fitFor: '低費率成長定投', reason: '超低費用率涵蓋美國大型成長龍頭，單價親民適合小資分批累積。'
-},
-{
-symbol: 'VTI', kind: 'etf', name: 'Vanguard 美國全市場 ETF', sector: '全市場指數 ETF', currency: 'USD',
-price: 359.90, changePct: -1.36, pe: 23.0, divYield: 1.35,
-low52: 310.40, high52: 385.12, marketCap: '295B',
-scores: { value: 80, growth: 78, defensive: 95 },
-fitFor: '一檔買下全美股', reason: '橫跨大中小型美股逾 3,500 檔企業，分散度比 S&P 500 更全面。'
-},
-{
-symbol: 'JEPQ', kind: 'etf', name: 'JPMorgan 納指溢價收益 ETF', sector: '月配高息 ETF', currency: 'USD',
-price: 53.73, changePct: -2.11, pe: 24.5, divYield: 9.20,
-low52: 50.53, high52: 61.72, marketCap: 'ETF',
-scores: { value: 84, growth: 68, defensive: 86 },
-fitFor: '每月現金流收息', reason: '結合納斯達克 100 與掩護性買權策略，提供高頻月配息現金流。'
-},
-{
-symbol: 'GOOGL', kind: 'stock', name: 'Alphabet (Google)', sector: '搜尋與雲端 AI', currency: 'USD',
-price: 285.39, changePct: -2.17, pe: 14.90, divYield: 0.31,
-low52: 262.73, high52: 408.61, marketCap: '3.49T',
-scores: { value: 95, growth: 86, defensive: 84 },
-fitFor: '低估值 AI 巨頭', reason: '本益比僅約 14.9x 且接近 52 週低檔區，估值在科技巨頭中最具性價比。'
-},
-{
-symbol: 'AMZN', kind: 'stock', name: 'Amazon 亞馬遜', sector: '電商與 AWS 雲端', currency: 'USD',
-price: 254.52, changePct: -1.65, pe: 20.57, divYield: 0,
-low52: 196.00, high52: 287.20, marketCap: '2.75T',
-scores: { value: 87, growth: 90, defensive: 82 },
-fitFor: '雲端與電商雙引擎', reason: 'AWS 雲端與廣告獲利持續擴張，本益比 20.6x 處於合理區間。'
-},
-{
-symbol: 'META', kind: 'stock', name: 'Meta Platforms', sector: '社群廣告與 AI', currency: 'USD',
-price: 625.70, changePct: -0.29, pe: 21.33, divYield: 0.34,
-low52: 520.26, high52: 779.82, marketCap: '1.62T',
-scores: { value: 86, growth: 89, defensive: 78 },
-fitFor: '高利潤 AI 廣告', reason: '現金流充沛且 AI 廣告變現效率高，回調後本益比約 21.3x。'
-},
-{
-symbol: 'AVGO', kind: 'stock', name: 'Broadcom 博通', sector: '客製化 AI 晶片', currency: 'USD',
-price: 317.18, changePct: -7.89, pe: 40.49, divYield: 0.82,
-low52: 278.00, high52: 495.00, marketCap: '1.51T',
-scores: { value: 76, growth: 91, defensive: 74 },
-fitFor: '網通與 ASIC 龍頭', reason: 'AI 客製化晶片與網通核心供應商，急跌後接近 52 週區間下緣。'
-},
-{
-symbol: 'TSLA', kind: 'stock', name: 'Tesla 特斯拉', sector: '電動車與自駕 AI', currency: 'USD',
-price: 410.65, changePct: -3.32, pe: 451.56, divYield: 0,
-low52: 297.38, high52: 498.83, marketCap: '1.62T',
-scores: { value: 48, growth: 90, defensive: 52 },
-fitFor: '高波動題材觀察', reason: '自駕與儲能題材想像空間大，但高本益比與高波動僅適合小倉位。'
-},
-{
-symbol: 'BRK.B', kind: 'stock', name: 'Berkshire Hathaway 波克夏', sector: '綜合價值旗艦', currency: 'USD',
-price: 581.95, changePct: 1.30, pe: 22.0, divYield: 0,
-low52: 464.01, high52: 596.92, marketCap: '1.24T',
-scores: { value: 82, growth: 72, defensive: 96 },
-fitFor: '抗跌價值防禦', reason: '坐擁龐大現金與保險實業護城河，市場震盪時抗跌力極佳。'
-},
-{
-symbol: 'COST', kind: 'stock', name: 'Costco 好市多', sector: '會員制必需消費', currency: 'USD',
-price: 1105.04, changePct: 0.89, pe: 53.23, divYield: 0.53,
-low52: 844.06, high52: 1123.67, marketCap: '489B',
-scores: { value: 58, growth: 78, defensive: 92 },
-fitFor: '優質消費龍頭', reason: '會員續費率與現金流極穩健，但估值接近歷史高檔建議逢回觀察。'
-},
-{
-symbol: '2800.HK', kind: 'etf', market: 'HK', name: '盈富基金 Tracker Fund', sector: '港股大盤 ETF', currency: 'HKD',
-price: 22.42, changePct: -1.23, pe: 10.5, divYield: 3.39,
-low52: 22.04, high52: 28.32, marketCap: '126B',
-scores: { value: 92, growth: 60, defensive: 86 },
-fitFor: '港澳港幣收息首選', reason: '追蹤香港恒生指數且接近 52 週低檔，殖利率約 3.39%，港幣買入零匯損。'
-},
-{
-symbol: '0700.HK', kind: 'stock', market: 'HK', name: '騰訊控股 Tencent', sector: '港股科技龍頭', currency: 'HKD',
-price: 334.40, changePct: -2.17, pe: 11.03, divYield: 1.58,
-low52: 333.00, high52: 639.00, marketCap: '3.04T',
-scores: { value: 96, growth: 76, defensive: 78 },
-fitFor: '超跌低估值龍頭', reason: '股價觸及 52 週低點附近且本益比僅約 11x，具回購與現金流支撐。'
-}
-]
+marketStocks: CURATED_MARKET_STOCKS_100.map(s => JSON.parse(JSON.stringify(s)))
 };
 const PERSIST_KEYS = [
 'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'liabilities',
@@ -3279,9 +3275,19 @@ return out;
 const INITIAL_DEMO_SNAPSHOT = pickPersistable(state);
 function ensureCuratedStocksLoaded() {
 if (!Array.isArray(state.marketStocks)) state.marketStocks = [];
-const existing = new Set(state.marketStocks.map(s => s.symbol));
-(INITIAL_DEMO_SNAPSHOT.marketStocks || []).forEach(st => {
-if (!existing.has(st.symbol)) state.marketStocks.push(JSON.parse(JSON.stringify(st)));
+const existingMap = new Map(state.marketStocks.map(s => [s.symbol, s]));
+(CURATED_MARKET_STOCKS_100 || []).forEach(st => {
+const cur = existingMap.get(st.symbol);
+if (!cur) {
+const copy = JSON.parse(JSON.stringify(st));
+state.marketStocks.push(copy);
+existingMap.set(st.symbol, copy);
+} else if (!cur.isCustom) {
+cur.name = st.name;
+cur.sector = st.sector;
+cur.fitFor = st.fitFor;
+if (st.market) cur.market = st.market;
+}
 });
 }
 const BUCKIE_DAY_AVATAR = "data:image/jpeg;base64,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";
@@ -5713,50 +5719,9 @@ ${goalsHtml}
 `;
 }
 const POPULAR_TICKER_CATALOG = [
-{ symbol: 'SCHG', kind: 'etf', name: 'Schwab 美國大型成長股 ETF', sector: '美股成長 ETF' },
-{ symbol: 'SCHD', kind: 'etf', name: 'Schwab 美國紅利股息 ETF', sector: '高股息 ETF' },
-{ symbol: 'SCHX', kind: 'etf', name: 'Schwab 美國大盤 ETF', sector: '美股大盤 ETF' },
-{ symbol: 'VOO', kind: 'etf', name: 'Vanguard 標普500指數 ETF', sector: '美股大盤 ETF' },
-{ symbol: 'VTI', kind: 'etf', name: 'Vanguard 美國全市場 ETF', sector: '美股全市場' },
-{ symbol: 'VT', kind: 'etf', name: 'Vanguard 全世界股票 ETF', sector: '全球配置 ETF' },
-{ symbol: 'VXUS', kind: 'etf', name: 'Vanguard 美國以外全球 ETF', sector: '國際股票 ETF' },
-{ symbol: 'QQQ', kind: 'etf', name: 'Invesco 納斯達克100 ETF', sector: '科技指數 ETF' },
-{ symbol: 'QQQM', kind: 'etf', name: 'Invesco 納指100迷你版 ETF', sector: '科技指數 ETF' },
-{ symbol: 'SPY', kind: 'etf', name: 'SPDR 標普500指數 ETF', sector: '美股大盤 ETF' },
-{ symbol: 'SPYG', kind: 'etf', name: 'SPDR 標普500成長 ETF', sector: '美股成長 ETF' },
-{ symbol: 'SGOV', kind: 'etf', name: 'iShares 0-3月美國國債 ETF', sector: '短債領息 ETF' },
-{ symbol: 'TLT', kind: 'etf', name: 'iShares 20年期以上美債 ETF', sector: '長天期美債' },
-{ symbol: 'BND', kind: 'etf', name: 'Vanguard 美國總體債券 ETF', sector: '債券收息 ETF' },
-{ symbol: 'JEPQ', kind: 'etf', name: 'JPMorgan 納指溢價收益 ETF', sector: '高息月配 ETF' },
-{ symbol: 'JEPI', kind: 'etf', name: 'JPMorgan 標普溢價收益 ETF', sector: '高息月配 ETF' },
-{ symbol: 'SMH', kind: 'etf', name: 'VanEck 半導體產業 ETF', sector: '半導體 ETF' },
-{ symbol: 'SOXX', kind: 'etf', name: 'iShares 半導體 ETF', sector: '半導體 ETF' },
-{ symbol: 'ARKK', kind: 'etf', name: 'ARK 新興顛覆創新 ETF', sector: '主題成長 ETF' },
-{ symbol: 'AAPL', kind: 'stock', name: 'Apple Inc. 蘋果', sector: '消費科技' },
-{ symbol: 'MSFT', kind: 'stock', name: 'Microsoft 微軟', sector: '雲端與 AI' },
-{ symbol: 'NVDA', kind: 'stock', name: 'NVIDIA 輝達', sector: 'AI 半導體' },
-{ symbol: 'TSM', kind: 'stock', name: '台積電 ADR', sector: '晶圓代工' },
-{ symbol: 'GOOGL', kind: 'stock', name: 'Alphabet (Google)', sector: '搜尋與 AI' },
-{ symbol: 'AMZN', kind: 'stock', name: 'Amazon 亞馬遜', sector: '電商與雲端' },
-{ symbol: 'META', kind: 'stock', name: 'Meta Platforms', sector: '社群與 AI' },
-{ symbol: 'TSLA', kind: 'stock', name: 'Tesla 特斯拉', sector: '電動車與儲能' },
-{ symbol: 'AMD', kind: 'stock', name: 'Advanced Micro Devices', sector: 'AI 半導體' },
-{ symbol: 'AVGO', kind: 'stock', name: 'Broadcom 博通', sector: '網通與 AI 晶片' },
-{ symbol: 'NFLX', kind: 'stock', name: 'Netflix 網飛', sector: '串流媒體' },
-{ symbol: 'BRK.B', kind: 'stock', name: 'Berkshire Hathaway 波克夏', sector: '綜合價值股' },
-{ symbol: 'COST', kind: 'stock', name: 'Costco 好市多', sector: '必需消費' },
-{ symbol: 'KO', kind: 'stock', name: 'Coca-Cola 可口可樂', sector: '防禦股息' },
-{ symbol: 'JPM', kind: 'stock', name: 'JPMorgan Chase 摩根大通', sector: '金融銀行' },
+...CURATED_MARKET_STOCKS_100.map(s => ({ symbol: s.symbol, kind: s.kind, name: s.name, sector: s.sector })),
 { symbol: 'O', kind: 'stock', name: 'Realty Income 不動產信託', sector: '月配息 REIT' },
-{ symbol: '2800.HK', kind: 'etf', name: '盈富基金 Tracker Fund (港股)', sector: '港股大盤 ETF' },
-{ symbol: '0700.HK', kind: 'stock', name: '騰訊控股 Tencent (港股)', sector: '港股科技龍頭' },
-{ symbol: '9988.HK', kind: 'stock', name: '阿里巴巴 Alibaba (港股)', sector: '電商與雲端' },
-{ symbol: '0005.HK', kind: 'stock', name: '匯豐控股 HSBC (港股)', sector: '港股高息銀行' },
-{ symbol: '0941.HK', kind: 'stock', name: '中國移動 China Mobile (港股)', sector: '高息電訊防禦' },
-{ symbol: '1299.HK', kind: 'stock', name: '友邦保險 AIA (港股)', sector: '港澳保險龍頭' },
-{ symbol: '1810.HK', kind: 'stock', name: '小米集團 Xiaomi (港股)', sector: '消費電子與電車' },
-{ symbol: '3690.HK', kind: 'stock', name: '美團 Meituan (港股)', sector: '本地生活平台' },
-{ symbol: '0388.HK', kind: 'stock', name: '香港交易所 HKEX (港股)', sector: '金融基礎設施' }
+{ symbol: 'SCHX', kind: 'etf', name: 'Schwab 美國大盤 ETF', sector: '美股大盤 ETF' }
 ];
 function computeAiScore(stock) {
 const weights = {
@@ -5785,6 +5750,152 @@ else if (state.aiRisk !== 'aggressive') adj -= 4;
 if (stock.kind === 'etf') adj += 2;
 }
 return Math.max(55, Math.min(99, Math.round(adj)));
+}
+function getFilteredRankedAiStocks() {
+  if ((state.marketStocks || []).length < CURATED_MARKET_STOCKS_100.length) {
+    ensureCuratedStocksLoaded();
+  }
+  const starredSet = new Set(Array.isArray(state.aiStarredSymbols) ? state.aiStarredSymbols : ['VOO', 'SCHG']);
+  const rawQ = (state.aiSearchQuery || '').trim();
+  const qLow = rawQ.toLowerCase();
+  const qUp = rawQ.toUpperCase();
+  const filteredStocks = (state.marketStocks || []).filter(st => {
+    if (state.aiTypeFilter === 'starred' && !starredSet.has(st.symbol)) return false;
+    if (state.aiTypeFilter === 'etf' && st.kind !== 'etf') return false;
+    if (state.aiTypeFilter === 'stock' && !(st.kind === 'stock' && st.currency !== 'HKD')) return false;
+    if (state.aiTypeFilter === 'hk' && !(st.currency === 'HKD' || (st.symbol || '').endsWith('.HK'))) return false;
+    if (qLow) {
+      const hay = `${st.symbol || ''} ${st.name || ''} ${st.sector || ''} ${st.fitFor || ''} ${st.reason || ''}`.toLowerCase();
+      if (!hay.includes(qLow)) return false;
+    }
+    return true;
+  });
+  const ranked = filteredStocks
+    .map(st => ({ ...st, aiScore: computeAiScore(st), isStarred: starredSet.has(st.symbol) }))
+    .sort((a, b) => {
+      if (qUp) {
+        const aExact = a.symbol === qUp ? 2 : (a.symbol.startsWith(qUp) ? 1 : 0);
+        const bExact = b.symbol === qUp ? 2 : (b.symbol.startsWith(qUp) ? 1 : 0);
+        if (bExact !== aExact) return bExact - aExact;
+      }
+      if (b.isStarred !== a.isStarred) return b.isStarred ? 1 : -1;
+      return b.aiScore - a.aiScore;
+    });
+  return { ranked, starredSet, rawQ };
+}
+function buildAiStockCardsHtml(ranked, starredSet, rawQ, base) {
+  const isDarkA = !!(state.theme && state.theme.darkMode);
+  const limit = Math.max(15, Number(state.aiVisibleLimit) || 15);
+  const visible = ranked.slice(0, limit);
+  const remaining = Math.max(0, ranked.length - visible.length);
+  if (!ranked.length) {
+    if (rawQ) {
+      const safeQ = rawQ.replace(/[<>"'&]/g, '');
+      const cleanCode = rawQ.toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+      return `
+      <div class="bg-white/95 rounded-[22px] border border-pink-100/80 p-6 card-soft text-center space-y-3">
+        <img src="${getMascotAvatarUrl()}" alt="布可醬" class="w-14 h-14 rounded-full mx-auto object-cover border-2 border-pink-100 shadow-sm" />
+        <div class="text-xs font-extrabold ${isDarkA ? 'text-white' : 'text-slate-800'}">100 檔精選庫中找不到「${safeQ}」</div>
+        <p class="text-[11px] ${isDarkA ? 'text-slate-400' : 'text-slate-500'}">可改搜中文名稱、代碼（如 騰訊、0700、高息），或直接自訂新增並抓取報價。</p>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button type="button" id="aiClearSearchBtn" class="ledger-ctrl-btn tap-scale px-3.5 py-1.5 rounded-full text-[11px] font-bold transition">清除搜尋</button>
+          ${cleanCode ? `<button type="button" id="aiQuickAddUnknownBtn" data-quick-add-sym="${cleanCode}" class="bm-primary-pill tap-scale px-4 py-1.5 rounded-full text-white text-[11px] font-bold transition">+ 追蹤 ${cleanCode}</button>` : ''}
+        </div>
+      </div>`;
+    }
+    return `
+    <div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-6 card-soft text-center space-y-2.5">
+      <img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-pink-100 shadow-sm" />
+      <div class="text-xs font-bold text-slate-800">關注清單目前空空的 ✨</div>
+      <p class="text-[11px] text-slate-500">點選任意標的右上角的 ☆ 星號，即可把心儀 ETF、美股或港股置頂追蹤。</p>
+      <button type="button" data-ai-type="all" class="tap-scale px-4 py-1.5 rounded-full bg-pink-500 text-white text-[11px] font-bold shadow-sm">查看全部標的</button>
+    </div>`;
+  }
+  const cards = visible.map((st, idx) => {
+    const priceBase = convertCurrency(st.price, st.currency, base);
+    const pos = st.changePct >= 0;
+    const low52 = Number(st.low52) || st.price * 0.8;
+    const high52 = Number(st.high52) || st.price * 1.2;
+    const range52 = Math.max(0.01, high52 - low52);
+    const pos52Pct = Math.min(100, Math.max(0, Math.round(((st.price - low52) / range52) * 100)));
+    const pos52Label = pos52Pct <= 30 ? '近 52 週低檔' : (pos52Pct >= 75 ? '近 52 週高檔' : '52 週中位');
+    const pos52Cls = pos52Pct <= 30 ? 'text-emerald-600 bg-emerald-50' : (pos52Pct >= 75 ? 'text-amber-600 bg-amber-50' : 'text-slate-500 bg-slate-100');
+    const isStarred = starredSet.has(st.symbol);
+    return `
+    <div class="wealth-stock-card rounded-[24px] ${idx === 0 ? 'ring-1 ring-pink-300/60' : ''} p-4 card-soft space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${idx === 0 ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white' : 'bg-slate-100 text-slate-600'}">#${idx + 1}</span>
+            <span class="text-base font-black text-slate-900 tracking-tight">${st.symbol}</span>
+            <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full tabular-nums">AI ${st.aiScore}</span>
+            ${isStarred ? `<span class="text-[9px] font-extrabold text-amber-600 bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 rounded-full">★ 關注</span>` : ''}
+          </div>
+          <div class="text-xs font-semibold text-slate-600 truncate">${st.name}</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-50/70 text-slate-600 font-semibold">${st.kind === 'etf' ? 'ETF' : (st.currency === 'HKD' ? '港股' : '美股')} · ${st.fitFor || st.sector}</span>
+            ${st.marketCap && st.marketCap !== '-' ? `<span class="text-[10px] text-slate-400">市值 ${st.marketCap}</span>` : ''}
+          </div>
+        </div>
+        <div class="text-right shrink-0 space-y-1">
+          <div class="text-xl font-black text-slate-900 tabular-nums tracking-tight leading-none">${formatMoney(st.price, st.currency, true)}</div>
+          <div class="flex items-center justify-end gap-1.5">
+            <span class="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full ${pos ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${pos ? '▲ +' : '▼ '}${st.changePct}%</span>
+            <button type="button" data-star-stock="${st.symbol}" title="${isStarred ? '取消關注' : '加入關注'}" class="tap-scale w-6 h-6 rounded-full border ${isStarred ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'} flex items-center justify-center text-xs transition">${isStarred ? '★' : '☆'}</button>
+            ${st.isCustom ? `<button type="button" data-remove-stock="${st.symbol}" title="移除自選" class="tap-scale w-6 h-6 rounded-full bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center text-[10px] transition">✕</button>` : ''}
+          </div>
+          ${st.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(priceBase, base)}</div>` : ''}
+        </div>
+      </div>
+
+      <details class="group pt-1 border-t border-pink-100/60">
+        <summary class="cursor-pointer list-none flex items-center justify-between text-[10px] font-bold text-slate-500 py-0.5">
+          <span class="tabular-nums">${st.pe > 0 ? `P/E ${st.pe}x · ` : ''}殖利率 ${st.divYield}% · <span class="${pos52Pct <= 30 ? 'text-emerald-600' : (pos52Pct >= 75 ? 'text-amber-600' : 'text-slate-500')}">${pos52Label}</span></span>
+          <span class="text-pink-500 group-open:hidden shrink-0">詳情 ▾</span>
+          <span class="text-slate-400 hidden group-open:inline shrink-0">收合 ▴</span>
+        </summary>
+        <div class="space-y-3 pt-2.5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="text-slate-400 tabular-nums">52週低 $${Math.round(low52)}</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold ${pos52Cls}">${pos52Label} (${pos52Pct}%)</span>
+              <span class="text-slate-400 tabular-nums">高 $${Math.round(high52)}</span>
+            </div>
+            <div class="relative h-1.5 rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 opacity-75" style="width:${pos52Pct}%"></div>
+              <div class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-white shadow" style="left:calc(${pos52Pct}% - 5px)"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>估值</span><span class="font-bold tabular-nums">${st.scores.value}</span></div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-pink-400" style="width:${st.scores.value}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>成長</span><span class="font-bold tabular-nums">${st.scores.growth}</span></div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${st.scores.growth}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>防禦</span><span class="font-bold tabular-nums">${st.scores.defensive}</span></div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-sky-400" style="width:${st.scores.defensive}%"></div></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">${st.reason}</p>
+        </div>
+      </details>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" data-add-dca-stock="${st.symbol}" class="ledger-ctrl-btn tap-scale py-2 px-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">+ 每月定投</button>
+        <button type="button" data-simulate-buy="${st.symbol}" class="bm-primary-pill tap-scale py-2 px-3 rounded-full text-white text-[11px] font-bold transition">+ 納入我的持倉</button>
+      </div>
+    </div>`;
+  }).join('');
+  const loadMoreBtn = remaining > 0 ? `
+  <button type="button" id="aiLoadMoreBtn" class="bm-sys-card tap-scale w-full py-3 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${isDarkA ? 'text-pink-200 hover:bg-white/10' : 'text-pink-600 hover:bg-pink-50/70'}">
+    <span>展開更多標的（顯示剩餘 ${remaining} 檔）</span>
+    <span class="opacity-70">▾</span>
+  </button>` : '';
+  return cards + loadMoreBtn;
 }
 function renderPortfolio(container) {
 const { portfolioTotal, portfolioCost, totalLiabilities } = getTotals();
@@ -6013,17 +6124,7 @@ legend: { position: 'right', labels: { boxWidth: 10, padding: 12, color: isDarkA
 });
 }
 } else {
-const starredSet = new Set(Array.isArray(state.aiStarredSymbols) ? state.aiStarredSymbols : ['VOO', 'SCHG']);
-const filteredStocks = state.marketStocks.filter(st => {
-if (state.aiTypeFilter === 'starred') return starredSet.has(st.symbol);
-if (state.aiTypeFilter === 'etf') return st.kind === 'etf';
-if (state.aiTypeFilter === 'stock') return st.kind === 'stock' && st.currency !== 'HKD';
-if (state.aiTypeFilter === 'hk') return st.currency === 'HKD' || (st.symbol || '').endsWith('.HK');
-return true;
-});
-const ranked = filteredStocks
-.map(st => ({ ...st, aiScore: computeAiScore(st), isStarred: starredSet.has(st.symbol) }))
-.sort((a, b) => (b.isStarred === a.isStarred ? b.aiScore - a.aiScore : (state.aiTypeFilter === 'starred' ? b.aiScore - a.aiScore : (b.aiScore - a.aiScore))));
+const { ranked, starredSet, rawQ } = getFilteredRankedAiStocks();
 const strategies = [
 ['balanced', '綜合最優'],
 ['value', '價值低估'],
@@ -6051,98 +6152,7 @@ const newsHtml = (sent.news || []).slice(0, 3).map(n => `
 </a>
 `).join('');
 
-const cardsHtml = ranked.length ? ranked.map((st, idx) => {
-const priceBase = convertCurrency(st.price, st.currency, base);
-const pos = st.changePct >= 0;
-const low52 = Number(st.low52) || st.price * 0.8;
-const high52 = Number(st.high52) || st.price * 1.2;
-const range52 = Math.max(0.01, high52 - low52);
-const pos52Pct = Math.min(100, Math.max(0, Math.round(((st.price - low52) / range52) * 100)));
-const pos52Label = pos52Pct <= 30 ? '近 52 週低檔' : (pos52Pct >= 75 ? '近 52 週高檔' : '52 週中位');
-const pos52Cls = pos52Pct <= 30 ? 'text-emerald-600 bg-emerald-50' : (pos52Pct >= 75 ? 'text-amber-600 bg-amber-50' : 'text-slate-500 bg-slate-100');
-const isStarred = starredSet.has(st.symbol);
-return `
-<div class="wealth-stock-card rounded-[24px] ${idx === 0 ? 'ring-1 ring-pink-300/60' : ''} p-4.5 p-4 card-soft space-y-3.5">
-<div class="flex items-start justify-between gap-3">
-<div class="min-w-0 flex-1 space-y-1">
-<div class="flex items-center gap-1.5 flex-wrap">
-<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${idx === 0 ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white' : 'bg-slate-100 text-slate-600'}">#${idx + 1}</span>
-<span class="text-base font-black text-slate-900 tracking-tight">${st.symbol}</span>
-<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full tabular-nums">AI ${st.aiScore}</span>
-</div>
-<div class="text-xs font-semibold text-slate-600 truncate">${st.name}</div>
-<div class="flex items-center gap-1.5 flex-wrap">
-<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-50/70 text-slate-600 font-semibold">${st.kind === 'etf' ? 'ETF' : '個股'} · ${st.fitFor || st.sector}</span>
-${st.marketCap && st.marketCap !== '-' ? `<span class="text-[10px] text-slate-400">市值 ${st.marketCap}</span>` : ''}
-</div>
-</div>
-<div class="text-right shrink-0 space-y-1">
-<div class="text-xl font-black text-slate-900 tabular-nums tracking-tight leading-none">${formatMoney(st.price, st.currency, true)}</div>
-<div class="flex items-center justify-end gap-1.5">
-<span class="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full ${pos ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${pos ? '▲ +' : '▼ '}${st.changePct}%</span>
-<button type="button" data-star-stock="${st.symbol}" title="${isStarred ? '取消關注' : '加入關注'}" class="tap-scale w-6 h-6 rounded-full border ${isStarred ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'} flex items-center justify-center text-xs transition">${isStarred ? '★' : '☆'}</button>
-${st.isCustom ? `<button type="button" data-remove-stock="${st.symbol}" title="移除自選" class="tap-scale w-6 h-6 rounded-full bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center text-[10px] transition">✕</button>` : ''}
-</div>
-${st.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(priceBase, base)}</div>` : ''}
-</div>
-</div>
-
-<details class="group pt-1 border-t border-pink-100/60">
-<summary class="cursor-pointer list-none flex items-center justify-between text-[10px] font-bold text-slate-500 py-0.5">
-<span class="tabular-nums">P/E ${st.pe}x · 殖利率 ${st.divYield}% · <span class="${pos52Pct <= 30 ? 'text-emerald-600' : (pos52Pct >= 75 ? 'text-amber-600' : 'text-slate-500')}">${pos52Label}</span></span>
-<span class="text-pink-500 group-open:hidden shrink-0">詳情 ▾</span>
-<span class="text-slate-400 hidden group-open:inline shrink-0">收合 ▴</span>
-</summary>
-<div class="space-y-3 pt-2.5">
-<div class="space-y-1.5">
-<div class="flex items-center justify-between text-[10px]">
-<span class="text-slate-400 tabular-nums">52週低 $${Math.round(low52)}</span>
-<span class="px-2 py-0.5 rounded-full font-semibold ${pos52Cls}">${pos52Label} (${pos52Pct}%)</span>
-<span class="text-slate-400 tabular-nums">高 $${Math.round(high52)}</span>
-</div>
-<div class="relative h-1.5 rounded-full bg-slate-100">
-<div class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 opacity-75" style="width:${pos52Pct}%"></div>
-<div class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-white shadow" style="left:calc(${pos52Pct}% - 5px)"></div>
-</div>
-</div>
-
-<div class="grid grid-cols-3 gap-2.5">
-<div>
-<div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>估值</span><span class="font-bold tabular-nums">${st.scores.value}</span></div>
-<div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-pink-400" style="width:${st.scores.value}%"></div></div>
-</div>
-<div>
-<div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>成長</span><span class="font-bold tabular-nums">${st.scores.growth}</span></div>
-<div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${st.scores.growth}%"></div></div>
-</div>
-<div>
-<div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>防禦</span><span class="font-bold tabular-nums">${st.scores.defensive}</span></div>
-<div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-sky-400" style="width:${st.scores.defensive}%"></div></div>
-</div>
-</div>
-
-<p class="text-[11px] text-slate-600 leading-relaxed">${st.reason}</p>
-</div>
-</details>
-
-<div class="grid grid-cols-2 gap-2.5 pt-1">
-<button type="button" data-add-dca-stock="${st.symbol}" class="ledger-ctrl-btn tap-scale py-2 px-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">
-+ 每月定投
-</button>
-<button type="button" data-simulate-buy="${st.symbol}" class="bm-primary-pill tap-scale py-2 px-3 rounded-full text-white text-[11px] font-bold transition">
-+ 納入我的持倉
-</button>
-</div>
-</div>
-`;
-}).join('') : `
-<div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-6 card-soft text-center space-y-2.5">
-<img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-pink-100 shadow-sm" />
-<div class="text-xs font-bold text-slate-800">關注清單目前空空的 ✨</div>
-<p class="text-[11px] text-slate-500">點選任意標的右上角的 ☆ 星號，即可把心儀 ETF 或美股置頂追蹤。</p>
-<button type="button" data-ai-type="all" class="tap-scale px-4 py-1.5 rounded-full bg-pink-500 text-white text-[11px] font-bold shadow-sm">查看全部標的</button>
-</div>
-`;
+const cardsHtml = buildAiStockCardsHtml(ranked, starredSet, rawQ, base);
 
 const activeMood = (state.aiStrategy === 'defensive' && state.aiRisk === 'conservative') ? 'steady' : ((state.aiStrategy === 'value' && state.aiRisk === 'aggressive') ? 'dip' : ((state.aiStrategy === 'balanced' && state.aiRisk === 'moderate') ? 'growth' : ''));
 
@@ -6216,12 +6226,12 @@ ${newsHtml}
 <button type="button" data-ai-type="hk" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'hk' ? 'is-active' : ''}">港股</button>
 <button type="button" data-ai-type="starred" class="ledger-type-pill px-2.5 h-7 inline-flex items-center justify-center rounded-full font-semibold transition ${state.aiTypeFilter === 'starred' ? 'is-active' : ''}">★ ${starredSet.size}</button>
 </div>
-<span class="text-[10px] font-semibold text-slate-400 tabular-nums">${ranked.length} 檔標的</span>
+<span id="aiStockCountBadge" class="text-[10px] font-semibold text-slate-400 tabular-nums">${ranked.length} 檔標的</span>
 </div>
 
 <div class="relative w-full min-w-0">
 <div class="flex items-center gap-2 w-full min-w-0">
-<input id="customTickerInput" type="text" autocomplete="off" maxlength="16" placeholder="搜尋美股或 ETF（如 VOO、QQQ）" class="ledger-search-input compact-pill-input flex-1 min-w-0 w-full h-8 px-3.5 rounded-full border border-pink-100 bg-[#fff9fb] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
+<input id="customTickerInput" type="text" autocomplete="off" maxlength="24" value="${(state.aiSearchQuery || '').replace(/"/g, '&quot;')}" placeholder="搜代碼、中文名或高息（如 騰訊 / 0700）" class="ledger-search-input compact-pill-input flex-1 min-w-0 w-full h-8 px-3.5 rounded-full border border-pink-100 bg-[#fff9fb] text-xs focus:outline-none focus:ring-2 focus:ring-pink-300" />
 <button type="button" id="addCustomTickerBtn" class="bm-primary-pill tap-scale h-8 px-4 rounded-full text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition">+ 追蹤</button>
 </div>
 <div id="tickerSuggestBox" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-pink-200 shadow-xl z-30 max-h-56 overflow-y-auto divide-y divide-pink-50"></div>
@@ -6328,9 +6338,9 @@ ${allSt.map(s => `<option value="${s.symbol}" ${s.symbol === sR.symbol ? 'select
 
 </div>
 <div class="md:col-span-7 space-y-4 min-w-0">
-${cardsHtml}
+<div id="aiStockCardsWrap" class="space-y-4">${cardsHtml}</div>
 <p class="text-[10px] text-slate-400 text-center px-2 leading-relaxed">
-報價參考公開市場數據（綁定 Finnhub Key 後可即時刷新）；AI 評分僅供個人研究參考，不構成投資建議。
+內建 100 檔精選 ETF／美股／港股（綁定 Finnhub Key 後可即時刷新報價）；AI 評分僅供個人研究參考，不構成投資建議。
 </p>
 </div>
 </div>
@@ -8121,18 +8131,21 @@ renderApp();
 document.querySelectorAll('[data-ai-strategy]').forEach(btn => {
 btn.addEventListener('click', () => {
 state.aiStrategy = btn.dataset.aiStrategy;
+state.aiVisibleLimit = 15;
 renderApp();
 });
 });
 document.querySelectorAll('[data-ai-risk]').forEach(btn => {
 btn.addEventListener('click', () => {
 state.aiRisk = btn.dataset.aiRisk;
+state.aiVisibleLimit = 15;
 renderApp();
 });
 });
 document.querySelectorAll('[data-ai-mood]').forEach(btn => {
 btn.addEventListener('click', () => {
 const mood = btn.dataset.aiMood;
+state.aiVisibleLimit = 15;
 if (mood === 'steady') {
 state.aiStrategy = 'defensive';
 state.aiRisk = 'conservative';
@@ -8155,14 +8168,26 @@ renderApp();
 document.querySelectorAll('[data-ai-type]').forEach(btn => {
 btn.addEventListener('click', () => {
 state.aiTypeFilter = btn.dataset.aiType;
+state.aiVisibleLimit = 15;
 renderApp();
 });
 });
 function addTickerToWatchlist(sym, meta) {
 const cleanSym = (sym || '').trim().toUpperCase();
 if (!cleanSym) return;
-if (state.marketStocks.some(m => m.symbol === cleanSym)) {
-showToast(`${cleanSym} 已在追蹤清單中`);
+const existed = state.marketStocks.find(m => m.symbol === cleanSym);
+if (existed) {
+if (!Array.isArray(state.aiStarredSymbols)) state.aiStarredSymbols = ['VOO', 'SCHG'];
+if (!state.aiStarredSymbols.includes(cleanSym)) {
+state.aiStarredSymbols.unshift(cleanSym);
+saveStateToStorage();
+showToast(`★ 已將 ${cleanSym} 加入關注並置頂`);
+} else {
+showToast(`${cleanSym} 已在關注追蹤清單中`);
+}
+state.aiSearchQuery = '';
+state.aiVisibleLimit = 15;
+renderApp();
 return;
 }
 const preset = meta || POPULAR_TICKER_CATALOG.find(item => item.symbol === cleanSym);
@@ -8176,8 +8201,13 @@ low52: 80, high52: 120, marketCap: '-',
 scores: { value: 75, growth: 80, defensive: 75 },
 fitFor: sector, reason: '已加入自訂追蹤；綁定 Finnhub 金鑰後可同步最新即時報價。'
 });
-showToast(`已將 ${cleanSym} 加入追蹤清單`);
-if (getFinnhubKey() && window.fetchLiveStocks) {
+if (!Array.isArray(state.aiStarredSymbols)) state.aiStarredSymbols = ['VOO', 'SCHG'];
+if (!state.aiStarredSymbols.includes(cleanSym)) state.aiStarredSymbols.unshift(cleanSym);
+state.aiSearchQuery = '';
+state.aiVisibleLimit = 15;
+saveStateToStorage();
+showToast(`已將 ${cleanSym} 加入追蹤清單並置頂`);
+if ((getFinnhubKey() || getProxyUrl()) && window.fetchLiveStocks) {
 window.fetchLiveStocks(true);
 } else {
 renderApp();
@@ -8185,7 +8215,16 @@ renderApp();
 }
 const customTickerInp = document.getElementById('customTickerInput');
 const tickerSuggestBox = document.getElementById('tickerSuggestBox');
+const aiCardsWrapEl = document.getElementById('aiStockCardsWrap');
+const aiCountBadgeEl = document.getElementById('aiStockCountBadge');
 let tickerSearchTimer = null;
+function refreshAiStockCardsInPlace() {
+if (!aiCardsWrapEl) return;
+const baseNow = state.baseCurrency || 'MOP';
+const { ranked, starredSet, rawQ } = getFilteredRankedAiStocks();
+if (aiCountBadgeEl) aiCountBadgeEl.textContent = `${ranked.length} 檔標的`;
+aiCardsWrapEl.innerHTML = buildAiStockCardsHtml(ranked, starredSet, rawQ, baseNow);
+}
 function renderTickerSuggestions(items) {
 if (!tickerSuggestBox) return;
 if (!items || !items.length) {
@@ -8214,19 +8253,18 @@ addTickerToWatchlist(sym, { symbol: sym, name, kind, sector: kind === 'etf' ? '�
 });
 });
 }
-if (customTickerInp && tickerSuggestBox) {
+if (customTickerInp) {
 customTickerInp.addEventListener('input', () => {
 const q = customTickerInp.value.trim();
+state.aiSearchQuery = customTickerInp.value;
+state.aiVisibleLimit = 15;
+refreshAiStockCardsInPlace();
 if (!q) {
 renderTickerSuggestions([]);
 return;
 }
-const qUp = q.toUpperCase();
 const qLow = q.toLowerCase();
-const localMatches = POPULAR_TICKER_CATALOG.filter(it =>
-it.symbol.startsWith(qUp) || it.symbol.includes(qUp) || it.name.toLowerCase().includes(qLow) || it.sector.toLowerCase().includes(qLow)
-).sort((a, b) => (a.symbol.startsWith(qUp) ? -1 : 1) - (b.symbol.startsWith(qUp) ? -1 : 1));
-renderTickerSuggestions(localMatches);
+const existingSyms = new Set((state.marketStocks || []).map(x => x.symbol));
 const fKey = getFinnhubKey();
 if (fKey && q.length >= 2) {
 clearTimeout(tickerSearchTimer);
@@ -8235,61 +8273,139 @@ try {
 const res = await fetchWithTimeout(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${encodeURIComponent(fKey)}`);
 if (!res.ok) return;
 const data = await res.json();
-const remote = (data.result || []).filter(r => r.symbol && !r.symbol.includes('.')).slice(0, 4).map(r => ({
+const remote = (data.result || []).filter(r => r.symbol && !r.symbol.includes('.') && !existingSyms.has(r.symbol)).slice(0, 5).map(r => ({
 symbol: r.symbol,
 name: r.description || r.symbol,
 kind: (r.type || '').toUpperCase().includes('ETP') ? 'etf' : 'stock',
-sector: r.type || 'Finnhub 即時搜尋'
+sector: r.type || 'Finnhub 自訂新增'
 }));
-const seen = new Set(localMatches.map(x => x.symbol));
-const merged = [...localMatches, ...remote.filter(r => !seen.has(r.symbol))];
 if (customTickerInp.value.trim().toLowerCase() === qLow) {
-renderTickerSuggestions(merged);
+renderTickerSuggestions(remote);
 }
 } catch (err) {}
-}, 300);
+}, 320);
+} else {
+renderTickerSuggestions([]);
+}
+});
+customTickerInp.addEventListener('keydown', e => {
+if (e.key === 'Enter') {
+e.preventDefault();
+const sym = customTickerInp.value.trim().toUpperCase();
+if (sym && !state.marketStocks.some(m => m.symbol === sym) && /^[A-Z0-9.\-]{1,12}$/.test(sym)) {
+if (tickerSuggestBox) tickerSuggestBox.classList.add('hidden');
+addTickerToWatchlist(sym);
+}
 }
 });
 }
 const addCustomBtn = document.getElementById('addCustomTickerBtn');
 if (addCustomBtn) {
 addCustomBtn.addEventListener('click', () => {
-const sym = (customTickerInp ? customTickerInp.value : '').trim().toUpperCase();
+const rawVal = (customTickerInp ? customTickerInp.value : '').trim();
+if (!rawVal) {
+showToast('請輸入想追蹤的代碼（如 NVDA、0700.HK 或 O）');
+return;
+}
+const sym = rawVal.toUpperCase();
 if (tickerSuggestBox) tickerSuggestBox.classList.add('hidden');
 addTickerToWatchlist(sym);
 });
 }
-document.querySelectorAll('[data-add-dca-stock]').forEach(btn => {
-btn.addEventListener('click', () => {
-const sym = btn.dataset.addDcaStock;
+if (aiCardsWrapEl) {
+aiCardsWrapEl.addEventListener('click', (e) => {
+const loadMoreBtn = e.target.closest('#aiLoadMoreBtn');
+if (loadMoreBtn) {
+const curLim = Math.max(15, Number(state.aiVisibleLimit) || 15);
+const { ranked } = getFilteredRankedAiStocks();
+const remAfter = ranked.length - (curLim + 20);
+state.aiVisibleLimit = remAfter <= 10 ? ranked.length : (curLim + 20);
+refreshAiStockCardsInPlace();
+return;
+}
+const clearBtn = e.target.closest('#aiClearSearchBtn');
+if (clearBtn) {
+state.aiSearchQuery = '';
+state.aiVisibleLimit = 15;
+if (customTickerInp) customTickerInp.value = '';
+renderTickerSuggestions([]);
+refreshAiStockCardsInPlace();
+return;
+}
+const quickAddUnknown = e.target.closest('#aiQuickAddUnknownBtn');
+if (quickAddUnknown) {
+const sym = quickAddUnknown.dataset.quickAddSym;
+if (sym) addTickerToWatchlist(sym);
+return;
+}
+const resetTypeBtn = e.target.closest('[data-ai-type]');
+if (resetTypeBtn) {
+state.aiTypeFilter = resetTypeBtn.dataset.aiType;
+state.aiVisibleLimit = 15;
+renderApp();
+return;
+}
+const starBtn = e.target.closest('[data-star-stock]');
+if (starBtn) {
+const sym = starBtn.dataset.starStock;
+if (!Array.isArray(state.aiStarredSymbols)) state.aiStarredSymbols = ['VOO', 'SCHG'];
+if (state.aiStarredSymbols.includes(sym)) {
+state.aiStarredSymbols = state.aiStarredSymbols.filter(s => s !== sym);
+showToast(`已將 ${sym} 移出關注清單`);
+} else {
+state.aiStarredSymbols.unshift(sym);
+showToast(`★ 已關注 ${sym} 並置頂`);
+}
+saveStateToStorage();
+renderApp();
+return;
+}
+const remBtn = e.target.closest('[data-remove-stock]');
+if (remBtn) {
+const sym = remBtn.dataset.removeStock;
+state.marketStocks = state.marketStocks.filter(s => s.symbol !== sym);
+if (Array.isArray(state.aiStarredSymbols)) {
+state.aiStarredSymbols = state.aiStarredSymbols.filter(s => s !== sym);
+}
+showToast(`已移除自選標的 ${sym}`);
+saveStateToStorage();
+renderApp();
+return;
+}
+const dcaBtn = e.target.closest('[data-add-dca-stock]');
+if (dcaBtn) {
+const sym = dcaBtn.dataset.addDcaStock;
 const st = state.marketStocks.find(item => item.symbol === sym);
 if (!st) return;
+const defAmt = st.currency === 'HKD' ? 2000 : 300;
 state.dcaPlans.unshift({
 id: 'd_' + Date.now(),
 name: `${st.name} (${st.symbol})`,
-amount: 300,
+amount: defAmt,
 currency: st.currency,
 dayOfMonth: 10,
 active: true
 });
-showToast(`已新增 ${sym} 每月 10 日定投 US$ 300（可在「目標」管理）`);
+showToast(`已新增 ${sym} 每月 10 日定投 ${formatMoney(defAmt, st.currency)}（可在「儲蓄目標」管理）`);
 saveStateToStorage();
-});
-});
-document.querySelectorAll('[data-simulate-buy]').forEach(btn => {
-btn.addEventListener('click', () => {
-const sym = btn.dataset.simulateBuy;
+return;
+}
+const buyBtn = e.target.closest('[data-simulate-buy]');
+if (buyBtn) {
+const sym = buyBtn.dataset.simulateBuy;
 const st = state.marketStocks.find(item => item.symbol === sym);
 if (!st) return;
 document.getElementById('holdSymbol').value = st.symbol;
 document.getElementById('holdName').value = st.name;
-document.getElementById('holdClass').value = st.kind === 'etf' ? '美股 ETF' : '美股個股';
+document.getElementById('holdClass').value = st.currency === 'HKD' ? '港股' : (st.kind === 'etf' ? '美股 ETF' : '美股個股');
 document.getElementById('holdCurrency').value = st.currency;
-document.getElementById('holdValue').value = 1000;
-document.getElementById('holdCost').value = 1000;
+document.getElementById('holdValue').value = st.currency === 'HKD' ? 10000 : 1000;
+document.getElementById('holdCost').value = st.currency === 'HKD' ? 10000 : 1000;
 document.getElementById('addHoldingModal').classList.remove('hidden');
+return;
+}
 });
-});
+}
 document.querySelectorAll('.currency-btn').forEach(btn => {
 btn.addEventListener('click', () => {
 state.baseCurrency = btn.dataset.currency;
@@ -8370,33 +8486,6 @@ openGemFromAiBtn.addEventListener('click', () => {
 window.openGeminiModal && window.openGeminiModal();
 });
 }
-document.querySelectorAll('[data-star-stock]').forEach(btn => {
-btn.addEventListener('click', () => {
-const sym = btn.dataset.starStock;
-if (!Array.isArray(state.aiStarredSymbols)) state.aiStarredSymbols = ['VOO', 'SCHG'];
-if (state.aiStarredSymbols.includes(sym)) {
-state.aiStarredSymbols = state.aiStarredSymbols.filter(s => s !== sym);
-showToast(`已將 ${sym} 移出關注清單`);
-} else {
-state.aiStarredSymbols.push(sym);
-showToast(`★ 已關注 ${sym}`);
-}
-saveStateToStorage();
-renderApp();
-});
-});
-document.querySelectorAll('[data-remove-stock]').forEach(btn => {
-btn.addEventListener('click', () => {
-const sym = btn.dataset.removeStock;
-state.marketStocks = state.marketStocks.filter(s => s.symbol !== sym);
-if (Array.isArray(state.aiStarredSymbols)) {
-state.aiStarredSymbols = state.aiStarredSymbols.filter(s => s !== sym);
-}
-showToast(`已移除自選標的 ${sym}`);
-saveStateToStorage();
-renderApp();
-});
-});
 const pkSummary = document.getElementById('pkDetailsSummary');
 if (pkSummary) {
 pkSummary.addEventListener('click', () => {
@@ -11221,10 +11310,18 @@ const key = getFinnhubKey();
 const tdKey = getTwelveKey();
 const proxy = getProxyUrl();
 if (!key && !tdKey && !proxy) return;
-if (manual) showToast('正在更新即時美股報價...');
+if (manual) showToast('正在更新關注與持倉標的即時報價...');
 let updatedCount = 0;
+const prioritySet = new Set([
+...(state.holdings || []).map(h => h.symbol),
+...(state.aiStarredSymbols || []),
+...(state.marketStocks || []).filter(s => s.isCustom).map(s => s.symbol)
+]);
+const priorityList = (state.marketStocks || []).filter(s => prioritySet.has(s.symbol));
+const fallbackList = (state.marketStocks || []).filter(s => !prioritySet.has(s.symbol) && s.currency !== 'HKD');
+const fetchBatch = [...priorityList, ...fallbackList].slice(0, 18);
 if (tdKey) {
-if (updatedCount === 0) for (const st of state.marketStocks) {
+if (updatedCount === 0) for (const st of fetchBatch) {
 try {
 const res = await fetchWithTimeout(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(st.symbol)}&apikey=${encodeURIComponent(tdKey)}`);
 if (!res.ok) continue;
@@ -11245,7 +11342,7 @@ updatedCount += 1;
 } catch (err) {}
 }
 }
-for (const st of state.marketStocks) {
+for (const st of fetchBatch) {
 if (!key && !proxy) break;
 try {
 const qUrl = key ? `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(st.symbol)}&token=${encodeURIComponent(key)}` : `${proxy}/quote?symbol=${encodeURIComponent(st.symbol)}`;
