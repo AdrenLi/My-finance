@@ -2302,7 +2302,7 @@ body.dark-mode .hero-mascot-popover,
 <div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5">
 <div class="bm-sheet-handle"></div>
 <div class="flex items-center justify-between">
-<h3 class="text-base font-bold text-slate-900">新增訂閱 / 固定帳單</h3>
+<h3 id="subModalTitle" class="text-base font-bold text-slate-900">新增訂閱 / 固定帳單</h3>
 <button id="closeSubModalBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-500">
 <i data-lucide="x" class="w-5 h-5"></i>
 </button>
@@ -2312,10 +2312,10 @@ body.dark-mode .hero-mascot-popover,
 <label class="block text-xs font-medium text-slate-600 mb-1" for="subNameInput">帳單 / 訂閱名稱</label>
 <input id="subNameInput" type="text" required placeholder="例如：Spotify、健身房、寬頻月費" class="w-full px-3 py-2 rounded-xl border border-pink-100 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
 </div>
-<div class="grid grid-cols-3 gap-2">
+<div class="grid grid-cols-2 gap-2.5">
 <div>
 <label class="block text-xs font-medium text-slate-600 mb-1" for="subAmtInput">每月金額</label>
-<input id="subAmtInput" type="number" min="1" step="0.01" required placeholder="88" class="w-full px-3 py-2 rounded-xl border border-pink-100 text-sm font-semibold tabular-nums" />
+<input id="subAmtInput" type="number" min="0.01" step="0.01" required placeholder="88" class="w-full px-3 py-2 rounded-xl border border-pink-100 text-sm font-semibold tabular-nums" />
 </div>
 <div>
 <label class="block text-xs font-medium text-slate-600 mb-1" for="subCurrSelect">幣別</label>
@@ -2326,12 +2326,26 @@ body.dark-mode .hero-mascot-popover,
 <option value="CNY">CNY</option>
 </select>
 </div>
+</div>
 <div>
-<label class="block text-xs font-medium text-slate-600 mb-1" for="subDayInput">扣款日</label>
-<input id="subDayInput" type="number" min="1" max="28" required value="15" class="w-full px-3 py-2 rounded-xl border border-pink-100 text-sm font-semibold tabular-nums" />
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-medium text-slate-600" for="subDayInput">每月扣款日 (1–31)</label>
+<button id="subMonthEndBtn" type="button" class="tap-scale px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-pink-600 border border-pink-100 transition">月底 (31日)</button>
 </div>
+<input id="subDayInput" type="number" min="1" max="31" required value="15" class="w-full px-3 py-2 rounded-xl border border-pink-100 text-sm font-semibold tabular-nums" />
+<p id="subDayHint" class="text-[11px] text-slate-500 mt-1 leading-relaxed">月底自動順應當月天數（設 29–31 日遇小月以 30 日、2 月以 28/29 日為準）。</p>
 </div>
-<button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold">儲存固定帳單</button>
+<label for="subAutoPostToggle" class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 border border-pink-100 bg-pink-50/60 cursor-pointer">
+<div class="min-w-0">
+<div class="text-xs font-semibold text-slate-800">到期日自動入帳</div>
+<div class="text-[10px] text-slate-500">每月到達順應後的扣款日時自動記一筆支出</div>
+</div>
+<input id="subAutoPostToggle" type="checkbox" class="w-4 h-4 accent-pink-500 rounded shrink-0 cursor-pointer" />
+</label>
+<div class="flex items-center gap-2 pt-0.5">
+<button id="deleteSubBtn" type="button" class="hidden px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-sm font-semibold shrink-0 transition">刪除</button>
+<button id="subSubmitBtn" type="submit" class="bm-primary-pill flex-1 py-2.5 rounded-xl text-white text-sm font-semibold">儲存固定帳單</button>
+</div>
 </form>
 </div>
 </div>
@@ -3916,6 +3930,188 @@ state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 ensureCuratedStocksLoaded();
 renderApp();
 }
+
+let editingSubId = null;
+
+function getEffectiveBillingDay(billingDay, year, monthZeroBased) {
+const raw = parseInt(billingDay, 10);
+const safeDay = Math.min(31, Math.max(1, Number.isFinite(raw) ? raw : 1));
+const daysInTargetMonth = new Date(year, monthZeroBased + 1, 0).getDate();
+return Math.min(safeDay, daysInTargetMonth);
+}
+
+function formatYmDayIso(year, monthZeroBased, day) {
+return `${year}-${String(monthZeroBased + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function getSubscriptionScheduleInfo(sb, refDate = new Date(), viewYm = getActiveMonthKey()) {
+const rawParsed = parseInt(sb && sb.day, 10);
+const rawDay = Math.min(31, Math.max(1, Number.isFinite(rawParsed) ? rawParsed : 1));
+const curYear = refDate.getFullYear();
+const curMonth = refDate.getMonth();
+const todayDay = refDate.getDate();
+const curMonthDays = new Date(curYear, curMonth + 1, 0).getDate();
+const curMonthBillDay = getEffectiveBillingDay(rawDay, curYear, curMonth);
+
+let nextYear = curYear;
+let nextMonth = curMonth;
+let nextBillDay = curMonthBillDay;
+let diffDays = curMonthBillDay - todayDay;
+if (diffDays < 0) {
+nextMonth = curMonth + 1;
+if (nextMonth > 11) {
+nextMonth = 0;
+nextYear += 1;
+}
+nextBillDay = getEffectiveBillingDay(rawDay, nextYear, nextMonth);
+diffDays = (curMonthDays - todayDay) + nextBillDay;
+}
+
+const ymParts = String(viewYm || '').split('-');
+const viewYearParsed = parseInt(ymParts[0], 10);
+const viewMonthParsed = parseInt(ymParts[1], 10);
+const viewYear = Number.isFinite(viewYearParsed) ? viewYearParsed : curYear;
+const viewMonth = (Number.isFinite(viewMonthParsed) && viewMonthParsed >= 1 && viewMonthParsed <= 12) ? (viewMonthParsed - 1) : curMonth;
+const viewMonthBillDay = getEffectiveBillingDay(rawDay, viewYear, viewMonth);
+const isViewedCurrentMonth = viewYear === curYear && viewMonth === curMonth;
+
+return {
+rawDay,
+curMonthBillDay,
+viewMonthBillDay,
+isViewedCurrentMonth,
+isMonthEndClamped: viewMonthBillDay < rawDay,
+diffDays,
+nextYear,
+nextMonth,
+nextBillDay,
+curMonthDueIso: formatYmDayIso(curYear, curMonth, curMonthBillDay),
+viewMonthDueIso: formatYmDayIso(viewYear, viewMonth, viewMonthBillDay),
+nextDateIso: formatYmDayIso(nextYear, nextMonth, nextBillDay)
+};
+}
+
+function isSubscriptionPaidForMonth(sb, ym) {
+if (!sb || !ym) return false;
+return (state.transactions || []).some(tx =>
+tx.type === 'expense' &&
+(tx.date || '').startsWith(ym) &&
+(tx.subId === sb.id || (tx.note || '').includes(sb.name) || (tx.methodLabel === '固定帳單' && tx.note === sb.name))
+);
+}
+
+function logSubscriptionTransaction(sb, dateStr = getLocalIsoDate(), { isAuto = false } = {}) {
+if (!sb) return null;
+const acc = (state.accounts || []).find(a => a.currency === sb.currency) || (state.accounts || [])[0];
+if (acc) {
+const debit = convertCurrency(sb.amount, sb.currency, acc.currency);
+acc.balance = Math.round((Number(acc.balance || 0) - debit) * 100) / 100;
+}
+const tx = {
+id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+type: 'expense',
+amount: Number(sb.amount),
+currency: sb.currency || 'MOP',
+category: sb.category || '居住帳單',
+date: dateStr,
+note: sb.name,
+methodLabel: isAuto ? '固定帳單（自動）' : '固定帳單',
+subId: sb.id,
+...(acc ? { accountId: acc.id } : {})
+};
+state.transactions = state.transactions || [];
+state.transactions.unshift(tx);
+return tx;
+}
+
+function processDueAutoSubscriptions(refDate = new Date()) {
+const subs = Array.isArray(state && state.subscriptions) ? state.subscriptions : [];
+if (!subs.length) return [];
+const year = refDate.getFullYear();
+const month = refDate.getMonth();
+const curYm = `${year}-${String(month + 1).padStart(2, '0')}`;
+const todayDay = refDate.getDate();
+const posted = [];
+subs.forEach(sb => {
+if (!sb || !sb.autoPost) return;
+if (sb.autoPostStartYm && curYm < sb.autoPostStartYm) return;
+const effectiveBillDay = getEffectiveBillingDay(sb.day, year, month);
+if (todayDay >= effectiveBillDay && !isSubscriptionPaidForMonth(sb, curYm)) {
+const dueIso = formatYmDayIso(year, month, effectiveBillDay);
+const tx = logSubscriptionTransaction(sb, dueIso, { isAuto: true });
+if (tx) posted.push(sb);
+}
+});
+if (posted.length > 0 && typeof saveStateToStorage === 'function') {
+saveStateToStorage();
+}
+return posted;
+}
+
+function updateSubDayHint() {
+const dayEl = document.getElementById('subDayInput');
+const hintEl = document.getElementById('subDayHint');
+if (!dayEl || !hintEl) return;
+const parsed = parseInt(dayEl.value, 10);
+const now = new Date();
+const ym = typeof getActiveMonthKey === 'function' ? getActiveMonthKey() : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+const parts = String(ym).split('-');
+const y = parseInt(parts[0], 10) || now.getFullYear();
+const mIdx = (parseInt(parts[1], 10) || (now.getMonth() + 1)) - 1;
+if (!Number.isFinite(parsed) || parsed < 1) {
+hintEl.textContent = '請輸入 1–31 日；設 29–31 日遇小月或 2 月會自動順應當月最後一天。';
+return;
+}
+const safeDay = Math.min(31, Math.max(1, parsed));
+const effDay = getEffectiveBillingDay(safeDay, y, mIdx);
+const febSample = getEffectiveBillingDay(safeDay, y, 1);
+if (safeDay >= 29) {
+const febNormal = getEffectiveBillingDay(safeDay, 2026, 1);
+const febLeap = getEffectiveBillingDay(safeDay, 2024, 1);
+hintEl.textContent = mIdx === 1
+  ? `月底自動順應當月天數：本年 2 月對齊 ${effDay} 日（平年 ${febNormal} 日／閏年 ${febLeap} 日）。`
+  : `月底自動順應當月天數：${mIdx + 1} 月為 ${effDay} 日、2 月自動對齊 ${febSample} 日。`;
+} else {
+hintEl.textContent = `每月固定 ${safeDay} 日扣款（支援 1–31 日，或點「月底 (31日)」）。`;
+}
+}
+
+window.openSubModal = function (subId = null) {
+const modal = document.getElementById('addSubModal');
+const titleEl = document.getElementById('subModalTitle');
+const formEl = document.getElementById('addSubForm');
+const nameEl = document.getElementById('subNameInput');
+const amtEl = document.getElementById('subAmtInput');
+const currEl = document.getElementById('subCurrSelect');
+const dayEl = document.getElementById('subDayInput');
+const autoEl = document.getElementById('subAutoPostToggle');
+const delBtn = document.getElementById('deleteSubBtn');
+const submitBtn = document.getElementById('subSubmitBtn');
+if (!modal || !nameEl || !amtEl || !currEl || !dayEl) return;
+
+const sb = subId ? (state.subscriptions || []).find(x => x.id === subId) : null;
+editingSubId = sb ? sb.id : null;
+if (sb) {
+if (titleEl) titleEl.textContent = '編輯訂閱 / 固定帳單';
+if (submitBtn) submitBtn.textContent = '儲存變更';
+nameEl.value = sb.name || '';
+amtEl.value = sb.amount != null ? sb.amount : '';
+currEl.value = sb.currency || 'MOP';
+dayEl.value = Math.min(31, Math.max(1, parseInt(sb.day, 10) || 15));
+if (autoEl) autoEl.checked = !!sb.autoPost;
+if (delBtn) delBtn.classList.remove('hidden');
+} else {
+if (titleEl) titleEl.textContent = '新增訂閱 / 固定帳單';
+if (submitBtn) submitBtn.textContent = '儲存固定帳單';
+if (formEl) formEl.reset();
+currEl.value = state.baseCurrency && ['MOP', 'HKD', 'USD', 'CNY'].includes(state.baseCurrency) ? state.baseCurrency : 'MOP';
+dayEl.value = 15;
+if (autoEl) autoEl.checked = false;
+if (delBtn) delBtn.classList.add('hidden');
+}
+updateSubDayHint();
+modal.classList.remove('hidden');
+};
 function getMacauCpfData() {
 const c = state.macauCpf || { govSub: 0, contribSub: 0, preservedSub: 0, monthlyContrib: 0, currentAge: 30, includeInNetWorth: false };
 const govSub = Math.max(0, Number(c.govSub) || 0);
@@ -5393,36 +5589,41 @@ let subUnpaidCount = 0;
 let subUnpaidBase = 0;
 const subRowsData = subsList.map(sb => {
   const amtBase = convertCurrency(sb.amount, sb.currency, base);
-  const isPaid = (state.transactions || []).some(tx =>
-    tx.type === 'expense' &&
-    (tx.date || '').startsWith(activeYm) &&
-    ((tx.note || '').includes(sb.name) || (tx.methodLabel === '固定帳單' && tx.note === sb.name))
-  );
+  const isPaid = isSubscriptionPaidForMonth(sb, activeYm);
   if (isPaid) { subPaidCount += 1; subPaidBase += amtBase; }
   else { subUnpaidCount += 1; subUnpaidBase += amtBase; }
-  const billDay = Math.min(31, Math.max(1, Number(sb.day) || 1));
-  const diffDays = billDay >= todayDay ? (billDay - todayDay) : (daysInMonth - todayDay + billDay);
-  return { sb, amtBase, isPaid, billDay, diffDays };
+  const sched = getSubscriptionScheduleInfo(sb, nowDate, activeYm);
+  return { sb, amtBase, isPaid, ...sched };
 });
 
-const subsHtml = subRowsData.length ? subRowsData.map(({ sb, isPaid, billDay, diffDays }) => {
-  const dueBadge = isPaid ? '本月已繳 ✓' : (diffDays === 0 ? '今日扣款' : (diffDays <= 3 ? `${diffDays} 天後` : `每月 ${billDay} 日`));
+const subsHtml = subRowsData.length ? subRowsData.map(({ sb, isPaid, rawDay, viewMonthBillDay, isViewedCurrentMonth, isMonthEndClamped, diffDays }) => {
+  const dayLabel = rawDay === 31
+    ? `月底 (${viewMonthBillDay}日)`
+    : (isMonthEndClamped ? `本月 ${viewMonthBillDay} 日` : `每月 ${rawDay} 日`);
+  const dueBadge = isPaid
+    ? '本月已繳 ✓'
+    : (isViewedCurrentMonth
+      ? (diffDays === 0
+        ? (isMonthEndClamped ? `今日扣款 (${viewMonthBillDay}日)` : '今日扣款')
+        : (diffDays <= 3 ? `${diffDays} 天後` : dayLabel))
+      : dayLabel);
   const dueTone = isPaid
     ? (isDark ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' : 'bg-emerald-50 text-emerald-700 border-emerald-200/80')
-    : (diffDays <= 3
+    : (isViewedCurrentMonth && diffDays <= 3
       ? (isDark ? 'bg-rose-500/20 text-rose-300 border-rose-400/30' : 'bg-rose-50 text-rose-600 border-rose-200/80')
       : (isDark ? 'bg-purple-500/15 text-purple-200 border-purple-400/25' : 'bg-purple-50 text-purple-600 border-purple-200/70'));
   return `
   <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-pink-50/40 border border-pink-100/80'}">
-    <div class="min-w-0">
+    <div class="min-w-0 flex-1 cursor-pointer" data-edit-sub="${sb.id}">
       <div class="flex items-center gap-1.5">
         <span class="text-xs font-extrabold truncate ${isDark ? 'text-white' : 'text-slate-900'}">${sb.name}</span>
         <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${dueTone}">${dueBadge}</span>
       </div>
-      <div class="text-[10px] tabular-nums mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}">${formatMoney(sb.amount, sb.currency)} / 月</div>
+      <div class="text-[10px] tabular-nums mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}">${formatMoney(sb.amount, sb.currency)} / 月${sb.autoPost ? ' · 自動入帳' : ''}</div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button type="button" data-log-sub="${sb.id}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isPaid ? (isDark ? 'bg-white/10 hover:bg-white/15 text-slate-300 border border-white/15' : 'bg-white hover:bg-slate-100 text-slate-500 border border-slate-200') : 'bm-primary-pill text-white shadow-xs'}">${isPaid ? '再入帳' : '入帳'}</button>
+      <button type="button" data-edit-sub="${sb.id}" class="p-1.5 rounded-full transition ${isDark ? 'text-slate-400 hover:text-purple-200 hover:bg-white/10' : 'text-slate-400 hover:text-pink-600 hover:bg-pink-50'}" title="編輯訂閱"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
       <button type="button" data-del-sub="${sb.id}" class="p-1.5 rounded-full transition ${isDark ? 'text-slate-500 hover:text-rose-400 hover:bg-rose-500/15' : 'text-slate-300 hover:text-rose-500 hover:bg-rose-50'}" title="刪除訂閱"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
     </div>
   </div>`;
@@ -7404,21 +7605,86 @@ showToast(`🧮 已自動算出金額 ${res}`);
 }
 document.getElementById('txAmount').addEventListener('input', updateTxConvertedPreview);
 document.getElementById('txCurrency').addEventListener('change', updateTxConvertedPreview);
+
 document.getElementById('closeSubModalBtn').addEventListener('click', () => {
+editingSubId = null;
 document.getElementById('addSubModal').classList.add('hidden');
 });
+const subMonthEndBtn = document.getElementById('subMonthEndBtn');
+if (subMonthEndBtn) {
+subMonthEndBtn.addEventListener('click', () => {
+const dayEl = document.getElementById('subDayInput');
+if (dayEl) {
+dayEl.value = '31';
+updateSubDayHint();
+dayEl.focus();
+}
+});
+}
+const subDayInputEl = document.getElementById('subDayInput');
+if (subDayInputEl) {
+subDayInputEl.addEventListener('input', updateSubDayHint);
+}
+const deleteSubBtn = document.getElementById('deleteSubBtn');
+if (deleteSubBtn) {
+deleteSubBtn.addEventListener('click', () => {
+if (!editingSubId) return;
+state.subscriptions = (state.subscriptions || []).filter(x => x.id !== editingSubId);
+editingSubId = null;
+document.getElementById('addSubModal').classList.add('hidden');
+showToast('已移除該項訂閱');
+renderApp();
+});
+}
 document.getElementById('addSubForm').addEventListener('submit', e => {
 e.preventDefault();
 const name = document.getElementById('subNameInput').value.trim();
 const amount = parseFloat(document.getElementById('subAmtInput').value);
 const currency = document.getElementById('subCurrSelect').value;
-const day = parseInt(document.getElementById('subDayInput').value, 10) || 15;
-if (!name || !amount) return;
+const rawParsed = parseInt(document.getElementById('subDayInput').value, 10);
+const day = Math.min(31, Math.max(1, Number.isFinite(rawParsed) ? rawParsed : 15));
+const autoEl = document.getElementById('subAutoPostToggle');
+const autoPost = !!(autoEl && autoEl.checked);
+if (!name || !(amount > 0)) return;
 state.subscriptions = state.subscriptions || [];
-state.subscriptions.push({ id: 'sub_' + Date.now(), name, amount, currency, day, category: '居住帳單' });
+const now = new Date();
+const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+if (editingSubId) {
+const idx = state.subscriptions.findIndex(x => x.id === editingSubId);
+if (idx !== -1) {
+const prev = state.subscriptions[idx];
+state.subscriptions[idx] = {
+...prev,
+name,
+amount,
+currency,
+day,
+autoPost,
+...(autoPost ? { autoPostStartYm: prev.autoPostStartYm || curYm } : {})
+};
+if (!autoPost) delete state.subscriptions[idx].autoPostStartYm;
+}
+editingSubId = null;
 document.getElementById('addSubForm').reset();
 document.getElementById('addSubModal').classList.add('hidden');
-showToast(`已新增固定帳單「${name}」`);
+const posted = autoPost ? processDueAutoSubscriptions(now) : [];
+showToast(posted.length ? `已更新「${name}」並自動入帳到期款項` : `已更新固定帳單「${name}」`);
+} else {
+state.subscriptions.push({
+id: 'sub_' + Date.now(),
+name,
+amount,
+currency,
+day,
+category: '居住帳單',
+autoPost,
+...(autoPost ? { autoPostStartYm: curYm } : {})
+});
+document.getElementById('addSubForm').reset();
+document.getElementById('addSubModal').classList.add('hidden');
+const posted = autoPost ? processDueAutoSubscriptions(now) : [];
+showToast(posted.length ? `已新增「${name}」並自動入帳到期款項` : `已新增固定帳單「${name}」`);
+}
 renderApp();
 });
 
@@ -7985,25 +8251,19 @@ showToast('✨ 已復原該筆紀錄與帳戶餘額');
 const openAddSubBtn = document.getElementById('openAddSubBtn');
 if (openAddSubBtn) {
 openAddSubBtn.addEventListener('click', () => {
-document.getElementById('addSubModal').classList.remove('hidden');
+window.openSubModal(null);
 });
 }
+document.querySelectorAll('[data-edit-sub]').forEach(btn => {
+btn.addEventListener('click', () => {
+window.openSubModal(btn.dataset.editSub);
+});
+});
 document.querySelectorAll('[data-log-sub]').forEach(btn => {
 btn.addEventListener('click', () => {
 const sb = (state.subscriptions || []).find(x => x.id === btn.dataset.logSub);
 if (!sb) return;
-const acc = state.accounts.find(a => a.currency === sb.currency) || state.accounts[0];
-if (acc) acc.balance -= convertCurrency(sb.amount, sb.currency, acc.currency);
-state.transactions.unshift({
-id: 't_' + Date.now(),
-type: 'expense',
-amount: sb.amount,
-currency: sb.currency,
-category: sb.category || '居住帳單',
-date: getLocalIsoDate(),
-note: sb.name,
-methodLabel: '固定帳單'
-});
+logSubscriptionTransaction(sb, getLocalIsoDate(), { isAuto: false });
 showToast(`已入帳「${sb.name}」-${formatMoney(sb.amount, sb.currency)}`);
 renderApp();
 });
@@ -11394,7 +11654,13 @@ showToast(`已更新 ${updatedCount} 檔美股即時報價`);
 showToast('股價更新失敗，請檢查 API Key');
 }
 };
+const initialAutoPostedSubs = processDueAutoSubscriptions();
 renderApp();
+if (initialAutoPostedSubs.length === 1) {
+setTimeout(() => showToast(`📅 已自動為「${initialAutoPostedSubs[0].name}」扣款入帳`), 400);
+} else if (initialAutoPostedSubs.length > 1) {
+setTimeout(() => showToast(`📅 本月已自動入帳 ${initialAutoPostedSubs.length} 筆到期固定帳單`), 400);
+}
 setTimeout(() => {
 window.fetchLiveRates(false);
 if (getFinnhubKey() || getTwelveKey()) {
@@ -11427,6 +11693,7 @@ if (!localStorage.getItem(STORAGE_KEY)) {
 idbLoadState().then(saved => {
 if (saved && Array.isArray(saved.accounts)) {
 PERSIST_KEYS.forEach(k => { if (saved[k] !== undefined) state[k] = saved[k]; });
+processDueAutoSubscriptions();
 renderApp();
 }
 });
