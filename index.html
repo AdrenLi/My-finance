@@ -3877,12 +3877,31 @@ maximumFractionDigits: hasDecimals ? 2 : 0
 return `${isNeg ? '-' : ''}${symbol} ${formatted}`;
 }
 let undoActionFn = null;
-function showToast(msg, undoFn = null) {
+let toastClickFn = null;
+function showToast(msg, undoFn = null, onClickFn = null) {
 const toast = document.getElementById('appToast');
 const txt = document.getElementById('appToastText');
 const undoBtn = document.getElementById('appToastUndoBtn');
+if (!toast) return;
+if (!window.__toastClickBound) {
+window.__toastClickBound = true;
+toast.addEventListener('click', e => {
+if (undoBtn && (e.target === undoBtn || undoBtn.contains(e.target))) return;
+if (typeof toastClickFn === 'function') {
+const fn = toastClickFn;
+toastClickFn = null;
+undoActionFn = null;
+toast.classList.add('hidden');
+toast.classList.remove('cursor-pointer');
+clearTimeout(window.__toastTimer);
+fn();
+}
+});
+}
 if (txt) txt.textContent = msg;
 undoActionFn = typeof undoFn === 'function' ? undoFn : null;
+toastClickFn = typeof onClickFn === 'function' ? onClickFn : null;
+toast.classList.toggle('cursor-pointer', !!toastClickFn);
 if (undoBtn) {
 undoBtn.classList.toggle('hidden', !undoActionFn);
 }
@@ -3890,8 +3909,10 @@ toast.classList.remove('hidden');
 clearTimeout(window.__toastTimer);
 window.__toastTimer = setTimeout(() => {
 toast.classList.add('hidden');
+toast.classList.remove('cursor-pointer');
 undoActionFn = null;
-}, undoActionFn ? 5000 : 2400);
+toastClickFn = null;
+}, undoActionFn ? 5000 : (toastClickFn ? 4500 : 2400));
 }
 function computeLoggingStreak() {
 const dates = new Set((state.transactions || []).map(t => t.date).filter(Boolean));
@@ -5378,6 +5399,9 @@ const activeTag = state.ledgerFilterTag || '';
 
 container.innerHTML = `
 ${subSeg}
+<div class="flex items-center justify-end px-0.5 -mt-1">
+  <button type="button" id="ledgerPullPendingBtn" class="tap-scale inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-white/80 hover:bg-pink-50 text-slate-600 border border-pink-100/90 shadow-2xs'}">🔄 同步背景帳單</button>
+</div>
 <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
   <div class="md:col-span-5 space-y-3.5 min-w-0">
     <!-- 1. De-noised Net Balance Hero Card -->
@@ -6068,10 +6092,6 @@ function buildAiStockCardsHtml(ranked, starredSet, rawQ, base) {
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>估值</span><span class="font-bold tabular-nums">${st.scores.value}</span></div>
-              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-pink-400" style="width:${st.scores.value}%"></div></div>
-            </div>
             <div>
               <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>成長</span><span class="font-bold tabular-nums">${st.scores.growth}</span></div>
               <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${st.scores.growth}%"></div></div>
@@ -8355,6 +8375,23 @@ state.ledgerSubTab = btn.dataset.ledgerSubtab;
 renderApp();
 });
 });
+const ledgerPullPendingBtn = document.getElementById('ledgerPullPendingBtn');
+if (ledgerPullPendingBtn) {
+ledgerPullPendingBtn.addEventListener('click', async () => {
+if (ledgerPullPendingBtn.disabled) return;
+ledgerPullPendingBtn.disabled = true;
+const origText = ledgerPullPendingBtn.textContent;
+ledgerPullPendingBtn.textContent = '⏳ 同步中...';
+try {
+if (typeof window.pullCloudPendingReceipts === 'function') {
+await window.pullCloudPendingReceipts('manual');
+}
+} finally {
+ledgerPullPendingBtn.disabled = false;
+ledgerPullPendingBtn.textContent = origText;
+}
+});
+}
 const heroCurrBtn = document.getElementById('heroSwitchCurrBtn');
 if (heroCurrBtn) {
   heroCurrBtn.addEventListener('click', () => {
@@ -9717,7 +9754,13 @@ let fbLastRemoteTs = 0;
 
 function initFirebaseBackend() {
   try {
-    if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+      if (!hasLocalBootPullRan) {
+        hasLocalBootPullRan = true;
+        pullCloudPendingReceipts('boot_local');
+      }
+      return;
+    }
     if (!firebase.apps || !firebase.apps.length) {
       firebase.initializeApp(FIREBASE_CONFIG);
     }
@@ -9744,6 +9787,10 @@ function initFirebaseBackend() {
       } else {
         if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
         if (fbUnsubInbox) { fbUnsubInbox(); fbUnsubInbox = null; }
+        if (!hasLocalBootPullRan) {
+          hasLocalBootPullRan = true;
+          pullCloudPendingReceipts('boot_local');
+        }
       }
     });
   } catch (err) {
@@ -9803,6 +9850,272 @@ async function pushToFirestoreNow(silent = true) {
     if (window.updateHeroSyncBadge) window.updateHeroSyncBadge(false);
   }
 }
+
+const DEFAULT_PULL_PENDING_URL = 'https://buckme-ai.honglekjp96.workers.dev/';
+let isPullingPendingReceipts = false;
+let pendingPullPromise = null;
+let lastVisibilityPullAt = 0;
+let hasLocalBootPullRan = false;
+
+function parsePendingDateToLocalIso(item) {
+  const raw = item && (item.createdAt != null ? item.createdAt : item.date);
+  if (typeof raw === 'number' && isFinite(raw)) {
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) {
+      return {
+        date: getLocalIsoDate(d),
+        time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+      };
+    }
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    const s = raw.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      return { date: s, time: '' };
+    }
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      return {
+        date: getLocalIsoDate(d),
+        time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+      };
+    }
+  }
+  return { date: getLocalIsoDate(), time: '' };
+}
+
+function matchAccountOrCardByHint(accountHint, currency) {
+  const accounts = Array.isArray(state && state.accounts) ? state.accounts : [];
+  const cards = Array.isArray(state && state.creditCards) ? state.creditCards : [];
+  const fallbackCashAcc = accounts.find(a => /現金|cash/i.test(a.name || '')) || accounts[0] || null;
+  const rawHint = String(accountHint || '').trim();
+  const normHint = rawHint.toLowerCase().replace(/\s+/g, '');
+  if (!normHint) return { matchedCard: null, matchedAcc: fallbackCashAcc };
+
+  const aliasGroups = [
+    ['中銀', 'boc'],
+    ['工銀', 'icbc'],
+    ['大豐', 'taifung', 'tfb'],
+    ['大西洋', 'bnu'],
+    ['匯豐', 'hsbc'],
+    ['支付寶', 'alipay'],
+    ['微信', 'wechat', 'wxpay'],
+    ['澳門通', 'mpay'],
+    ['廣發', 'cgb'],
+    ['國際銀行', 'lusobank', 'lib']
+  ];
+  const cardIntent = /(visa|master|mastercard|信用卡|銀聯|unionpay|credit|卡)/i.test(rawHint);
+  const accIntent = /(帳戶|戶口|儲蓄|現金|錢包|cash|mpay|支付寶|alipay|wechat|微信)/i.test(rawHint);
+
+  const hintTokens = new Set();
+  (rawHint.toLowerCase().match(/[a-z0-9]{2,}/g) || []).forEach(t => hintTokens.add(t));
+  const cjkRun = rawHint.replace(/[^\u4e00-\u9fff]/g, '');
+  for (let i = 0; i <= cjkRun.length - 2; i++) {
+    hintTokens.add(cjkRun.slice(i, i + 2));
+  }
+  aliasGroups.forEach(group => {
+    if (group.some(k => normHint.includes(k))) {
+      group.forEach(k => hintTokens.add(k));
+    }
+  });
+
+  const scoreLabel = (rawLabel, isCardCandidate, candCurr, last4) => {
+    const normLabel = String(rawLabel || '').toLowerCase().replace(/\s+/g, '');
+    if (!normLabel) return 0;
+    let score = 0;
+    if (last4 && /^\d{4}$/.test(last4) && normHint.includes(last4)) score += 100;
+    if (normLabel.includes(normHint) || (normHint.length >= 2 && normHint.includes(normLabel))) score += 20;
+    hintTokens.forEach(tok => {
+      if (normLabel.includes(tok)) score += 4;
+    });
+    if (score > 0) {
+      if (isCardCandidate && cardIntent) score += 3;
+      if (!isCardCandidate && accIntent) score += 3;
+      if (currency && candCurr === currency) score += 1;
+    }
+    return score;
+  };
+
+  let bestCard = null;
+  let bestCardScore = 0;
+  cards.forEach(c => {
+    const label = `${c.bank || ''} ${c.name || ''} ${c.last4 || ''}`;
+    const sc = scoreLabel(label, true, c.currency, String(c.last4 || '').trim());
+    if (sc > bestCardScore) {
+      bestCardScore = sc;
+      bestCard = c;
+    }
+  });
+
+  let bestAcc = null;
+  let bestAccScore = 0;
+  accounts.forEach(a => {
+    const sc = scoreLabel(a.name || '', false, a.currency, '');
+    if (sc > bestAccScore) {
+      bestAccScore = sc;
+      bestAcc = a;
+    }
+  });
+
+  if (bestCardScore >= 4 && bestCardScore >= bestAccScore) {
+    return { matchedCard: bestCard, matchedAcc: null };
+  }
+  if (bestAccScore >= 4) {
+    return { matchedCard: null, matchedAcc: bestAcc };
+  }
+  return { matchedCard: null, matchedAcc: fallbackCashAcc };
+}
+
+async function pullCloudPendingReceipts(reason = 'manual') {
+  if (isPullingPendingReceipts) {
+    if (reason === 'manual' && pendingPullPromise) {
+      try { await pendingPullPromise; } catch (_) {}
+    } else {
+      return { ok: false, skipped: 'busy' };
+    }
+  }
+  const nowTs = Date.now();
+  if (reason === 'visibility' && (nowTs - lastVisibilityPullAt) < 5000) {
+    return { ok: false, skipped: 'throttled' };
+  }
+  isPullingPendingReceipts = true;
+  if (reason === 'visibility') {
+    lastVisibilityPullAt = nowTs;
+  }
+  const runPromise = (async () => {
+  try {
+    const rawProxy = typeof getProxyUrl === 'function' ? getProxyUrl().trim() : '';
+    const targetUrl = (rawProxy && /^https?:\/\//i.test(rawProxy)) ? rawProxy : DEFAULT_PULL_PENDING_URL;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+    let res;
+    try {
+      res = await fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'pull_pending', secret: 'buckme2026' }),
+        ...(ctrl ? { signal: ctrl.signal } : {})
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    if (!res || !res.ok) {
+      const errMsg = `HTTP ${res ? res.status : 0}`;
+      if (reason === 'manual') showToast(`背景同步失敗：${errMsg}`);
+      return { ok: false, status: res ? res.status : 0, error: errMsg };
+    }
+    const data = await res.json();
+    if (!data || data.ok !== true) {
+      const errMsg = (data && (data.error || data.message)) ? String(data.error || data.message) : '回傳 ok: false';
+      if (reason === 'manual') showToast(`背景同步失敗：${errMsg}`);
+      return { ok: false, error: errMsg };
+    }
+    const items = Array.isArray(data.items)
+      ? data.items
+      : (data.result && Array.isArray(data.result.items) ? data.result.items : []);
+    if (items.length === 0) {
+      if (reason === 'manual') showToast('雲端暫無待同步帳單 (count: 0)');
+      return { ok: true, added: 0 };
+    }
+
+    state.transactions = Array.isArray(state.transactions) ? state.transactions : [];
+    const existingIds = new Set();
+    state.transactions.forEach(tx => {
+      if (tx.pendingId) existingIds.add(String(tx.pendingId));
+      if (tx.id) existingIds.add(String(tx.id));
+    });
+
+    let addedCount = 0;
+    for (const item of items) {
+      if (!item || typeof item !== 'object') continue;
+      const rawId = item.id != null ? String(item.id).trim() : '';
+      if (rawId && (existingIds.has(rawId) || existingIds.has('pending_' + rawId))) continue;
+
+      const parsedAmt = parseFloat(item.amount != null ? item.amount : (item.total != null ? item.total : 0));
+      const amt = Number.isFinite(parsedAmt) ? Number(Math.abs(parsedAmt).toFixed(2)) : 0;
+      if (!(amt > 0)) continue;
+
+      const rebate = Number(parseFloat(item.rebate || 0).toFixed(2));
+      const rawCurr = String(item.currency || state.baseCurrency || 'MOP').toUpperCase();
+      const curr = ['MOP', 'HKD', 'USD', 'CNY'].includes(rawCurr) ? rawCurr : (state.baseCurrency || 'MOP');
+      const txType = item.type === 'income' ? 'income' : 'expense';
+      const cat = String(item.category || (txType === 'income' ? '薪資收入' : '日常購物')).trim();
+      const note = String(item.note || item.rawText || item.merchant || item.title || '雲端背景記帳').trim().slice(0, 60);
+      const { date: dateStr, time: timeStr } = parsePendingDateToLocalIso(item);
+
+      const { matchedCard, matchedAcc } = matchAccountOrCardByHint(item.accountHint, curr);
+      const txId = rawId ? ('pending_' + rawId) : ('pending_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      const cardLabel = matchedCard
+        ? `💳 ${[matchedCard.bank, matchedCard.name].filter(Boolean).join(' ')}${matchedCard.last4 ? ' •••• ' + matchedCard.last4 : ''}`.trim()
+        : '';
+
+      const txObj = {
+        id: txId,
+        ...(rawId ? { pendingId: rawId } : {}),
+        type: txType,
+        amount: amt,
+        rebate: rebate > 0 ? rebate : 0,
+        currency: curr,
+        category: cat,
+        date: dateStr,
+        ...(timeStr ? { time: timeStr } : {}),
+        note: note || cat,
+        moodTag: '',
+        accountId: matchedCard ? '' : (matchedAcc ? matchedAcc.id : ''),
+        ...(matchedCard ? { creditCardId: matchedCard.id } : {}),
+        methodLabel: matchedCard ? cardLabel : (matchedAcc ? matchedAcc.name : '☁️ 雲端背景記帳'),
+        lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
+      };
+
+      state.transactions.unshift(txObj);
+      if (rawId) {
+        existingIds.add(rawId);
+        existingIds.add(txId);
+      }
+
+      if (matchedCard) {
+        const cardDelta = convertCurrency(amt, curr, matchedCard.currency || 'MOP');
+        matchedCard.used = Number((txType === 'income'
+          ? Math.max(0, Number(matchedCard.used || 0) - cardDelta)
+          : Number(matchedCard.used || 0) + cardDelta).toFixed(2));
+      } else if (matchedAcc) {
+        const accDelta = convertCurrency(amt, curr, matchedAcc.currency || 'MOP');
+        matchedAcc.balance = Number((txType === 'income'
+          ? Number(matchedAcc.balance || 0) + accDelta
+          : Number(matchedAcc.balance || 0) - accDelta).toFixed(2));
+      }
+      addedCount += 1;
+    }
+
+    if (addedCount > 0) {
+      saveStateToStorage();
+      renderApp();
+      if (typeof pushToFirestoreNow === 'function' && fbCurrentUser && fbDb) {
+        await pushToFirestoreNow(true);
+      }
+      showToast(`✨ 已補入 ${addedCount} 筆背景消費`, null, () => {
+        state.activeTab = 'ledger';
+        state.ledgerSubTab = 'tx';
+        renderApp();
+      });
+    } else if (reason === 'manual') {
+      showToast('雲端暫無待同步帳單 (count: 0)');
+    }
+    return { ok: true, added: addedCount };
+  } catch (err) {
+    const errMsg = (err && err.name === 'AbortError') ? '連線逾時' : (err && err.message ? err.message : '網路異常');
+    if (reason === 'manual') showToast(`背景同步失敗：${errMsg}`);
+    return { ok: false, error: errMsg };
+  } finally {
+    isPullingPendingReceipts = false;
+    pendingPullPromise = null;
+  }
+  })();
+  pendingPullPromise = runPromise;
+  return runPromise;
+}
+window.pullCloudPendingReceipts = pullCloudPendingReceipts;
+window.pullPendingBackgroundReceipts = pullCloudPendingReceipts;
 
 function startFirestoreRealtimeSync(user) {
   if (fbUnsubSnapshot) { fbUnsubSnapshot(); fbUnsubSnapshot = null; }
@@ -9899,6 +10212,7 @@ function startFirestoreRealtimeSync(user) {
           const queued = pendingInboxDocs.splice(0);
           processInboxQueueDocs(queued);
         }
+        pullCloudPendingReceipts('firebase_ready');
       }
       return;
     }
@@ -9948,6 +10262,7 @@ function startFirestoreRealtimeSync(user) {
         const queued = pendingInboxDocs.splice(0);
         processInboxQueueDocs(queued);
       }
+      pullCloudPendingReceipts('firebase_ready');
     }
   }, err => {
     console.warn('Firestore snapshot error:', err);
@@ -12013,11 +12328,14 @@ if (!document.hidden && typeof window.pullCloudLatest === 'function') {
 window.pullCloudLatest({ force: false, silent: true });
 }
 }, 20000);
-document.addEventListener('visibilitychange', () => {
-if (!document.hidden) {
+document.addEventListener('visibilitychange', async () => {
+if (document.visibilityState === 'visible') {
 syncAutoNightMode(false);
 if (typeof window.pullCloudLatest === 'function') {
-window.pullCloudLatest({ force: false, silent: true });
+try { await window.pullCloudLatest({ force: false, silent: true }); } catch (_) {}
+}
+if (typeof pullCloudPendingReceipts === 'function') {
+pullCloudPendingReceipts('visibility');
 }
 }
 });
