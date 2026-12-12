@@ -4332,7 +4332,12 @@ const yrAt60 = nowYr + Math.max(0, 60 - curAgeNow);
 const yrAt65 = nowYr + Math.max(0, 65 - curAgeNow);
 
 // FIRE 4% rule & Macau retirement projection
-const monthlyNeedBase = ltBudget > 0 ? ltBudget : (monthExpense > 0 ? monthExpense : convertCurrency(12000, 'MOP', base));
+const minRealExpenseBase = convertCurrency(3000, 'MOP', base);
+const defaultLivingNeedBase = convertCurrency(8000, 'MOP', base);
+const usingDefaultLivingNeed = !(ltBudget > 0) && !(monthExpense >= minRealExpenseBase);
+const monthlyNeedBase = ltBudget > 0
+  ? ltBudget
+  : (monthExpense >= minRealExpenseBase ? monthExpense : defaultLivingNeedBase);
 const fireTargetBase = Math.max(1, monthlyNeedBase * 12 * 25);
 const firePct = Math.min(100, Math.max(0, Math.round((Math.max(0, netWorth) / fireTargetBase) * 100)));
 const simFireAge = (withMacau) => {
@@ -4391,16 +4396,11 @@ const finalMacauBase = macauTrackSeries[macauTrackSeries.length - 1] || startMac
 const finalCombinedBase = Math.round(Math.max(0, finalNet) + finalMacauBase);
 const passiveMonthly = Math.round((finalNet * 0.04) / 12);
 
-// Readiness ratio projected to age 65
-let sim65Val = Math.max(0, netWorth);
-let sim65Cpf = cpfNowMop;
-for (let y = 0; y < Math.max(0, 65 - curAgeNow); y++) {
-  sim65Val = sim65Val * (1 + annualRate) + monthlyAdd * 12;
-  sim65Cpf = sim65Cpf * (1 + cpfRate) + cpfAnnualAddMop;
-}
-const totalAt65Base = sim65Val + convertCurrency(sim65Cpf + (seniorBonusOn ? seniorBonusMop * 10 : 0), 'MOP', base);
-const fireReadinessRatio = totalAt65Base / fireTargetBase;
-const fireReadinessLabel = fireReadinessRatio >= 1.2 ? '進度領先' : fireReadinessRatio >= 0.85 ? '進度穩定' : '加速累積中';
+// Current FIRE readiness ratio aligned with real accumulated net worth / target
+const fireReadinessRatio = netWorth <= 0 ? 0 : (netWorth / fireTargetBase);
+const fireReadinessLabel = netWorth <= 0
+  ? '起步累積中'
+  : (fireReadinessRatio >= 1 ? '進度領先' : (fireReadinessRatio >= 0.5 ? '穩健推進中' : (fireReadinessRatio >= 0.2 ? '進度穩定' : '起步累積中')));
 
 // SVG half-arc gauge geometry
 const gaugeR = 106;
@@ -4423,9 +4423,9 @@ ${prefixHtml}
       <div class="w-full flex items-center justify-between gap-2 mb-1">
         <div class="min-w-0">
           <div class="text-[14px] font-black tracking-tight ${isDarkLt ? 'text-white' : 'text-slate-900'}">FIRE 財富自由 × 澳門央積金</div>
-          <div class="text-[10px] font-medium truncate ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">依月開支 ${formatMoney(monthlyNeedBase, base)} 推算 · 4% 安全提領</div>
+          <div class="text-[10px] font-medium truncate ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">${usingDefaultLivingNeed ? `依基準生活費 ${formatMoney(monthlyNeedBase, base)} 推算` : `依${ltBudget > 0 ? '本月預算' : '月開支'} ${formatMoney(monthlyNeedBase, base)} 推算`} · 4% 安全提領</div>
         </div>
-        <button type="button" id="openMacauCpfModalBtn" class="bm-fire-pill tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap transition">編輯央積金 ✎</button>
+        <button type="button" id="openMacauCpfModalBtn" class="bm-fire-pill tap-scale px-3 py-1.5 rounded-full text-[10px] font-bold shrink-0 transition" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><span>編輯央積金</span><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
       </div>
       <div class="relative w-full max-w-[290px] mx-auto">
         <svg viewBox="0 0 280 156" class="w-full h-auto overflow-visible" aria-label="FIRE 達成進度半圓儀表">
@@ -4455,7 +4455,7 @@ ${prefixHtml}
             ${firePct >= 100 ? '已達成財富自由目標 ✨' : (yearsToFire !== null ? `距離財富自由 · ${yearsToFire} 年` : '持續累積自由動能')}
           </div>
           <div class="text-[10px] font-medium mt-0.5 ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">
-            ${bestFireAge ? `預計 ${bestFireAge} 歲達標 · 準備率 ${fireReadinessRatio.toFixed(2)}x (${fireReadinessLabel})` : `準備率 ${fireReadinessRatio.toFixed(2)}x · ${fireReadinessLabel}`}
+            ${bestFireAge ? `預計 ${bestFireAge} 歲達標 · 準備率 ${fireReadinessRatio.toFixed(2)}x (${fireReadinessLabel})` : `準備率 ${fireReadinessRatio.toFixed(2)}x (${fireReadinessLabel})`}
           </div>
         </div>
       </div>
