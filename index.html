@@ -4812,10 +4812,27 @@ const todayExpense = todayTxs
 .filter(tx => tx.type === 'expense')
 .reduce((s, tx) => s + convertTxAmount(tx, base), 0);
 const isPrivacy = !!((state.theme && state.theme.hideAmounts) || state.privacyMode);
-const hasCustomBgRelay = !!(typeof getProxyUrl === 'function' && getProxyUrl());
-const companionText = todayTxCount > 0
-  ? `✨ 今日已記 ${todayTxCount} 筆`
-  : (hasCustomBgRelay ? '✨ 背景記帳待命中' : '✨ 今日還沒亂花錢喔');
+const homeTodayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+const homeWeekLoggedDays = new Set();
+const homeWeekExpDays = new Set();
+let homeWeekExpTotal = 0;
+(state.transactions || []).forEach(tx => {
+  if (!tx.date) return;
+  const tMs = new Date(tx.date + 'T00:00:00').getTime();
+  if (isNaN(tMs)) return;
+  const diffD = Math.floor((homeTodayMid - tMs) / 86400000);
+  if (diffD >= 0 && diffD < 7) {
+    homeWeekLoggedDays.add(tx.date);
+    if (tx.type === 'expense') {
+      homeWeekExpDays.add(tx.date);
+      homeWeekExpTotal += convertTxAmount(tx, base);
+    }
+  }
+});
+const homeWeekZeroDays = Math.max(0, 7 - homeWeekExpDays.size);
+const companionText = todayExpense > 0
+  ? `本週已記 ${Math.max(1, homeWeekLoggedDays.size)} 天 · 共消費 ${formatMoney(homeWeekExpTotal, base)}`
+  : `✨ 今日目前零消費 · 近 7 日守住 ${homeWeekZeroDays} 天`;
 
 const homeTopHeaderHtml = `
 <!-- Block 1: Buckme 7.0 Top Greeting Row with Dynamic Companion Pill -->
@@ -5473,16 +5490,21 @@ const ymDisplay = activeYm.replace('-', ' / ');
 // Weekly Buckie Review calculations (preserved for weekly poster card)
 const nowD = new Date();
 const dayMs = 86400000;
+const todayIsoL = getLocalIsoDate(nowD);
 const todayMid = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
-let thisWeekExp = 0, lastWeekExp = 0, thisWeekCount = 0;
+let thisWeekExp = 0, lastWeekExp = 0, thisWeekCount = 0, todayExpLedger = 0;
 const activeDays = new Set();
+const loggedDays7 = new Set();
 let maxTx = null, maxTxVal = 0;
 (state.transactions || []).forEach(tx => {
-  if (tx.type !== 'expense' || !tx.date) return;
+  if (!tx.date) return;
   const tMs = new Date(tx.date + 'T00:00:00').getTime();
   if (isNaN(tMs)) return;
   const diffD = Math.floor((todayMid - tMs) / dayMs);
+  if (diffD >= 0 && diffD < 7) loggedDays7.add(tx.date);
+  if (tx.type !== 'expense') return;
   const v = convertTxAmount(tx, base);
+  if (tx.date === todayIsoL) todayExpLedger += v;
   if (diffD >= 0 && diffD < 7) {
     thisWeekExp += v;
     thisWeekCount += 1;
@@ -5500,12 +5522,12 @@ const badgeSavedVal = weekSavedBase > 0 ? weekSavedBase : monthRebateSaved;
 const deltaText = lastWeekExp > 0
   ? (deltaPct <= 0 ? `較上週省下 ${Math.abs(deltaPct)}%` : `較上週增加 +${deltaPct}%`)
   : (thisWeekCount > 0 ? `近 7 日共記帳 ${thisWeekCount} 筆` : '本週還沒有消費紀錄');
-const headlineInsight = weekSavedBase > 0
-  ? `本月精明省錢！近 7 日支出比上週減少`
-  : (zeroDays >= 3 ? `星光守衛表現超棒 · 本週 ${zeroDays} 天零消費` : `${getMascotName()}每週復盤 · ${deltaText}`);
+const headlineInsight = todayExpLedger > 0
+  ? `本週已記 ${Math.max(1, loggedDays7.size)} 天 · 共消費 ${formatMoney(thisWeekExp, base)}`
+  : `✨ 今日目前零消費 · 近 7 日守住 ${zeroDays} 天`;
 const quote = thisWeekCount === 0
   ? '新的一週剛開始，用一句話秒記輕鬆維持好習慣吧！'
-  : (zeroDays >= 3 ? `太棒了！這週有 ${zeroDays} 天零消費，荷包君超開心。` : (deltaPct <= 0 ? '本週花費比上週更克制，穩穩往目標前進中！' : `本週最高消費是「${maxTx ? (maxTx.note || maxTx.category) : ''}」，下週稍微放慢就好。`));
+  : (todayExpLedger === 0 ? `今日目前零消費！近 7 日守住 ${zeroDays} 天，荷包君超開心。` : (deltaPct <= 0 && lastWeekExp > 0 ? '本週花費比上週更克制，穩穩往目標前進中！' : `本週已記 ${Math.max(1, loggedDays7.size)} 天，最高消費是「${maxTx ? (maxTx.note || maxTx.category) : ''}」，持續掌握現金流！`));
 window.__buckieWeeklyStats = {
   rangeLabel: '近 7 日復盤',
   nickName: (state.theme && state.theme.nickname) || '雄力',
@@ -5642,8 +5664,10 @@ ${subSeg}
           <div class="flex items-center gap-1.5 flex-wrap">
             ${badgeSavedVal > 0
               ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold tabular-nums shadow-xs">省 ${formatMoney(badgeSavedVal, base)}</span>`
-              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${isDarkL ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-500 text-white'}">零消費 ${zeroDays} 天</span>`}
-            <span class="text-[10px] font-medium tabular-nums truncate ${isDarkL ? 'text-purple-200/65' : 'text-slate-400'}">近7日 ${formatMoney(thisWeekExp, base)}</span>
+              : (todayExpLedger > 0
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${isDarkL ? 'bg-pink-500/20 text-pink-200 border border-pink-400/30' : 'bg-pink-100 text-pink-700'}">今日已支出 ${formatMoney(todayExpLedger, base)}</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${isDarkL ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-500 text-white'}">今日零消費 ✨</span>`)}
+            <span class="text-[10px] font-medium tabular-nums truncate ${isDarkL ? 'text-purple-200/65' : 'text-slate-400'}">${todayExpLedger > 0 ? `近 7 日 ${thisWeekCount} 筆` : `近 7 日 ${formatMoney(thisWeekExp, base)}`}</span>
           </div>
         </div>
       </div>
