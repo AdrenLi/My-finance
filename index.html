@@ -1092,6 +1092,13 @@ body.dark-mode .asset-capsule-tile::before,
 .phone-dark .asset-capsule-tile::before {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
 }
+.asset-tile-amount {
+  font-size: clamp(1.05rem, 4.3vw, 1.35rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  max-width: 100%;
+}
 .ledger-hero-card {
   position: relative;
   border-radius: 22px;
@@ -2097,6 +2104,18 @@ body.dark-mode .hero-mascot-popover,
 <div id="accDetailEquiv" class="text-[11px] text-emerald-300 tabular-nums mt-0.5"></div>
 </div>
 <span id="accDetailCurrPill" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-white/15">MOP</span>
+</div>
+<div class="rounded-2xl bg-pink-50/60 border border-pink-100 p-3 space-y-2 shrink-0">
+<div class="flex items-center justify-between gap-2">
+<label for="accCalibrateInput" class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1">
+<span>⚖️ 校準目前真實餘額</span>
+</label>
+<span id="accCalibrateDiffPreview" class="text-[10px] font-bold tabular-nums text-slate-400">輸入銀行目前餘額即時計算差額</span>
+</div>
+<div class="flex items-center gap-2 w-full">
+<input id="accCalibrateInput" type="number" step="0.01" inputmode="decimal" placeholder="輸入銀行目前真實餘額" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-pink-200/80 bg-white text-sm font-bold tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+<button id="accCalibrateApplyBtn" type="button" class="bm-primary-pill tap-scale shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-white text-xs font-bold shadow-sm">套用校準</button>
+</div>
 </div>
 <div class="grid grid-cols-3 gap-2 shrink-0">
 <button id="accDetailQuickTxBtn" type="button" class="tap-scale py-2 px-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 text-[11px] font-bold flex items-center justify-center gap-1">
@@ -4162,6 +4181,10 @@ return { cashTotal, portfolioTotal, portfolioCost, portfolioPnL, totalAssets, to
 function getBespokeCatIcon(cat, type) {
 const name = String(cat || '');
 const wrap = (bg, cls, svg) => `<div class="bm-cat-icon-box w-10 h-10 rounded-[14px] border ${bg} ${cls} flex items-center justify-center shrink-0 shadow-[0_6px_14px_-8px_rgba(157,78,128,0.28)]">${svg}</div>`;
+if (/校準|調整/.test(name)) {
+return wrap('bg-gradient-to-br from-cyan-50/95 via-white to-indigo-50/90 border-cyan-100/90', 'text-cyan-600',
+  '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 5a3 3 0 0 0 5 0L5 7Z"/><path d="M19 7l-2.5 5a3 3 0 0 0 5 0L19 7Z"/><path d="M8 21h8"/></svg>');
+}
 if (type === 'transfer' || /轉帳/.test(name)) {
 return wrap('bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/90 border-indigo-100/90', 'text-indigo-500',
   '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>');
@@ -4889,16 +4912,16 @@ ${homeTopHeaderHtml}
     <span class="text-[11px] font-bold text-slate-400 tracking-wider">資產概覽</span>
   </div>
   <div class="grid grid-cols-2 gap-3">
-    <button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+    <button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
       <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
+        <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
         <span class="text-[10px] font-semibold text-emerald-400/90 tabular-nums shrink-0">${cashRatioPct}%</span>
       </div>
-      <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(cashTotal, base)}</div>
+      <div class="asset-tile-amount font-black text-slate-900 tabular-nums text-left">${formatMoney(cashTotal, base)}</div>
     </button>
-    <button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+    <button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
       <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
+        <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
         ${(() => {
           const costBase = portfolioTotal - portfolioPnL;
           const pctVal = costBase > 0 ? Math.round((portfolioPnL / costBase) * 1000) / 10 : 0;
@@ -4906,21 +4929,21 @@ ${homeTopHeaderHtml}
           return `<span class="text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${pctVal >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pctStr}</span>`;
         })()}
       </div>
-      <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(portfolioTotal, base)}</div>
+      <div class="asset-tile-amount font-black text-slate-900 tabular-nums text-left">${formatMoney(portfolioTotal, base)}</div>
     </button>
-    <button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+    <button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
       <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
+        <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
         <span class="text-[10px] font-semibold text-amber-400/90 tabular-nums shrink-0">${goalsAvgPct}%</span>
       </div>
-      <div class="text-[19px] font-black text-slate-900 tabular-nums tracking-tight text-left truncate">${formatMoney(goalsSavedTotal, base)}</div>
+      <div class="asset-tile-amount font-black text-slate-900 tabular-nums text-left">${formatMoney(goalsSavedTotal, base)}</div>
     </button>
-    <button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale text-left rounded-[22px] p-4 space-y-2.5 relative overflow-hidden">
+    <button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
       <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
         <span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>總負債</span>
-        <span class="text-[10px] font-semibold tabular-nums whitespace-nowrap truncate ${totalLiabilities > 0 ? 'text-rose-400' : 'text-emerald-400'}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `${debtToCashPct}%`) : '零負債'}</span>
+        <span class="text-[10px] font-semibold tabular-nums whitespace-nowrap shrink-0 ${totalLiabilities > 0 ? 'text-rose-400' : 'text-emerald-400'}">${totalLiabilities > 0 ? (debtToCashPct > 999 ? '高於現金' : `${debtToCashPct}%`) : '零負債'}</span>
       </div>
-      <div class="text-[19px] font-black ${totalLiabilities > 0 ? 'text-rose-500' : 'text-emerald-500'} tabular-nums tracking-tight text-left truncate">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
+      <div class="asset-tile-amount font-black ${totalLiabilities > 0 ? 'text-rose-500' : 'text-emerald-500'} tabular-nums text-left">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
     </button>
   </div>
 </div>
@@ -4990,6 +5013,27 @@ ${homeTopHeaderHtml}
 `;
 if ((Number(window.__heroViewMode) || 0) === 0) {
   animateHeroNetWorthDisplay(netWorth, base);
+}
+const fitAssetTiles = () => {
+  const scope = document.getElementById('appScreenBody');
+  if (!scope) return;
+  scope.querySelectorAll('.asset-tile-amount').forEach(el => {
+    el.style.fontSize = '';
+    if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth) {
+      const curPx = parseFloat(getComputedStyle(el).fontSize) || 16.8;
+      const ratio = (el.clientWidth - 2) / el.scrollWidth;
+      el.style.fontSize = Math.max(12, Math.floor(curPx * ratio * 10) / 10) + 'px';
+    }
+  });
+};
+fitAssetTiles();
+requestAnimationFrame(fitAssetTiles);
+if (!window.__fitAssetTilesBound) {
+  window.__fitAssetTilesBound = true;
+  window.addEventListener('resize', fitAssetTiles, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitAssetTiles).catch(() => {});
+  }
 }
 }
 function renderLedgerCalendar(container, prefixHtml = '') {
@@ -5086,11 +5130,15 @@ const selDayLabel = isNaN(selDateObj.getTime()) ? selDate : `${selDate} · ${wee
 const dayItemsHtml = selInfo.items.length ? selInfo.items.map(tx => {
 const isExp = tx.type === 'expense';
 const isTrf = tx.type === 'transfer';
+const isCal = !!(tx.isCalibration || tx.category === '餘額校準');
+const calPos = (Number(tx.calibrationDelta) || 0) >= 0;
 const converted = convertTxAmount(tx, base);
-const amtCls = isTrf
-  ? (isDarkC ? 'text-indigo-300' : 'text-indigo-600')
-  : (isExp ? (isDarkC ? 'text-white' : 'text-[#2d1629]') : (isDarkC ? 'text-emerald-300' : 'text-emerald-600'));
-const sign = isTrf ? '' : (isExp ? '-' : '+');
+const amtCls = isCal
+  ? (calPos ? (isDarkC ? 'text-emerald-300' : 'text-emerald-600') : (isDarkC ? 'text-rose-300' : 'text-rose-500'))
+  : (isTrf
+    ? (isDarkC ? 'text-indigo-300' : 'text-indigo-600')
+    : (isExp ? (isDarkC ? 'text-white' : 'text-[#2d1629]') : (isDarkC ? 'text-emerald-300' : 'text-emerald-600')));
+const sign = isCal ? (calPos ? '+' : '-') : (isTrf ? '' : (isExp ? '-' : '+'));
 return `
 <div class="ledger-tx-row py-2.5 flex items-center justify-between gap-2">
 <button type="button" data-edit-tx="${tx.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
@@ -5266,11 +5314,15 @@ const formatDateGroupHeader = (dStr) => {
 const renderTxRow = (tx) => {
   const isExp = tx.type === 'expense';
   const isTrf = tx.type === 'transfer';
+  const isCal = !!(tx.isCalibration || tx.category === '餘額校準');
+  const calPos = (Number(tx.calibrationDelta) || 0) >= 0;
   const converted = convertTxAmount(tx, base);
-  const amtCls = isTrf
-    ? (isDarkL ? 'text-indigo-300' : 'text-indigo-600')
-    : (isExp ? (isDarkL ? 'text-white' : 'text-[#2d1629]') : (isDarkL ? 'text-emerald-300' : 'text-emerald-600'));
-  const sign = isTrf ? '' : (isExp ? '-' : '+');
+  const amtCls = isCal
+    ? (calPos ? (isDarkL ? 'text-emerald-300' : 'text-emerald-600') : (isDarkL ? 'text-rose-300' : 'text-rose-500'))
+    : (isTrf
+      ? (isDarkL ? 'text-indigo-300' : 'text-indigo-600')
+      : (isExp ? (isDarkL ? 'text-white' : 'text-[#2d1629]') : (isDarkL ? 'text-emerald-300' : 'text-emerald-600')));
+  const sign = isCal ? (calPos ? '+' : '-') : (isTrf ? '' : (isExp ? '-' : '+'));
   const subParts = [tx.category];
   if (tx.methodLabel) subParts.push(tx.methodLabel);
   if (tx.time) subParts.push(tx.time);
@@ -8217,9 +8269,13 @@ state.transactions.splice(idx, 1);
 const acc = removed.accountId ? (state.accounts || []).find(a => a.id === removed.accountId) : null;
 const prevBal = acc ? acc.balance : null;
 if (acc) {
+if (removed.isCalibration && typeof removed.calibrationDelta === 'number') {
+acc.balance = Number((acc.balance - removed.calibrationDelta).toFixed(2));
+} else {
 const delta = convertCurrency(removed.amount, removed.currency, acc.currency);
 if (removed.type === 'expense') acc.balance = Number((acc.balance + delta).toFixed(2));
 else if (removed.type === 'income') acc.balance = Number((acc.balance - delta).toFixed(2));
+}
 }
 saveStateToStorage();
 renderApp();
@@ -9855,25 +9911,99 @@ function parsePendingDateToLocalIso(item) {
 function matchAccountOrCardByHint(accountHint, currency) {
   const accounts = Array.isArray(state && state.accounts) ? state.accounts : [];
   const cards = Array.isArray(state && state.creditCards) ? state.creditCards : [];
-  const fallbackCashAcc = accounts.find(a => /現金|cash/i.test(a.name || '')) || accounts[0] || null;
+  const currUpper = String(currency || '').trim().toUpperCase();
+  const accSearchText = (a) => `${a.name || ''} ${a.bank || ''} ${a.last4 || ''}`;
+  const cardSearchText = (c) => `${c.bank || ''} ${c.name || ''} ${c.last4 || ''}`;
+  const fallbackCashAcc =
+    accounts.find(a => currUpper && String(a.currency || '').toUpperCase() === currUpper && /出糧|出粮|現金|现金|cash/i.test(accSearchText(a))) ||
+    accounts.find(a => /出糧|出粮|現金|现金|cash/i.test(accSearchText(a))) ||
+    accounts[0] ||
+    null;
+
   const rawHint = String(accountHint || '').trim();
   const normHint = rawHint.toLowerCase().replace(/\s+/g, '');
+
+  // Priority 1: Explicit credit card match (last4 such as 1501, 工銀Visa / 銀河聯名 / 信用卡)
+  if (normHint && cards.length) {
+    const exactLast4Card = cards.find(c => {
+      const l4 = String(c.last4 || '').trim();
+      return /^\d{4}$/.test(l4) && normHint.includes(l4);
+    });
+    if (exactLast4Card) return { matchedCard: exactLast4Card, matchedAcc: null };
+
+    const isExplicitIcbcCard = /(工銀.*visa|工银.*visa|icbc.*visa|visa.*工銀|visa.*工银|1501|銀河聯名|银河联名)/i.test(rawHint);
+    if (isExplicitIcbcCard) {
+      const icbcCard =
+        cards.find(c => /1501/.test(cardSearchText(c))) ||
+        cards.find(c => /工銀|工银|icbc|visa|銀河|银河/i.test(cardSearchText(c))) ||
+        cards[0];
+      if (icbcCard) return { matchedCard: icbcCard, matchedAcc: null };
+    }
+  }
+
+  const cardIntent = /(visa|master|mastercard|信用卡|credit|聯名卡|联名卡|貸記卡|贷记卡)/i.test(rawHint) ||
+    (/(銀聯|银联|unionpay)/i.test(rawHint) && !/(儲蓄|储蓄|借記|借记|debit)/i.test(rawHint));
+
+  // Priority 2: CNY currency or Mainland/WeChat/Alipay/BOC Mainland hints -> prefer CNY or 微信/內地 accounts
+  const isMainlandHint = /(微信|wechat|wxpay|支付寶|支付宝|alipay|中銀內地|中银内地|內地|内地|人民幣|人民币|rmb)/i.test(rawHint);
+  if (!cardIntent && (currUpper === 'CNY' || isMainlandHint) && accounts.length) {
+    const cnyOrMainlandAccs = accounts.filter(a =>
+      String(a.currency || '').toUpperCase() === 'CNY' ||
+      /(微信|wechat|wxpay|支付寶|支付宝|alipay|內地|内地|人民幣|人民币|rmb)/i.test(accSearchText(a))
+    );
+    if (cnyOrMainlandAccs.length) {
+      let bestCnyAcc = cnyOrMainlandAccs[0];
+      let bestCnyScore = -1;
+      cnyOrMainlandAccs.forEach(a => {
+        const txt = accSearchText(a);
+        let sc = 0;
+        if (String(a.currency || '').toUpperCase() === 'CNY') sc += 20;
+        if (/(微信|wechat|內地|内地)/i.test(txt)) sc += 10;
+        if (/(微信|wechat|wxpay)/i.test(rawHint) && /(微信|wechat)/i.test(txt)) sc += 30;
+        if (/(支付寶|支付宝|alipay)/i.test(rawHint) && /(支付寶|支付宝|alipay)/i.test(txt)) sc += 30;
+        if (/(中銀內地|中银内地|內地|内地)/i.test(rawHint) && /(中銀|中银|內地|内地)/i.test(txt)) sc += 30;
+        if (sc > bestCnyScore) {
+          bestCnyScore = sc;
+          bestCnyAcc = a;
+        }
+      });
+      return { matchedCard: null, matchedAcc: bestCnyAcc };
+    }
+  }
+
   if (!normHint) return { matchedCard: null, matchedAcc: fallbackCashAcc };
 
+  // Priority 3: 工銀 (without card keyword) -> 工銀 (消費) cash account; 中銀 (non-Mainland) -> 出糧 (現金)
+  if (!cardIntent && /(工銀|工银|icbc)/i.test(rawHint) && accounts.length) {
+    const icbcAcc =
+      accounts.find(a => /(工銀|工银|icbc)/i.test(accSearchText(a)) && /(消費|消费)/i.test(accSearchText(a))) ||
+      accounts.find(a => /(工銀|工银|icbc)/i.test(accSearchText(a))) ||
+      accounts.find(a => /(消費|消费)/i.test(accSearchText(a)));
+    if (icbcAcc) return { matchedCard: null, matchedAcc: icbcAcc };
+  }
+  if (!cardIntent && /(中銀|中银|boc)/i.test(rawHint) && !/(內地|内地)/i.test(rawHint) && accounts.length) {
+    const bocAcc =
+      accounts.find(a => /(出糧|出粮)/i.test(accSearchText(a)) && /(現金|现金|cash|中銀|中银|boc)/i.test(accSearchText(a))) ||
+      accounts.find(a => /(出糧|出粮)/i.test(accSearchText(a))) ||
+      accounts.find(a => /(中銀|中银|boc)/i.test(accSearchText(a)) && !/(內地|内地)/i.test(accSearchText(a)) && String(a.currency || '').toUpperCase() !== 'CNY') ||
+      accounts.find(a => /(現金|现金|cash)/i.test(accSearchText(a)));
+    if (bocAcc) return { matchedCard: null, matchedAcc: bocAcc };
+  }
+
+  // Priority 4: General token & alias matching across remaining accounts and cards
   const aliasGroups = [
-    ['中銀', 'boc'],
-    ['工銀', 'icbc'],
-    ['大豐', 'taifung', 'tfb'],
+    ['中銀', '中银', 'boc'],
+    ['工銀', '工银', 'icbc'],
+    ['大豐', '大丰', 'taifung', 'tfb'],
     ['大西洋', 'bnu'],
-    ['匯豐', 'hsbc'],
-    ['支付寶', 'alipay'],
+    ['匯豐', '汇丰', 'hsbc'],
+    ['支付寶', '支付宝', 'alipay'],
     ['微信', 'wechat', 'wxpay'],
-    ['澳門通', 'mpay'],
-    ['廣發', 'cgb'],
-    ['國際銀行', 'lusobank', 'lib']
+    ['澳門通', '澳门通', 'mpay'],
+    ['廣發', '广发', 'cgb'],
+    ['國際銀行', '国际银行', 'lusobank', 'lib']
   ];
-  const cardIntent = /(visa|master|mastercard|信用卡|銀聯|unionpay|credit|卡)/i.test(rawHint);
-  const accIntent = /(帳戶|戶口|儲蓄|現金|錢包|cash|mpay|支付寶|alipay|wechat|微信)/i.test(rawHint);
+  const accIntent = /(帳戶|账户|戶口|户口|儲蓄|储蓄|現金|现金|消費|消费|出糧|出粮|錢包|钱包|cash|mpay|支付寶|支付宝|alipay|wechat|微信)/i.test(rawHint);
 
   const hintTokens = new Set();
   (rawHint.toLowerCase().match(/[a-z0-9]{2,}/g) || []).forEach(t => hintTokens.add(t));
@@ -9897,9 +10027,9 @@ function matchAccountOrCardByHint(accountHint, currency) {
       if (normLabel.includes(tok)) score += 4;
     });
     if (score > 0) {
-      if (isCardCandidate && cardIntent) score += 3;
-      if (!isCardCandidate && accIntent) score += 3;
-      if (currency && candCurr === currency) score += 1;
+      if (isCardCandidate && cardIntent) score += 6;
+      if (!isCardCandidate && accIntent) score += 4;
+      if (currUpper && String(candCurr || '').toUpperCase() === currUpper) score += 2;
     }
     return score;
   };
@@ -9907,8 +10037,7 @@ function matchAccountOrCardByHint(accountHint, currency) {
   let bestCard = null;
   let bestCardScore = 0;
   cards.forEach(c => {
-    const label = `${c.bank || ''} ${c.name || ''} ${c.last4 || ''}`;
-    const sc = scoreLabel(label, true, c.currency, String(c.last4 || '').trim());
+    const sc = scoreLabel(cardSearchText(c), true, c.currency, String(c.last4 || '').trim());
     if (sc > bestCardScore) {
       bestCardScore = sc;
       bestCard = c;
@@ -9918,14 +10047,14 @@ function matchAccountOrCardByHint(accountHint, currency) {
   let bestAcc = null;
   let bestAccScore = 0;
   accounts.forEach(a => {
-    const sc = scoreLabel(a.name || '', false, a.currency, '');
+    const sc = scoreLabel(accSearchText(a), false, a.currency, String(a.last4 || '').trim());
     if (sc > bestAccScore) {
       bestAccScore = sc;
       bestAcc = a;
     }
   });
 
-  if (bestCardScore >= 4 && bestCardScore >= bestAccScore) {
+  if (bestCardScore >= 4 && (cardIntent ? bestCardScore >= bestAccScore : bestCardScore > bestAccScore)) {
     return { matchedCard: bestCard, matchedAcc: null };
   }
   if (bestAccScore >= 4) {
@@ -9933,6 +10062,7 @@ function matchAccountOrCardByHint(accountHint, currency) {
   }
   return { matchedCard: null, matchedAcc: fallbackCashAcc };
 }
+window.matchAccountOrCardByHint = matchAccountOrCardByHint;
 
 async function pullCloudPendingReceipts(reason = 'manual') {
   if (isPullingPendingReceipts) {
@@ -10592,6 +10722,76 @@ refreshBankAccColorPills();
 document.getElementById('bankAccountModal').classList.remove('hidden');
 if (window.lucide) window.lucide.createIcons();
 };
+const updateAccCalibratePreview = () => {
+const acc = (state.accounts || []).find(a => a.id === activeDetailAccId);
+const inp = document.getElementById('accCalibrateInput');
+const prevEl = document.getElementById('accCalibrateDiffPreview');
+if (!acc || !inp || !prevEl) return;
+const rawVal = String(inp.value || '').trim();
+if (!rawVal) {
+prevEl.textContent = '輸入銀行目前餘額即時計算差額';
+prevEl.className = 'text-[10px] font-bold tabular-nums text-slate-400';
+return;
+}
+const target = parseFloat(rawVal);
+if (!Number.isFinite(target)) {
+prevEl.textContent = '請輸入有效數字';
+prevEl.className = 'text-[10px] font-bold tabular-nums text-rose-500';
+return;
+}
+const diff = Number((Number(target.toFixed(2)) - Number(acc.balance || 0)).toFixed(2));
+if (Math.abs(diff) < 0.005) {
+prevEl.textContent = '與帳面餘額完全一致';
+prevEl.className = 'text-[10px] font-bold tabular-nums text-emerald-600';
+} else {
+prevEl.textContent = `差額 ${diff > 0 ? '+' : '-'}${formatMoney(Math.abs(diff), acc.currency)}`;
+prevEl.className = `text-[10px] font-bold tabular-nums ${diff > 0 ? 'text-emerald-600' : 'text-rose-500'}`;
+}
+};
+window.applyAccountCalibration = () => {
+const acc = (state.accounts || []).find(a => a.id === activeDetailAccId);
+const inp = document.getElementById('accCalibrateInput');
+if (!acc || !inp) return;
+const rawVal = String(inp.value || '').trim();
+const target = parseFloat(rawVal);
+if (!rawVal || !Number.isFinite(target)) {
+showToast('請先輸入銀行目前的真實餘額');
+inp.focus();
+return;
+}
+const oldBal = Number(Number(acc.balance || 0).toFixed(2));
+const newBal = Number(target.toFixed(2));
+const diff = Number((newBal - oldBal).toFixed(2));
+if (Math.abs(diff) < 0.005) {
+showToast(`「${acc.name}」目前餘額已與真實金額一致 ✨`);
+return;
+}
+acc.balance = newBal;
+const now = new Date();
+const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+state.transactions = Array.isArray(state.transactions) ? state.transactions : [];
+state.transactions.unshift({
+id: 'cal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+type: 'transfer',
+isCalibration: true,
+calibrationDelta: diff,
+amount: Number(Math.abs(diff).toFixed(2)),
+currency: acc.currency,
+category: '餘額校準',
+date: getLocalIsoDate(),
+time: timeStr,
+note: `餘額校準（${formatMoney(oldBal, acc.currency)} → ${formatMoney(newBal, acc.currency)}）`,
+moodTag: '',
+accountId: acc.id,
+methodLabel: acc.name,
+lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
+});
+saveStateToStorage();
+renderApp();
+window.openAccountDetailModal(acc.id);
+if (typeof launchSparkleBurst === 'function') launchSparkleBurst();
+showToast(`⚖️ 已校準「${acc.name}」為 ${formatMoney(newBal, acc.currency)}（差額 ${diff > 0 ? '+' : '-'}${formatMoney(Math.abs(diff), acc.currency)}）`);
+};
 window.openAccountDetailModal = (accId) => {
 const acc = (state.accounts || []).find(a => a.id === accId);
 if (!acc) return;
@@ -10603,21 +10803,42 @@ document.getElementById('accDetailTitle').textContent = acc.name;
 document.getElementById('accDetailBalance').textContent = formatMoney(acc.balance, acc.currency);
 document.getElementById('accDetailEquiv').textContent = acc.currency !== base ? `≈ ${formatMoney(convertCurrency(acc.balance, acc.currency, base), base)}` : '';
 document.getElementById('accDetailCurrPill').textContent = acc.currency;
+const calInp = document.getElementById('accCalibrateInput');
+if (calInp) {
+calInp.value = '';
+calInp.placeholder = `目前帳面 ${Number(acc.balance || 0).toFixed(2)}，輸入真實餘額`;
+}
+updateAccCalibratePreview();
 const listEl = document.getElementById('accDetailTxList');
 const relTx = (state.transactions || []).filter(t => t.accountId === acc.id || (t.methodLabel && t.methodLabel.includes(acc.name))).slice(0, 6);
 listEl.innerHTML = relTx.length ? relTx.map(tx => {
 const isExp = tx.type === 'expense';
-return `<div class="py-2 flex items-center justify-between text-xs">
+const isCal = !!(tx.isCalibration || tx.category === '餘額校準');
+const isTrf = tx.type === 'transfer';
+const calPos = (Number(tx.calibrationDelta) || 0) >= 0;
+const amtColor = isCal ? (calPos ? 'text-emerald-600' : 'text-rose-500') : (isTrf ? 'text-indigo-600' : (isExp ? 'text-slate-900' : 'text-emerald-600'));
+const amtSign = isCal ? (calPos ? '+' : '-') : (isTrf ? '' : (isExp ? '-' : '+'));
+return `<div class="py-2 flex items-center justify-between text-xs gap-2">
 <div class="min-w-0">
 <div class="font-semibold text-slate-800 truncate">${tx.note || tx.category}</div>
-<div class="text-[10px] text-slate-400">${tx.date} · ${tx.category}</div>
+<div class="text-[10px] text-slate-400">${tx.date}${tx.time ? ` ${tx.time}` : ''} · ${tx.category}</div>
 </div>
-<span class="font-bold tabular-nums shrink-0 ${isExp ? 'text-slate-900' : 'text-emerald-600'}">${isExp ? '-' : '+'}${formatMoney(tx.amount, tx.currency)}</span>
+<span class="font-bold tabular-nums shrink-0 ${amtColor}">${amtSign}${formatMoney(tx.amount, tx.currency)}</span>
 </div>`;
 }).join('') : '<div class="py-4 text-center text-[11px] text-slate-400">此帳戶尚無交易流水</div>';
 document.getElementById('accountDetailModal').classList.remove('hidden');
 if (window.lucide) window.lucide.createIcons();
 };
+document.getElementById('accCalibrateInput')?.addEventListener('input', updateAccCalibratePreview);
+document.getElementById('accCalibrateInput')?.addEventListener('keydown', e => {
+if (e.key === 'Enter') {
+e.preventDefault();
+window.applyAccountCalibration && window.applyAccountCalibration();
+}
+});
+document.getElementById('accCalibrateApplyBtn')?.addEventListener('click', () => {
+window.applyAccountCalibration && window.applyAccountCalibration();
+});
 document.getElementById('closeAccountDetailBtn')?.addEventListener('click', () => {
 document.getElementById('accountDetailModal')?.classList.add('hidden');
 });
