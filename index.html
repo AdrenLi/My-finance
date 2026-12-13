@@ -48,6 +48,21 @@
   --bm-radius-sheet: 28px;
   --bm-blur: 18px;
 }
+:root[data-space-tone="lavender"] {
+  --bm-accent-sakura: #a78bfa;
+  --bm-accent-lavender: #818cf8;
+  --bm-accent-grad: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 48%, #818cf8 100%);
+}
+:root[data-space-tone="peach"] {
+  --bm-accent-sakura: #fb923c;
+  --bm-accent-lavender: #f472b6;
+  --bm-accent-grad: linear-gradient(135deg, #fdba74 0%, #fb7185 52%, #f472b6 100%);
+}
+:root[data-space-tone="glacier"] {
+  --bm-accent-sakura: #38bdf8;
+  --bm-accent-lavender: #818cf8;
+  --bm-accent-grad: linear-gradient(135deg, #67e8f9 0%, #38bdf8 48%, #818cf8 100%);
+}
 body.dark-mode,
 .phone-dark {
   /* 星月夜間：深邃夜空紫黑 + 星月液態玻璃 */
@@ -1600,10 +1615,12 @@ body.dark-mode .bm-fire-divider,
 .bm-passport-card {
   position: relative;
   overflow: hidden;
-  border-radius: 28px;
-  background: linear-gradient(135deg, #fff5fa 0%, #fffcfe 48%, #f3f0ff 100%);
-  border: 1px solid rgba(244, 114, 182, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 18px 36px -18px rgba(236, 72, 153, 0.26);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 245, 251, 0.95) 52%, rgba(245, 240, 255, 0.94) 100%);
+  border: 1px solid rgba(244, 152, 194, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 16px 34px -16px rgba(190, 24, 93, 0.2), 0 3px 10px -2px rgba(45, 27, 46, 0.05);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 body.dark-mode .bm-passport-card,
 .phone-dark .bm-passport-card {
@@ -1668,16 +1685,20 @@ body.dark-mode .bm-passport-stamp,
 /* 48h Cooling Room Card */
 .bm-cooling-card {
   position: relative;
-  border-radius: 26px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 253, 0.92) 100%);
-  border: 1px solid rgba(244, 114, 182, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 14px 30px -16px rgba(139, 92, 246, 0.18);
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 246, 252, 0.94) 100%);
+  border: 1px solid rgba(244, 152, 194, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 14px 30px -16px rgba(190, 24, 93, 0.16), 0 2px 8px -2px rgba(45, 27, 46, 0.04);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 body.dark-mode .bm-cooling-card,
 .phone-dark .bm-cooling-card {
-  background: linear-gradient(160deg, rgba(26, 20, 44, 0.82) 0%, rgba(15, 11, 28, 0.9) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 18px 38px -16px rgba(3, 1, 10, 0.82) !important;
+  background: rgba(255, 255, 255, 0.048) !important;
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.062) 0%, rgba(255, 255, 255, 0.026) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 38px -16px rgba(3, 1, 10, 0.84), 0 0 24px -14px rgba(192, 132, 252, 0.18) !important;
 }
 .bm-cooling-saved-pill {
   background: linear-gradient(135deg, rgba(209, 250, 229, 0.88) 0%, rgba(236, 253, 245, 0.95) 100%);
@@ -1797,6 +1818,29 @@ body.dark-mode .bm-sys-icon,
 body.dark-mode .bm-sys-divider,
 .phone-dark .bm-sys-divider {
   border-color: rgba(255, 255, 255, 0.08) !important;
+}
+.bm-profile-bento {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: radial-gradient(circle at 92% 16%, rgba(251, 207, 232, 0.44) 0%, transparent 48%), linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 244, 250, 0.95) 100%);
+  border: 1px solid rgba(244, 152, 194, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 14px 30px -16px rgba(190, 24, 93, 0.18), 0 2px 8px -2px rgba(45, 27, 46, 0.04);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+body.dark-mode .bm-profile-bento,
+.phone-dark .bm-profile-bento {
+  background: radial-gradient(circle at 88% 15%, rgba(244, 114, 182, 0.16) 0%, transparent 48%), radial-gradient(circle at 12% 90%, rgba(167, 139, 250, 0.14) 0%, transparent 50%), rgba(255, 255, 255, 0.052) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 36px -16px rgba(3, 1, 10, 0.85), 0 0 26px -14px rgba(244, 114, 182, 0.24) !important;
+}
+.bm-oneui-row {
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+.bm-oneui-row:active {
+  transform: scale(0.99);
 }
 @keyframes bmSyncPulse {
   0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
@@ -2742,13 +2786,40 @@ body.dark-mode .hero-mascot-popover,
 </div>
 </div>
 </div>
+<div id="merchantRulesModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
+<div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5 max-h-[90dvh] flex flex-col">
+<div class="bm-sheet-handle shrink-0"></div>
+<div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+<div class="flex items-center gap-2">
+<i data-lucide="sparkles" class="w-4 h-4 text-fuchsia-500"></i>
+<div>
+<h3 class="text-base font-bold text-slate-900">商戶自動分類記憶</h3>
+<p class="text-[10px] text-slate-400">記帳或背景自動同步遇到相同商戶名時自動套用</p>
+</div>
+</div>
+<button id="closeMerchantRulesModalBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-500">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<form id="addMerchantRuleForm" class="flex items-center gap-1.5 shrink-0">
+<input id="newMerchantKeyInput" type="text" maxlength="28" required placeholder="商戶關鍵字（如：星巴克）" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pink-400" />
+<select id="newMerchantCatSelect" class="w-28 shrink-0 px-2 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold"></select>
+<button type="submit" class="bm-primary-pill tap-scale px-3 py-2 rounded-xl text-white text-xs font-bold shrink-0 whitespace-nowrap">+ 新增</button>
+</form>
+<div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-slate-100 min-h-[120px]" id="merchantRulesList"></div>
+<div class="flex items-center justify-between pt-2 border-t border-slate-100 shrink-0">
+<span id="merchantRulesCountFoot" class="text-[11px] font-semibold text-slate-400 tabular-nums">共 0 條規則</span>
+<button id="clearAllMerchantRulesBtn" type="button" class="tap-scale px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">全部清除</button>
+</div>
+</div>
+</div>
 <div id="securityModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
-<div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+<div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
 <div class="bm-sheet-handle"></div>
 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
 <div class="flex items-center gap-2">
-<i data-lucide="scan-face" class="w-5 h-5 text-purple-600"></i>
-<h3 class="text-base font-bold text-slate-900">Face ID / 隱私密碼鎖</h3>
+<i data-lucide="fingerprint" class="w-5 h-5 text-purple-600"></i>
+<h3 class="text-base font-bold text-slate-900">生物辨識 / 密碼鎖定</h3>
 </div>
 <button id="closeSecurityModalBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-500">
 <i data-lucide="x" class="w-5 h-5"></i>
@@ -2757,14 +2828,14 @@ body.dark-mode .hero-mascot-popover,
 <div class="rounded-2xl bg-purple-50/70 border border-purple-100 p-3.5 space-y-2.5">
 <div class="flex items-center justify-between gap-2">
 <div class="min-w-0">
-<div class="text-xs font-extrabold text-slate-900">Face ID / Touch ID 快速解鎖</div>
-<div id="faceIdStatusText" class="text-[10px] text-slate-500 mt-0.5">尚未綁定本機生物辨識（需於 HTTPS / iPhone Safari 啟用）</div>
+<div class="text-xs font-extrabold text-slate-900">指紋 / 臉部生物辨識快速解鎖</div>
+<div id="faceIdStatusText" class="text-[10px] text-slate-500 mt-0.5">尚未綁定本機生物辨識（需於 HTTPS 網頁或獨立 App 啟用）</div>
 </div>
 <span id="faceIdStatePill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-500 border border-purple-100 shrink-0 whitespace-nowrap">未綁定</span>
 </div>
 <div class="flex items-center gap-2">
 <button id="setupFaceIdBtn" type="button" class="bm-primary-pill tap-scale flex-1 py-2 px-3 rounded-full text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition">
-<i data-lucide="scan-face" class="w-3.5 h-3.5"></i><span>綁定 / 啟用 Face ID</span>
+<i data-lucide="fingerprint" class="w-3.5 h-3.5"></i><span>綁定 / 啟用生物辨識</span>
 </button>
 <button id="removeFaceIdBtn" type="button" class="hidden tap-scale py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold shrink-0 whitespace-nowrap transition">解除</button>
 </div>
@@ -2807,7 +2878,7 @@ body.dark-mode .hero-mascot-popover,
 </div>
 
 <button id="unlockFaceIdBtn" type="button" class="hidden tap-scale w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-95 text-white text-sm font-bold shadow-md flex items-center justify-center gap-2 transition">
-<i data-lucide="scan-face" class="w-4 h-4"></i><span>使用 Face ID 解鎖</span>
+<i data-lucide="fingerprint" class="w-4 h-4"></i><span>使用生物辨識解鎖</span>
 </button>
 <form id="unlockPinForm" class="space-y-3">
 <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="輸入 4 位數 PIN 碼" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-center text-base font-bold tracking-[0.5em] tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -2858,7 +2929,7 @@ langTitle: '介面語言',
 langDesc: '切換 App 介面顯示語言',
 setThemeTitle: '個性化介面',
 setThemeDesc: '暱稱、頭像、結算日與 AI 語氣',
-setSecTitle: 'Face ID / 密碼鎖',
+setSecTitle: '生物辨識 / 密碼鎖定',
 setSecDesc: '生物辨識與 4 位數備用 PIN 碼',
 setCloudTitle: '雲端跨平台同步',
 setCloudDesc: 'Google 帳號 Firebase 即時同步',
@@ -2893,7 +2964,7 @@ langTitle: '界面语言',
 langDesc: '切换 App 界面显示语言',
 setThemeTitle: '个性化界面',
 setThemeDesc: '昵称、头像、结算日与 AI 语气',
-setSecTitle: 'Face ID / 密码锁',
+setSecTitle: '生物识别 / 密码锁定',
 setSecDesc: '生物识别与 4 位数备用 PIN 码',
 setCloudTitle: '云端跨平台同步',
 setCloudDesc: 'Google 账号 Firebase 实时同步',
@@ -2928,7 +2999,7 @@ langTitle: 'Interface Language',
 langDesc: 'Switch app display language',
 setThemeTitle: 'Appearance',
 setThemeDesc: 'Nickname, avatar, cycle day & AI tone',
-setSecTitle: 'Face ID / Passcode',
+setSecTitle: 'Biometrics / Passcode',
 setSecDesc: 'Biometric unlock & 4-digit PIN',
 setCloudTitle: 'Cloud Sync',
 setCloudDesc: 'Google Account Firebase real-time sync',
@@ -6764,15 +6835,53 @@ const lastBk = Number(state.lastBackupAt) || 0;
 const daysSince = lastBk ? Math.floor((Date.now() - lastBk) / 86400000) : null;
 const needReminder = !isCloudAuto && ((daysSince === null && txCount >= 3) || (daysSince !== null && daysSince >= 14));
 const backupStatusLine = isCloudAuto
-  ? '☁️ 已開啟雲端自動同步，同時也可隨時下載 JSON 備份'
+  ? '已開啟雲端同步 · 隨時可下載本機 JSON 備份'
   : (needReminder
-    ? (daysSince === null ? `🐰 ${getMascotName()}提醒：還沒下載過本機備份喔，存一份更安心` : `🐰 ${getMascotName()}提醒：已有 ${daysSince} 天沒備份囉，存一份更安心`)
-    : (daysSince === 0 ? '✅ 今日已完成本機備份，帳本資料很安全' : (daysSince !== null ? `✅ 上次備份：${daysSince} 天前` : '一鍵下載完整 JSON 備份檔，換機不怕遺失')));
+    ? (daysSince === null ? `還沒下載過本機備份，存一份更安心` : `已有 ${daysSince} 天未備份，建議立即下載`)
+    : (daysSince === 0 ? '今日已完成本機備份，帳本資料安全' : (daysSince !== null ? `上次備份：${daysSince} 天前` : '一鍵下載完整 JSON 備份檔，換機無憂')));
+
+const ruleCount = Object.keys(state.merchantCatRules || {}).length;
+const curSpaceTone = (state.theme && state.theme.spaceTone) || 'sakura';
+const spaceTones = [
+  { id: 'sakura', label: '櫻花珠光', dots: ['#f472b6', '#f9a8d4', '#c084fc'] },
+  { id: 'lavender', label: '星月薰衣草', dots: ['#a78bfa', '#c4b5fd', '#818cf8'] },
+  { id: 'peach', label: '蜜桃奶霜', dots: ['#fb923c', '#fda4af', '#f472b6'] },
+  { id: 'glacier', label: '冰川星藍', dots: ['#38bdf8', '#67e8f9', '#818cf8'] }
+];
+
+const profileBentoHtml = `
+<!-- Top Profile Bento Card (Buckme 7.0 Japanese Flagship) -->
+<div class="bm-profile-bento p-4 flex items-center justify-between gap-3">
+  <div class="flex items-center gap-3 min-w-0 flex-1">
+    <button type="button" id="openThemeModalBtn" class="relative tap-scale shrink-0 group" title="點擊編輯個人檔案與頭像" aria-label="編輯個人檔案與頭像">
+      <div class="w-14 h-14 rounded-full p-[2.5px] ${isDarkSp ? 'bg-gradient-to-br from-pink-400/80 via-purple-400/70 to-cyan-300/65 shadow-[0_0_20px_rgba(244,114,182,0.32)]' : 'bg-gradient-to-br from-pink-300 via-white to-purple-300 shadow-sm'}">
+        <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center ${isDarkSp ? 'bg-[#1a112b]' : 'bg-white'}">
+          ${state.theme?.avatarDataUrl ? `<img src="${state.theme.avatarDataUrl}" alt="頭像" class="w-full h-full object-cover" />` : (state.theme?.avatarEmoji ? `<span class="text-2xl">${state.theme.avatarEmoji}</span>` : `<img src="${getMascotAvatarUrl()}" alt="${getMascotName()}" class="w-full h-full object-cover" />`)}
+        </div>
+      </div>
+      <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[9px] shadow-xs ${isDarkSp ? 'bg-[#2a1945] text-pink-200 border border-pink-300/40' : 'bg-white text-pink-500 border border-pink-200'}">✎</span>
+    </button>
+    <div class="min-w-0 flex-1 space-y-1">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="text-[17px] font-black tracking-tight truncate ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">${nickDisplay}</span>
+        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-wide shrink-0 ${isDarkSp ? 'bg-pink-500/20 text-pink-200 border border-pink-400/30' : 'bg-pink-100/90 text-pink-600 border border-pink-200/70'}">Buckme 7.0</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${isDarkSp ? 'bg-white/10 text-purple-100 border border-white/10' : 'bg-white/85 text-slate-600 border border-pink-100'}">${stInfo.streak >= 1 ? `✨ 連續記帳 ${stInfo.streak} 天` : `✨ 星願等級 Lv.${lvNum}`}</span>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="profileSyncStatusBtn" class="tap-scale inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 whitespace-nowrap transition ${isFbSignedIn ? (isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80') : (isDarkSp ? 'bg-white/10 text-slate-300 border border-white/15' : 'bg-white/85 text-slate-500 border border-pink-100')}" title="管理雲端即時同步">
+    <span class="${isFbSignedIn ? 'bm-sync-dot' : 'w-1.5 h-1.5 rounded-full bg-slate-400'}"></span>
+    <span>${isFbSignedIn ? '已同步' : '未同步'}</span>
+  </button>
+</div>`;
 
 const settingsSeg = `
-<div class="v6-seg-bar grid grid-cols-2 gap-1.5 bg-pink-50/90 p-1 rounded-2xl border border-pink-100">
-<button type="button" data-settings-subtab="space" class="py-1.5 rounded-xl text-xs font-bold transition ${subTab === 'space' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">✨ ${getMascotName()}空間</button>
-<button type="button" data-settings-subtab="system" class="py-1.5 rounded-xl text-xs font-bold transition ${subTab === 'system' ? 'bg-white text-purple-600 shadow-sm' : 'text-slate-600'}">⚙️ 系統與安全</button>
+${profileBentoHtml}
+<div class="v6-seg-bar grid grid-cols-2 gap-1.5 rounded-full p-1 ${isDarkSp ? 'bg-white/8 border border-white/12' : 'bg-pink-50/90 border border-pink-100'}">
+<button type="button" data-settings-subtab="space" class="tap-scale py-1.5 rounded-full text-xs font-extrabold transition ${subTab === 'space' ? (isDarkSp ? 'bg-gradient-to-r from-pink-500/85 to-purple-500/85 text-white shadow-sm' : 'bg-white text-pink-600 shadow-sm') : (isDarkSp ? 'text-purple-200/75 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">✨ ${getMascotName()}空間</button>
+<button type="button" data-settings-subtab="system" class="tap-scale py-1.5 rounded-full text-xs font-extrabold transition ${subTab === 'system' ? (isDarkSp ? 'bg-gradient-to-r from-pink-500/85 to-purple-500/85 text-white shadow-sm' : 'bg-white text-purple-600 shadow-sm') : (isDarkSp ? 'text-purple-200/75 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">⚙️ 系統與安全</button>
 </div>
 `;
 
@@ -6913,17 +7022,8 @@ const promiseDays = Math.max(1, stInfo.streak || activeDays || 1);
 
 container.innerHTML = `
 ${settingsSeg}
-<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
+<div class="pb-32 space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
   <div class="md:col-span-5 space-y-4 min-w-0">
-    <!-- Section Brand Row -->
-    <div class="flex items-center justify-between px-1">
-      <div class="flex items-center gap-2">
-        <span class="text-[17px] font-black tracking-tight ${isDarkSp ? 'text-white' : 'text-slate-900'}">${getMascotName()}空間</span>
-        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-widest uppercase ${isDarkSp ? 'bg-pink-500/20 text-pink-200 border border-pink-400/30' : 'bg-pink-100/90 text-pink-600 border border-pink-200/80'}">🎀 SPACE</span>
-      </div>
-      <span class="text-[10px] font-bold ${isDarkSp ? 'text-purple-200/70' : 'text-slate-400'}">${isCloudAuto ? '☁️ 雲端同步中' : '💾 本機存檔'}</span>
-    </div>
-
     <!-- Starlight Wish Passport Card -->
     <div class="bm-passport-card p-5 space-y-4">
       <div class="bm-passport-frame"></div>
@@ -6990,6 +7090,23 @@ ${settingsSeg}
         <button type="button" id="settingsPosterBtn" class="tap-scale bm-passport-pill w-full py-2 px-3 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
           <span>✨ 生成本月理財成就月報圖卡</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Buckme 7.0 Personalized Theme Swatches -->
+    <div class="bm-cooling-card p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">🎨 個性化主題氛圍色票</div>
+        <span class="text-[10px] font-bold ${isDarkSp ? 'text-purple-200/65' : 'text-slate-400'}">${(spaceTones.find(t => t.id === curSpaceTone) || spaceTones[0]).label}</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        ${spaceTones.map(st => {
+          const active = curSpaceTone === st.id;
+          return `<button type="button" data-space-tone-pick="${st.id}" class="tap-scale py-2 px-1.5 rounded-2xl border flex flex-col items-center gap-1.5 transition ${active ? (isDarkSp ? 'bg-white/12 border-pink-400/60 ring-1 ring-pink-400/40' : 'bg-pink-50/90 border-pink-300 shadow-2xs') : (isDarkSp ? 'bg-white/4 border-white/10 hover:bg-white/8' : 'bg-white/80 border-pink-100/80 hover:bg-pink-50/40')}">
+            <span class="flex items-center -space-x-1">${st.dots.map(c => `<span class="w-3.5 h-3.5 rounded-full ring-1 ${isDarkSp ? 'ring-[#160f29]' : 'ring-white'}" style="background:${c}"></span>`).join('')}</span>
+            <span class="text-[10px] font-bold whitespace-nowrap ${active ? (isDarkSp ? 'text-white' : 'text-pink-700') : (isDarkSp ? 'text-slate-300' : 'text-slate-600')}">${st.label}</span>
+          </button>`;
+        }).join('')}
       </div>
     </div>
 
@@ -7112,22 +7229,28 @@ ${settingsSeg}
 return;
 }
 
+const usdMopDisp = (state.rates?.MOP || 8.0982).toFixed(4);
+const hkdMopDisp = ((state.rates?.MOP || 8.0982) / (state.rates?.HKD || 7.8344)).toFixed(4);
+const cnyMopDisp = ((state.rates?.MOP || 8.0982) / (state.rates?.CNY || 6.6612)).toFixed(4);
+const mopCnyDisp = ((state.rates?.CNY || 6.6612) / (state.rates?.MOP || 8.0982)).toFixed(4);
+
 container.innerHTML = `
 ${settingsSeg}
 <div class="pb-36 space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
-  <!-- Left Column: 外觀與隱私 + 雲端與帳本 (Data & Currency) -->
+  <!-- Left Column: 組別 A + 組別 B -->
   <div class="md:col-span-6 space-y-5 min-w-0">
-    <!-- Section 1: 外觀與隱私 -->
+    <!-- 組別 A：外觀與隱私安全 -->
     <div class="space-y-2">
-      <div class="bm-sys-section-label">外觀與隱私</div>
+      <div class="bm-sys-section-label">外觀與隱私安全</div>
       <div class="bm-sys-card overflow-hidden">
-        <div class="px-4 py-3.5 space-y-3">
+        <!-- Row A1: 外觀模式 -->
+        <div class="px-4 py-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
               <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="moon-star" class="w-4 h-4"></i></span>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">外觀模式</div>
-                <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${state.theme?.autoNightMode ? `${String(state.theme?.nightStartHour ?? 19).padStart(2, '0')}:00 – ${String(state.theme?.nightEndHour ?? 7).padStart(2, '0')}:00 自動星月夜間` : (state.theme?.darkMode ? '星月夜間模式' : '櫻花日間模式')}</div>
+                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">外觀模式</div>
+                <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${state.theme?.autoNightMode ? `自動夜間 ${String(state.theme?.nightStartHour ?? 19).padStart(2, '0')}:00–${String(state.theme?.nightEndHour ?? 7).padStart(2, '0')}:00` : (state.theme?.darkMode ? '星月夜間模式' : '櫻花日間模式')}</div>
               </div>
             </div>
             <div class="inline-flex items-center rounded-full p-0.5 shrink-0 ${isDarkSp ? 'bg-white/10 border border-white/15' : 'bg-pink-50/90 border border-pink-100'}">
@@ -7138,34 +7261,31 @@ ${settingsSeg}
               ].map(([mode, label, active]) => `<button type="button" data-appearance-mode="${mode}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition whitespace-nowrap ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : (isDarkSp ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">${label}</button>`).join('')}
             </div>
           </div>
-
           ${state.theme?.autoNightMode ? `
-          <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <div class="flex items-center justify-between gap-1 rounded-2xl px-2.5 py-2 ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-pink-50/55 border border-pink-100'}">
-              <span class="text-[10px] font-semibold shrink-0 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">夜間開始</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-night-start-delta="-1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">−</button>
-                <span class="text-[11px] font-extrabold tabular-nums w-9 text-center ${isDarkSp ? 'text-white' : 'text-slate-800'}">${String(state.theme?.nightStartHour ?? 19).padStart(2,'0')}:00</span>
-                <button type="button" data-night-start-delta="1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">+</button>
-              </div>
+          <div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-1.5 text-[10px] ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-pink-50/55 border border-pink-100'}">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">夜</span>
+              <button type="button" data-night-start-delta="-1" class="tap-scale w-5 h-5 rounded-full font-bold flex items-center justify-center leading-none ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white border border-pink-200 text-slate-600'}">−</button>
+              <span class="font-extrabold tabular-nums ${isDarkSp ? 'text-white' : 'text-slate-800'}">${String(state.theme?.nightStartHour ?? 19).padStart(2,'0')}:00</span>
+              <button type="button" data-night-start-delta="1" class="tap-scale w-5 h-5 rounded-full font-bold flex items-center justify-center leading-none ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white border border-pink-200 text-slate-600'}">+</button>
             </div>
-            <div class="flex items-center justify-between gap-1 rounded-2xl px-2.5 py-2 ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-pink-50/55 border border-pink-100'}">
-              <span class="text-[10px] font-semibold shrink-0 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">日間恢復</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-night-end-delta="-1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">−</button>
-                <span class="text-[11px] font-extrabold tabular-nums w-9 text-center ${isDarkSp ? 'text-white' : 'text-slate-800'}">${String(state.theme?.nightEndHour ?? 7).padStart(2,'0')}:00</span>
-                <button type="button" data-night-end-delta="1" class="tap-scale w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center leading-none transition ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white/90 hover:bg-pink-50 border border-pink-200/80 text-slate-600'}">+</button>
-              </div>
+            <span class="opacity-30">·</span>
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">日</span>
+              <button type="button" data-night-end-delta="-1" class="tap-scale w-5 h-5 rounded-full font-bold flex items-center justify-center leading-none ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white border border-pink-200 text-slate-600'}">−</button>
+              <span class="font-extrabold tabular-nums ${isDarkSp ? 'text-white' : 'text-slate-800'}">${String(state.theme?.nightEndHour ?? 7).padStart(2,'0')}:00</span>
+              <button type="button" data-night-end-delta="1" class="tap-scale w-5 h-5 rounded-full font-bold flex items-center justify-center leading-none ${isDarkSp ? 'bg-white/10 hover:bg-white/20 text-white border border-white/15' : 'bg-white border border-pink-200 text-slate-600'}">+</button>
             </div>
           </div>` : ''}
         </div>
 
-        <div class="bm-sys-divider border-t px-4 py-3.5 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
+        <!-- Row A2: 隱私金額遮罩 -->
+        <div class="bm-sys-divider border-t px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="eye-off" class="w-4 h-4"></i></span>
-            <div>
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">隱私金額遮罩</div>
-              <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">外出開啟 App 時自動隱藏所有餘額</div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">隱私金額遮罩</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">外出開啟 App 時自動隱藏所有餘額</div>
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer shrink-0">
@@ -7173,195 +7293,214 @@ ${settingsSeg}
             <div class="w-10 h-5 rounded-full peer after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 ${isDarkSp ? 'bg-white/15 peer-checked:bg-pink-400' : 'bg-pink-100 peer-checked:bg-pink-400'}"></div>
           </label>
         </div>
+
+        <!-- Row A3: 生物辨識 / 密碼鎖定 -->
+        <button type="button" id="openSecurityModalBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-indigo-300' : 'text-indigo-600'}"><i data-lucide="fingerprint" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">生物辨識 / 密碼鎖定</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${lockOn ? '已保護 · 指紋／臉部與 4 位 PIN 碼' : '未開啟 · 保護個人帳本隱私'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${lockOn ? (isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700') : (isDarkSp ? 'bg-white/10 text-slate-400' : 'bg-slate-100 text-slate-500')}">${lockOn ? '已啟用' : '未開啟'}</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+          </div>
+        </button>
       </div>
     </div>
 
-    <!-- Section 2: 雲端與帳本 (Local Backup & Currency) -->
-    <div class="space-y-2.5">
-      <div class="bm-sys-section-label">雲端與帳本</div>
-      <div class="bm-sys-card p-4 space-y-2.5 ${needReminder ? (isDarkSp ? 'border-amber-400/35' : 'border-amber-200/90') : ''}">
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">本機資料安全與帳本管理</div>
-            <div class="text-[10px] mt-0.5 ${needReminder ? (isDarkSp ? 'text-amber-300 font-semibold' : 'text-amber-700 font-semibold') : (isDarkSp ? 'text-slate-400' : 'text-slate-500')}">${backupStatusLine}</div>
+    <!-- 組別 B：澳門帳務與智慧規則 -->
+    <div class="space-y-2">
+      <div class="bm-sys-section-label">澳門帳務與智慧規則</div>
+      <div class="bm-sys-card overflow-hidden">
+        <!-- Row B1: 幣別與澳門即時匯率 -->
+        <details class="group">
+          <summary class="bm-oneui-row list-none cursor-pointer px-4 py-3.5 flex items-center justify-between gap-2 ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-rose-300' : 'text-rose-500'}"><i data-lucide="globe" class="w-4 h-4"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">幣別與澳門即時匯率</div>
+                <div class="text-[10px] tabular-nums truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${currFlag} · 1 USD = ${usdMopDisp} MOP${state.rateMeta?.isLive ? ' · 即時' : ''}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="quickRefreshRatesPill" class="tap-scale px-2 py-1 rounded-full text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap ${isDarkSp ? 'bg-white/10 hover:bg-white/18 text-pink-200 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-100'}" title="立即刷新澳門幣即時匯率">
+                <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i><span>刷新</span>
+              </button>
+              <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+            </div>
+          </summary>
+          <div class="px-4 pb-4 pt-1 space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('defaultCurrency')}</span>
+                <button type="button" id="refreshRatesBtn" class="text-[11px] font-bold flex items-center gap-1 hover:underline ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>更新匯率</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${currOpts.map(([code, label]) => {
+                  const active = state.baseCurrency === code;
+                  return `<button type="button" data-currency="${code}" class="currency-btn tap-scale py-2 px-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-sm' : (isDarkSp ? 'bg-white/10 text-slate-300 hover:text-white border border-white/10' : 'bg-pink-50/70 text-slate-600 hover:text-slate-900')}">${label}</button>`;
+                }).join('')}
+              </div>
+              <div class="text-[10px] mt-1.5 tabular-nums space-y-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">
+                <div>1 USD = ${usdMopDisp} MOP · 1 HKD = ${hkdMopDisp} MOP · 1 CNY = ${cnyMopDisp} MOP</div>
+                <div>1 MOP ≈ ${mopCnyDisp} CNY${state.rateMeta?.updatedAt ? ` · 更新於 ${state.rateMeta.updatedAt}` : ''}</div>
+              </div>
+            </div>
+            <label class="flex items-center justify-between rounded-2xl px-3.5 py-2.5 cursor-pointer ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-[#fff5fa] border border-pink-100'}">
+              <div>
+                <div class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-800'}">澳門商戶港幣 1:1 模式</div>
+                <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">HKD 與 MOP 按 1:1 等值換算</div>
+              </div>
+              <input id="hkdParityToggle" type="checkbox" ${state.hkdParityMode ? 'checked' : ''} class="w-4 h-4 accent-pink-400" />
+            </label>
+          </div>
+        </details>
+
+        <!-- Row B2: 自訂收支分類 -->
+        <button type="button" id="openCategoriesModalBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"><i data-lucide="tags" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">自訂收支分類</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">共 ${getExpenseCategoryObjs().length + getIncomeCategoryObjs().length} 個支出與收入分類項目</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+        </button>
+
+        <!-- Row B3: 商戶自動分類記憶 -->
+        <button type="button" id="openMerchantRulesModalBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-fuchsia-300' : 'text-fuchsia-600'}"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">商戶自動分類記憶</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${ruleCount > 0 ? `已記憶 ${ruleCount} 條商戶分類規則 · 點擊管理` : '記帳修改分類時自動學習並套用'}</div>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="openDataModalBtn" class="tap-scale px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}">管理帳本</button>
-            <button type="button" id="quickJsonBackupBtn" class="bm-primary-pill tap-scale px-3.5 py-1.5 rounded-full text-white text-[11px] font-bold whitespace-nowrap transition">一鍵備份</button>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums ${isDarkSp ? 'bg-white/10 text-fuchsia-200' : 'bg-fuchsia-50 text-fuchsia-600'}">${ruleCount} 條</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
           </div>
-        </div>
-      </div>
+        </button>
 
-      <details class="group bm-sys-card overflow-hidden">
-        <summary class="list-none cursor-pointer px-4 py-3.5 flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+        <!-- Row B4: 多帳本管理 -->
+        <button type="button" id="openDataModalBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-rose-300' : 'text-rose-500'}"><i data-lucide="globe" class="w-4 h-4"></i></span>
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-sky-300' : 'text-sky-600'}"><i data-lucide="layers" class="w-4 h-4"></i></span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">幣別與澳門匯率偏好</div>
-              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${currFlag} · ${state.hkdParityMode ? '澳門港幣 1:1 開啟' : '即時市場匯率'}</div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">多帳本管理</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">匯入還原、重置示範帳本或歸零清空</div>
             </div>
           </div>
-          <span class="text-[10px] font-bold group-open:hidden shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">調整</span>
-          <span class="text-[10px] font-bold hidden group-open:inline shrink-0 ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">收合</span>
-        </summary>
-        <div class="px-4 pb-4 pt-1 space-y-3">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('defaultCurrency')}</span>
-              <button type="button" id="refreshRatesBtn" class="text-[11px] font-bold flex items-center gap-1 hover:underline ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">
-                <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>更新匯率</span>
-              </button>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5">
-              ${currOpts.map(([code, label]) => {
-                const active = state.baseCurrency === code;
-                return `<button type="button" data-currency="${code}" class="currency-btn tap-scale py-2 px-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-sm' : (isDarkSp ? 'bg-white/10 text-slate-300 hover:text-white border border-white/10' : 'bg-pink-50/70 text-slate-600 hover:text-slate-900')}">${label}</button>`;
-              }).join('')}
-            </div>
-            <div class="text-[10px] mt-1.5 tabular-nums space-y-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">
-              <div>1 USD = ${(state.rates?.MOP || 8.0982).toFixed(4)} MOP · 1 HKD = ${((state.rates?.MOP || 8.0982) / (state.rates?.HKD || 7.8344)).toFixed(4)} MOP · 1 CNY = ${((state.rates?.MOP || 8.0982) / (state.rates?.CNY || 6.6612)).toFixed(4)} MOP</div>
-              <div>1 MOP ≈ ${((state.rates?.CNY || 6.6612) / (state.rates?.MOP || 8.0982)).toFixed(4)} CNY${state.rateMeta?.updatedAt ? ` · 更新於 ${state.rateMeta.updatedAt}` : ''}</div>
-            </div>
-          </div>
-          <label class="flex items-center justify-between rounded-2xl px-3.5 py-2.5 cursor-pointer ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-[#fff5fa] border border-pink-100'}">
-            <div>
-              <div class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-800'}">澳門商戶港幣 1:1 模式</div>
-              <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">HKD 與 MOP 按 1:1 等值換算</div>
-            </div>
-            <input id="hkdParityToggle" type="checkbox" ${state.hkdParityMode ? 'checked' : ''} class="w-4 h-4 accent-pink-400" />
-          </label>
-        </div>
-      </details>
+          <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Right Column: 2x2 功能磚 + 系統維護 -->
+  <!-- Right Column: 組別 C：雲端同步與系統維護 -->
   <div class="md:col-span-6 space-y-5 min-w-0">
-    <!-- 2x2 De-noised Feature Tiles -->
     <div class="space-y-2">
-      <div class="bm-sys-section-label">核心功能設定</div>
-      <div class="grid grid-cols-2 gap-3">
-        <button type="button" id="openThemeModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
-          <div class="flex items-center justify-between w-full">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="palette" class="w-4 h-4"></i></span>
-            <div class="flex items-center gap-1">${curAccentInfo.dots.map(c => `<span class="w-2 h-2 rounded-full opacity-85" style="background:${c}"></span>`).join('')}</div>
+      <div class="bm-sys-section-label">雲端同步與系統維護</div>
+      <div class="bm-sys-card overflow-hidden">
+        <!-- Row C1: Google 帳號跨平台同步狀態 -->
+        <button type="button" id="openCloudModalBtn" class="bm-oneui-row w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-emerald-300' : 'text-emerald-600'}"><i data-lucide="cloud" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">Google 帳號跨平台同步</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${isFbSignedIn ? 'Firebase 即時雙向同步中' : '登入 Google 帳號開啟雲端即時同步'}</div>
+            </div>
           </div>
-          <div>
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">個人檔案與偏好</div>
-            <div class="text-[10px] mt-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">暱稱・頭像・結算日・AI 語氣</div>
-          </div>
-        </button>
-
-        <button type="button" id="openCloudModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
-          <div class="flex items-center justify-between w-full gap-1">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-emerald-300' : 'text-emerald-600'}"><i data-lucide="cloud" class="w-4 h-4"></i></span>
+          <div class="flex items-center gap-1.5 shrink-0">
             ${isCloudAuto
-              ? `<span class="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'}"><span class="bm-sync-dot"></span><span>${isFbSignedIn ? '即時同步' : '自動同步'}</span></span>`
-              : `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${isDarkSp ? 'bg-white/10 text-slate-400 border border-white/10' : 'bg-slate-100 text-slate-500'}">未綁定</span>`}
-          </div>
-          <div>
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('setCloudTitle')}</div>
-            <div class="text-[10px] mt-0.5 truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${isFbSignedIn ? 'Google 帳號即時同步中' : 'Google 即時同步與 AI 中轉'}</div>
+              ? `<span class="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'}"><span class="bm-sync-dot"></span><span>已同步</span></span>`
+              : `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap ${isDarkSp ? 'bg-white/10 text-slate-400' : 'bg-slate-100 text-slate-500'}">未綁定</span>`}
+            <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
           </div>
         </button>
 
-        <button type="button" id="openSecurityModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
-          <div class="flex items-center justify-between w-full">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="scan-face" class="w-4 h-4"></i></span>
+        <!-- Row C2: 本機 JSON 一鍵備份與還原 -->
+        <div class="bm-sys-divider border-t px-4 py-3.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-teal-300' : 'text-teal-600'}"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">本機 JSON 備份與還原</div>
+              <div class="text-[10px] truncate ${needReminder ? (isDarkSp ? 'text-amber-300 font-semibold' : 'text-amber-700 font-semibold') : (isDarkSp ? 'text-slate-400' : 'text-slate-500')}">${backupStatusLine}</div>
+            </div>
           </div>
-          <div>
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('setSecTitle')}</div>
-            <div class="text-[10px] mt-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${lockOn ? '已保護 · 4 位 PIN 密碼鎖' : '未開啟 · 隱私密碼鎖'}</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="quickRestoreDataBtn" class="tap-scale px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}">還原</button>
+            <button type="button" id="quickJsonBackupBtn" class="bm-primary-pill tap-scale px-3 py-1.5 rounded-full text-white text-[10px] font-bold whitespace-nowrap transition">一鍵備份</button>
           </div>
-        </button>
+        </div>
 
-        <button type="button" id="openCategoriesModalBtn" class="bm-sys-card tap-scale text-left p-4 flex flex-col justify-between gap-3 transition">
-          <div class="flex items-center justify-between w-full">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"><i data-lucide="tags" class="w-4 h-4"></i></span>
+        <!-- Row C3: 雲端 AI 中轉設定（預設收合） -->
+        <details class="group bm-sys-divider border-t">
+          <summary class="bm-oneui-row list-none cursor-pointer px-4 py-3.5 flex items-center justify-between gap-2 ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="cpu" class="w-4 h-4"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">雲端 AI 中轉設定</div>
+                <div class="text-[10px] truncate ${isDarkSp ? 'text-emerald-300/85' : 'text-emerald-700/90'}">已啟用專屬中轉 · 支援免 Key 報價與背景記帳</div>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+          </summary>
+          <div class="bm-sys-divider border-t divide-y ${isDarkSp ? 'divide-white/8 bg-white/[0.02]' : 'divide-pink-50/90 bg-pink-50/25'}">
+            <button type="button" id="openGeminiModalBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/50'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 ${isDarkSp ? 'text-fuchsia-300' : 'text-fuchsia-600'}"></i>
+                <span class="text-[11px] font-bold truncate ${isDarkSp ? 'text-white' : 'text-slate-800'}">專屬雲端中轉網址與 Gemini 設定</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700'}">已啟用</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
+              </div>
+            </button>
+            <button type="button" id="copyShortcutUrlBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/50'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0 ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"></i>
+                <span class="text-[11px] font-bold truncate ${isDarkSp ? 'text-white' : 'text-slate-800'}">複製捷徑／背景自動入帳連結</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-amber-200 border border-white/15' : 'bg-amber-50 text-amber-700 border border-amber-100'}">複製</span>
+            </button>
           </div>
-          <div>
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">自訂收支分類</div>
-            <div class="text-[10px] mt-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">共 ${getExpenseCategoryObjs().length + getIncomeCategoryObjs().length} 個分類項目</div>
+        </details>
+
+        ${canShowAndroidInstallBtn() ? `
+        <!-- Row C4 (Conditional): 安裝至三星桌面 -->
+        <button type="button" id="installAndroidPwaBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-emerald-300' : 'text-emerald-600'}"><i data-lucide="smartphone" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">📲 安裝至三星桌面</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">獨立全螢幕 App 體驗・無瀏覽器網址列</div>
+            </div>
           </div>
+          <span class="bm-primary-pill text-[10px] px-2.5 py-1 rounded-full font-bold text-white shrink-0">一鍵安裝</span>
+        </button>` : ''}
+
+        <!-- Row C5: 檢查／強制更新版本 -->
+        <button type="button" id="forceUpdateVersionBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">檢查／強制更新版本</div>
+                <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${isDarkSp ? 'bg-pink-500/20 text-pink-200 border border-pink-400/25' : 'bg-pink-50 text-pink-600 border border-pink-100'}">Buckme 7.0</span>
+              </div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">清除快取並帶時間參數重整（保留帳本資料）</div>
+            </div>
+          </div>
+          <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-pink-200 border border-white/15' : 'bg-pink-50 text-pink-600 border border-pink-100'}">立即更新</span>
         </button>
       </div>
-    </div>
-
-    <!-- Section 3: 系統維護 -->
-    <div class="space-y-2.5">
-      <div class="bm-sys-section-label">系統維護</div>
-      <details class="group bm-sys-card overflow-hidden">
-        <summary class="list-none cursor-pointer px-4 py-3.5 flex items-center justify-between transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
-          <div class="flex items-center gap-3">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="key-round" class="w-4 h-4"></i></span>
-            <div>
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">進階與 API 連線金鑰</div>
-              <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">Gemini AI 與 Finnhub 即時報價（選填）</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-bold group-open:hidden ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">展開</span>
-          <span class="text-[10px] font-bold hidden group-open:inline ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">收合</span>
-        </summary>
-        <div class="bm-sys-divider border-t pb-1 divide-y ${isDarkSp ? 'divide-white/10' : 'divide-pink-50/80'}">
-          <button type="button" id="openGeminiModalBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
-            <div class="flex items-center gap-3">
-              <span class="bm-sys-icon w-8 h-8 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-fuchsia-300' : 'text-fuchsia-600'}"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
-              <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">Gemini AI 顧問與收據辨識</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${hasGemini ? (isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700') : (isDarkSp ? 'bg-white/10 text-slate-400' : 'bg-pink-50 text-pink-500')}">${hasGemini ? '已連接' : '未綁定'}</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
-            </div>
-          </button>
-          <button type="button" id="openFinnhubModalBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
-            <div class="flex items-center gap-3">
-              <span class="bm-sys-icon w-8 h-8 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-sky-300' : 'text-sky-600'}"><i data-lucide="candlestick-chart" class="w-4 h-4"></i></span>
-              <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">Finnhub 即時美股報價</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${hasFinnhub ? (isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700') : (isDarkSp ? 'bg-white/10 text-slate-400' : 'bg-pink-50 text-pink-500')}">${hasFinnhub ? '已連接' : '未綁定'}</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
-            </div>
-          </button>
-        </div>
-      </details>
-
-      <button type="button" id="copyShortcutUrlBtn" class="bm-sys-card tap-scale w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"><i data-lucide="zap" class="w-4 h-4"></i></span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">複製 iOS 捷徑自動入帳連結</div>
-            <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">支援 Apple Pay 敲背秒記與背景入帳參數</div>
-          </div>
-        </div>
-        <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-amber-200 border border-white/15' : 'bg-amber-50 text-amber-700 border border-amber-100'}">複製連結</span>
-      </button>
-
-      ${canShowAndroidInstallBtn() ? `
-      <button type="button" id="installAndroidPwaBtn" class="bm-sys-card tap-scale w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-emerald-300' : 'text-emerald-600'}"><i data-lucide="smartphone" class="w-4 h-4"></i></span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">📲 安裝至三星桌面</div>
-            <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">獨立全螢幕 App 體驗・無瀏覽器網址列</div>
-          </div>
-        </div>
-        <span class="bm-primary-pill text-[10px] px-2.5 py-1 rounded-full font-bold text-white shrink-0">一鍵安裝</span>
-      </button>` : ''}
-
-      <button type="button" id="forceUpdateVersionBtn" class="bm-sys-card tap-scale w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-pink-300' : 'text-pink-600'}"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-slate-900'}">檢查／強制更新版本</div>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${isDarkSp ? 'bg-pink-500/20 text-pink-200 border border-pink-400/25' : 'bg-pink-50 text-pink-600 border border-pink-100'}">Buckme 7.0</span>
-            </div>
-            <div class="text-[10px] ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">清除快取並帶時間參數重整（保留帳本資料）</div>
-          </div>
-        </div>
-        <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-pink-200 border border-white/15' : 'bg-pink-50 text-pink-600 border border-pink-100'}">立即更新</span>
-      </button>
     </div>
   </div>
 </div>
@@ -7379,6 +7518,7 @@ if (phoneEl && state.theme) {
 const isDarkNow = !!state.theme.darkMode;
 phoneEl.classList.toggle('phone-dark', isDarkNow);
 document.body.classList.toggle('dark-mode', isDarkNow);
+document.documentElement.setAttribute('data-space-tone', state.theme.spaceTone || 'sakura');
 const statusBg = isDarkNow ? '#0e0b1a' : '#fdf2f8';
 const metaTheme = document.getElementById('dynamicThemeColor');
 if (metaTheme) metaTheme.setAttribute('content', statusBg);
@@ -7976,7 +8116,7 @@ catBudgetModal.classList.add('hidden');
 showToast(`已更新「${editingCatBudgetName}」預算為 MOP$ ${val}`);
 renderApp();
 });
-['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'paydayModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
+['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'paydayModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
 const el = document.getElementById(mid);
 if (el) {
 el.addEventListener('click', ev => {
@@ -8856,6 +8996,37 @@ refreshRatesBtn.addEventListener('click', () => {
 window.fetchLiveRates && window.fetchLiveRates(true);
 });
 }
+const quickRefreshRatesPill = document.getElementById('quickRefreshRatesPill');
+if (quickRefreshRatesPill) {
+quickRefreshRatesPill.addEventListener('click', (e) => {
+e.preventDefault();
+e.stopPropagation();
+window.fetchLiveRates && window.fetchLiveRates(true);
+});
+}
+const profileSyncStatusBtn = document.getElementById('profileSyncStatusBtn');
+if (profileSyncStatusBtn) {
+profileSyncStatusBtn.addEventListener('click', () => window.openCloudModalFromTab && window.openCloudModalFromTab());
+}
+const quickRestoreDataBtn = document.getElementById('quickRestoreDataBtn');
+if (quickRestoreDataBtn) {
+quickRestoreDataBtn.addEventListener('click', () => window.openDataModalFromTab && window.openDataModalFromTab());
+}
+const openMerchantRulesBtn = document.getElementById('openMerchantRulesModalBtn');
+if (openMerchantRulesBtn) {
+openMerchantRulesBtn.addEventListener('click', () => window.openMerchantRulesModal && window.openMerchantRulesModal());
+}
+document.querySelectorAll('[data-space-tone-pick]').forEach(btn => {
+btn.addEventListener('click', () => {
+const tone = btn.dataset.spaceTonePick || 'sakura';
+state.theme = state.theme || {};
+state.theme.spaceTone = tone;
+triggerHaptic(12);
+const names = { sakura: '櫻花珠光', lavender: '星月薰衣草', peach: '蜜桃奶霜', glacier: '冰川星藍' };
+showToast(`🎨 已切換氛圍色票：${names[tone] || '櫻花珠光'}`);
+renderApp();
+});
+});
 const hkdParityToggle = document.getElementById('hkdParityToggle');
 if (hkdParityToggle) {
 hkdParityToggle.addEventListener('change', e => {
@@ -11201,7 +11372,7 @@ const stTxt = document.getElementById('faceIdStatusText');
 const pill = document.getElementById('faceIdStatePill');
 const rmBtn = document.getElementById('removeFaceIdBtn');
 const setupBtn = document.getElementById('setupFaceIdBtn');
-if (stTxt) stTxt.textContent = bound ? '已綁定本機 Face ID / 生物辨識，解鎖更快速' : '尚未綁定本機生物辨識（需於 HTTPS / iPhone Safari 啟用）';
+if (stTxt) stTxt.textContent = bound ? '已綁定本機指紋／臉部生物辨識，解鎖更快速' : '尚未綁定本機生物辨識（需於 HTTPS 網頁或獨立 App 啟用）';
 if (pill) {
 pill.textContent = bound ? '已綁定' : '未綁定';
 pill.className = bound
@@ -11209,12 +11380,12 @@ pill.className = bound
   : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-500 border border-purple-100 shrink-0 whitespace-nowrap';
 }
 if (rmBtn) rmBtn.classList.toggle('hidden', !bound);
-if (setupBtn) setupBtn.innerHTML = `<i data-lucide="scan-face" class="w-3.5 h-3.5"></i><span>${bound ? '重新綁定 Face ID' : '綁定 / 啟用 Face ID'}</span>`;
+if (setupBtn) setupBtn.innerHTML = `<i data-lucide="fingerprint" class="w-3.5 h-3.5"></i><span>${bound ? '重新綁定生物辨識' : '綁定 / 啟用生物辨識'}</span>`;
 if (window.lucide) window.lucide.createIcons();
 }
 async function verifyFaceIdUnlock() {
 if (!state.security || !state.security.webauthnCredId || !window.PublicKeyCredential || !navigator.credentials) {
-showToast('此裝置或預覽環境不支援 Face ID，請使用 PIN 碼解鎖');
+showToast('此裝置或環境不支援生物辨識，請使用 PIN 碼解鎖');
 return;
 }
 try {
@@ -11230,10 +11401,10 @@ timeout: 60000
 });
 if (assertion) {
 lockScreen.classList.add('hidden');
-showToast('🔓 Face ID 驗證成功');
+showToast('🔓 生物辨識驗證成功');
 }
 } catch (err) {
-showToast('Face ID 未完成驗證，可改用 4 位數 PIN 碼解鎖');
+showToast('生物辨識未完成驗證，可改用 4 位數 PIN 碼解鎖');
 }
 }
 function showLockScreen() {
@@ -11257,7 +11428,7 @@ securityModal.classList.add('hidden');
 });
 document.getElementById('setupFaceIdBtn')?.addEventListener('click', async () => {
 if (!window.PublicKeyCredential || !navigator.credentials) {
-showToast('請在 HTTPS 網頁（GitHub Pages）或 iPhone Safari 主畫面開啟以啟用 Face ID');
+showToast('請在 HTTPS 網頁或已安裝的獨立 App 中開啟以啟用生物辨識');
 return;
 }
 try {
@@ -11278,19 +11449,111 @@ const b64Id = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
 state.security = { ...(state.security || {}), webauthnCredId: b64Id };
 saveStateToStorage();
 refreshFaceIdUi();
-showToast('✅ Face ID 已綁定成功！請同時保留 4 位數備用 PIN 碼');
+showToast('✅ 生物辨識已綁定成功！請同時保留 4 位數備用 PIN 碼');
 renderApp();
 }
 } catch (err) {
-showToast('無法於目前預覽視窗啟用 Face ID，部署至 GitHub Pages 或 iPhone 主畫面即可使用');
+showToast('無法於目前視窗啟用生物辨識，部署至 HTTPS 或桌面 App 即可使用');
 }
 });
 document.getElementById('removeFaceIdBtn')?.addEventListener('click', () => {
 state.security = { ...(state.security || {}), webauthnCredId: '' };
 saveStateToStorage();
 refreshFaceIdUi();
-showToast('已解除 Face ID 綁定');
+showToast('已解除生物辨識綁定');
 renderApp();
+});
+const renderMerchantRulesList = () => {
+const listEl = document.getElementById('merchantRulesList');
+const footEl = document.getElementById('merchantRulesCountFoot');
+const catSel = document.getElementById('newMerchantCatSelect');
+if (catSel) {
+const allCats = [...getExpenseCategoryObjs().map(c => c.name), ...getIncomeCategoryObjs().map(c => c.name)];
+const curVal = catSel.value;
+catSel.innerHTML = allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+if (curVal && allCats.includes(curVal)) catSel.value = curVal;
+}
+const rules = (state.merchantCatRules && typeof state.merchantCatRules === 'object') ? state.merchantCatRules : {};
+const entries = Object.entries(rules);
+if (footEl) footEl.textContent = `共 ${entries.length} 條記憶規則`;
+if (!listEl) return;
+if (!entries.length) {
+listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">尚未建立商戶自動分類記憶<br/><span class="text-[10px]">記帳時修改分類會自動記住，或直接於上方新增 ✨</span></div>';
+return;
+}
+listEl.innerHTML = entries.map(([k, cat]) => `
+<div class="py-2.5 flex items-center justify-between gap-2">
+<div class="min-w-0 flex items-center gap-2">
+<span class="text-xs font-extrabold text-slate-900 truncate">${k}</span>
+<span class="text-[10px] text-slate-400 shrink-0">→</span>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-50 text-pink-600 border border-pink-100 shrink-0">${cat}</span>
+</div>
+<button type="button" data-del-merchant-rule="${k.replace(/"/g, '&quot;')}" class="tap-scale p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition shrink-0" title="刪除此記憶規則">
+<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+`).join('');
+listEl.querySelectorAll('[data-del-merchant-rule]').forEach(btn => {
+btn.addEventListener('click', () => {
+const rk = btn.dataset.delMerchantRule;
+if (!rk || !state.merchantCatRules) return;
+const prevCat = state.merchantCatRules[rk];
+delete state.merchantCatRules[rk];
+saveStateToStorage();
+renderMerchantRulesList();
+renderApp();
+showToast(`已移除「${rk}」分類記憶`, () => {
+state.merchantCatRules = state.merchantCatRules || {};
+state.merchantCatRules[rk] = prevCat;
+saveStateToStorage();
+renderMerchantRulesList();
+renderApp();
+showToast('✨ 已復原商戶記憶規則');
+});
+});
+});
+if (window.lucide) window.lucide.createIcons();
+};
+window.openMerchantRulesModal = () => {
+renderMerchantRulesList();
+document.getElementById('merchantRulesModal')?.classList.remove('hidden');
+if (window.lucide) window.lucide.createIcons();
+};
+document.getElementById('closeMerchantRulesModalBtn')?.addEventListener('click', () => {
+document.getElementById('merchantRulesModal')?.classList.add('hidden');
+});
+document.getElementById('addMerchantRuleForm')?.addEventListener('submit', e => {
+e.preventDefault();
+const inp = document.getElementById('newMerchantKeyInput');
+const sel = document.getElementById('newMerchantCatSelect');
+const rawKey = String(inp?.value || '').trim();
+const cat = String(sel?.value || '').trim();
+if (!rawKey || !cat) return;
+rememberMerchantCategory(rawKey, cat);
+if (inp) inp.value = '';
+saveStateToStorage();
+renderMerchantRulesList();
+renderApp();
+triggerHaptic(12);
+showToast(`✨ 已新增規則：「${rawKey}」→ ${cat}`);
+});
+document.getElementById('clearAllMerchantRulesBtn')?.addEventListener('click', () => {
+const prev = { ...(state.merchantCatRules || {}) };
+if (!Object.keys(prev).length) {
+showToast('目前沒有可清除的商戶記憶規則');
+return;
+}
+state.merchantCatRules = {};
+saveStateToStorage();
+renderMerchantRulesList();
+renderApp();
+showToast('已清除所有商戶自動分類記憶', () => {
+state.merchantCatRules = prev;
+saveStateToStorage();
+renderMerchantRulesList();
+renderApp();
+showToast('✨ 已復原全部商戶記憶規則');
+});
 });
 document.getElementById('unlockFaceIdBtn')?.addEventListener('click', verifyFaceIdUnlock);
 document.getElementById('pinSetupForm').addEventListener('submit', e => {
@@ -11756,7 +12019,7 @@ if (state.security && state.security.lockEnabled && /^[0-9]{4}$/.test(state.secu
 showLockScreen();
 }
 document.addEventListener('keydown', e => {
-const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','paydayModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
+const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','paydayModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
 if (e.key === 'Escape') {
 allModals.forEach(id => document.getElementById(id)?.classList.add('hidden'));
 return;
