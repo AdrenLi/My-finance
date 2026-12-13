@@ -2786,6 +2786,151 @@ body.dark-mode .hero-mascot-popover,
 </div>
 </div>
 </div>
+<div id="payrollRulesModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
+<div class="bm-sheet-panel w-full md:max-w-lg rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5 max-h-[90dvh] flex flex-col">
+<div class="bm-sheet-handle shrink-0"></div>
+<div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-lg leading-none">🇲🇴</span>
+<div class="min-w-0">
+<h3 class="text-base font-bold text-slate-900 truncate">澳門薪資與 3 階段收支規則</h3>
+<p class="text-[10px] text-slate-400">帳本月曆、一鍵入帳與 48 歲退休藍圖共用此規則</p>
+</div>
+</div>
+<button id="closePayrollRulesModalBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-500 shrink-0">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<form id="payrollRulesForm" class="flex-1 overflow-y-auto no-scrollbar space-y-3.5 pr-0.5">
+<div class="rounded-2xl bg-pink-50/60 border border-pink-100 p-3 space-y-2.5">
+<div class="text-xs font-extrabold text-slate-800">💼 底薪、加薪與強制扣除（MOP）</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prBase2026">2026 基準底薪</label>
+<input id="prBase2026" type="number" step="100" min="0" class="w-full px-3 py-1.5 rounded-xl border border-pink-200/80 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prAnnualRaise">每年 4 月自動加薪</label>
+<input id="prAnnualRaise" type="number" step="50" min="0" class="w-full px-3 py-1.5 rounded-xl border border-pink-200/80 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prFssFixed">澳門社保固定扣款</label>
+<input id="prFssFixed" type="number" step="1" min="0" class="w-full px-3 py-1.5 rounded-xl border border-pink-200/80 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prCpfEmpPct">央積金僱員供款 (%)</label>
+<input id="prCpfEmpPct" type="number" step="0.5" min="0" max="20" class="w-full px-3 py-1.5 rounded-xl border border-pink-200/80 bg-white text-xs font-bold tabular-nums" />
+</div>
+</div>
+</div>
+
+<div class="rounded-2xl bg-purple-50/70 border border-purple-100 p-3 space-y-2.5">
+<div class="text-xs font-extrabold text-slate-800">📋 3 階段固定與分期支出（MOP）</div>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpFamPre">家用（2027-05 前）</label>
+<input id="prExpFamPre" type="number" step="50" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpFamPost">家用（2027-06 起）</label>
+<input id="prExpFamPost" type="number" step="50" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpFoodPost">伙食（2027-06 起）</label>
+<input id="prExpFoodPost" type="number" step="50" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpTelecom">通訊月費</label>
+<input id="prExpTelecom" type="number" step="1" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpCardDebt">卡債分期（至 27-05）</label>
+<input id="prExpCardDebt" type="number" step="50" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div>
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpCousinDebt">表哥欠款（至 27-05）</label>
+<input id="prExpCousinDebt" type="number" step="100" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+<div class="col-span-2">
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prExpPhoneInst">手機分期（僅 2027-01～2027-03）</label>
+<input id="prExpPhoneInst" type="number" step="100" min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-purple-200/70 bg-white text-xs font-bold tabular-nums" />
+</div>
+</div>
+</div>
+
+<div class="rounded-2xl bg-emerald-50/50 border border-emerald-200 p-3 space-y-2.5">
+<div class="text-xs font-extrabold text-slate-800">🎁 三項年度額外收入（開關與預設金額）</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between gap-2">
+<label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+<input id="prCnyEnabled" type="checkbox" class="w-4 h-4 accent-pink-500" />
+<span>🧧 新年前花紅（初一前 7 天）</span>
+</label>
+<input id="prCnyOverride" type="number" step="100" min="0" placeholder="0=當年底薪" class="w-28 px-2.5 py-1 rounded-xl border border-emerald-200 bg-white text-[11px] font-bold tabular-nums" />
+</div>
+<div class="flex items-center justify-between gap-2">
+<label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+<input id="prCashShareEnabled" type="checkbox" class="w-4 h-4 accent-pink-500" />
+<span>🏛️ 7/2 澳門現金分享</span>
+</label>
+<input id="prCashShareMop" type="number" step="500" min="0" class="w-28 px-2.5 py-1 rounded-xl border border-emerald-200 bg-white text-[11px] font-bold tabular-nums" />
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-2">
+<label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+<input id="prDisabilityEnabled" type="checkbox" class="w-4 h-4 accent-pink-500" />
+<span>🎗️ 10/16 殘疾津貼</span>
+</label>
+<div class="inline-flex items-center gap-1">
+<button type="button" id="prDisNormalBtn" class="tap-scale px-2 py-0.5 rounded-full text-[10px] font-bold border border-emerald-200 bg-white text-emerald-700">普通 10,000</button>
+<button type="button" id="prDisSpecialBtn" class="tap-scale px-2 py-0.5 rounded-full text-[10px] font-bold border border-amber-200 bg-white text-amber-700">特別 20,000</button>
+</div>
+</div>
+<input id="prDisabilityMop" type="number" step="500" min="0" class="w-full px-2.5 py-1 rounded-xl border border-emerald-200 bg-white text-[11px] font-bold tabular-nums" />
+</div>
+</div>
+</div>
+
+<div class="flex items-center gap-2 pt-1 shrink-0">
+<button type="button" id="resetPayrollRulesBtn" class="tap-scale px-3 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold shrink-0">恢復預設</button>
+<button type="submit" class="bm-primary-pill tap-scale flex-1 py-2.5 rounded-full text-white text-sm font-bold shadow-sm">儲存規則並同步</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="extraIncomeConfirmModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
+<div class="bm-sheet-panel w-full md:max-w-sm rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto">
+<div class="bm-sheet-handle"></div>
+<div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+<div class="flex items-center gap-2 min-w-0">
+<span id="extraConfirmIcon" class="text-xl leading-none">🧧</span>
+<div class="min-w-0">
+<h3 id="extraConfirmTitle" class="text-base font-bold text-slate-900 truncate">確認額外收入入帳</h3>
+<p id="extraConfirmDateSub" class="text-[10px] text-slate-400 tabular-nums"></p>
+</div>
+</div>
+<button id="closeExtraConfirmBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-500">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<form id="extraIncomeConfirmForm" class="space-y-3">
+<input id="extraConfirmPostKey" type="hidden" />
+<input id="extraConfirmCategory" type="hidden" />
+<input id="extraConfirmDate" type="hidden" />
+<input id="extraConfirmNote" type="hidden" />
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" for="extraConfirmAmount">實收金額 (MOP)</label>
+<input id="extraConfirmAmount" type="number" step="0.01" min="0.01" required inputmode="decimal" class="w-full px-3.5 py-2.5 rounded-2xl border border-pink-200 bg-white text-xl font-black text-center tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" for="extraConfirmAccount">入帳帳戶</label>
+<select id="extraConfirmAccount" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold"></select>
+</div>
+<button type="submit" class="bm-primary-pill tap-scale w-full py-2.5 rounded-full text-white text-sm font-bold shadow-sm">確認寫入帳戶 ✨</button>
+</form>
+</div>
+</div>
 <div id="merchantRulesModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
 <div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5 max-h-[90dvh] flex flex-col">
 <div class="bm-sheet-handle shrink-0"></div>
@@ -3247,6 +3392,43 @@ subscriptions: [
 { id: 'sub_3', name: '房租與管理費', currency: 'MOP', amount: 4200, day: 1, category: '居住帳單' }
 ],
 merchantCatRules: {},
+macauPayrollCfg: {
+baseSalary2026: 11700,
+annualRaiseMop: 500,
+raiseStartMonth: 4,
+fssFixedMop: 30,
+cpfEmpRate: 0.05,
+cpfErRate: 0.05,
+expFamilyPre: 2000,
+expFamilyPost: 3000,
+expFoodPost: 600,
+expTelecom: 176,
+expCardDebt: 700,
+expCousinDebt: 2000,
+expPhoneInst: 2000,
+cnyBonusEnabled: true,
+cnyBonusMonths: 1,
+cnyBonusOverrideMop: 0,
+cashShareEnabled: true,
+cashShareMop: 10000,
+disabilityEnabled: true,
+disabilityMop: 10000,
+postedLog: {}
+},
+retire48Blueprint: {
+mode: 'disciplined',
+flexBufferMop: 784,
+extraInvestRatio: 0.8,
+startYm: '2027-06',
+endYm: '2044-12',
+birthYear: 1996,
+schgCagr: 10,
+cpfAnnualRate: 3.5,
+qqqiWeightPct: 60,
+qqqiGrossYieldPct: 14,
+usWithholding30: true,
+schgSell4Pct: false
+},
 security: { lockEnabled: false, pin: '', webauthnCredId: '' },
 theme: {
 darkMode: false, autoNightMode: false, nightStartHour: 19, nightEndHour: 7, hideAmounts: false,
@@ -3293,7 +3475,7 @@ marketStocks: CURATED_MARKET_STOCKS_100.map(s => JSON.parse(JSON.stringify(s)))
 };
 const PERSIST_KEYS = [
 'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'liabilities',
-'macauCpf', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
+'macauCpf', 'macauPayrollCfg', 'retire48Blueprint', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
 ];
 function pickPersistable(src) {
 const out = {};
@@ -4077,12 +4259,561 @@ let categoryChartInstance = null;
 let trendChartInstance = null;
 let longTermChartInstance = null;
 let allocationChartInstance = null;
+let retire48ChartInstance = null;
 function destroyCharts() {
 if (categoryChartInstance) { categoryChartInstance.destroy(); categoryChartInstance = null; }
 if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
 if (longTermChartInstance) { longTermChartInstance.destroy(); longTermChartInstance = null; }
 if (allocationChartInstance) { allocationChartInstance.destroy(); allocationChartInstance = null; }
+if (retire48ChartInstance) { retire48ChartInstance.destroy(); retire48ChartInstance = null; }
 }
+// =========================================================================
+// === Module 1 & 2 Core Engine: Macau Payroll, Holidays, 3-Stage Expenses ===
+// === & 48-Year-Old SCHG -> QQQI Monthly Compounding Retirement Blueprint ===
+// =========================================================================
+const DEFAULT_MACAU_PAYROLL_CFG = {
+  baseSalary2026: 11700,
+  annualRaiseMop: 500,
+  raiseStartMonth: 4,
+  fssFixedMop: 30,
+  cpfEmpRate: 0.05,
+  cpfErRate: 0.05,
+  expFamilyPre: 2000,
+  expFamilyPost: 3000,
+  expFoodPost: 600,
+  expTelecom: 176,
+  expCardDebt: 700,
+  expCousinDebt: 2000,
+  expPhoneInst: 2000,
+  cnyBonusEnabled: true,
+  cnyBonusMonths: 1,
+  cnyBonusOverrideMop: 0,
+  cashShareEnabled: true,
+  cashShareMop: 10000,
+  disabilityEnabled: true,
+  disabilityMop: 10000,
+  postedLog: {}
+};
+const DEFAULT_RETIRE48_CFG = {
+  mode: 'disciplined',
+  flexBufferMop: 784,
+  extraInvestRatio: 0.8,
+  startYm: '2027-06',
+  endYm: '2044-12',
+  birthYear: 1996,
+  schgCagr: 10,
+  cpfAnnualRate: 3.5,
+  qqqiWeightPct: 60,
+  qqqiGrossYieldPct: 14,
+  usWithholding30: true,
+  schgSell4Pct: false
+};
+function getMacauPayrollCfg() {
+  const cur = (state && state.macauPayrollCfg && typeof state.macauPayrollCfg === 'object') ? state.macauPayrollCfg : {};
+  const merged = Object.assign({}, DEFAULT_MACAU_PAYROLL_CFG, cur);
+  merged.postedLog = Object.assign({}, cur.postedLog || {});
+  if (state) state.macauPayrollCfg = merged;
+  return merged;
+}
+function getRetire48Cfg() {
+  const cur = (state && state.retire48Blueprint && typeof state.retire48Blueprint === 'object') ? state.retire48Blueprint : {};
+  const merged = Object.assign({}, DEFAULT_RETIRE48_CFG, cur);
+  if (state) state.retire48Blueprint = merged;
+  return merged;
+}
+
+const MACAU_OFFICIAL_HOLIDAYS = {
+  2026: [
+    ['01-01', '元旦'], ['02-17', '農曆正月初一'], ['02-18', '農曆正月初二'], ['02-19', '農曆正月初三'],
+    ['04-05', '清明節'], ['05-01', '勞動節'], ['09-26', '中秋節翌日'], ['10-01', '國慶日'],
+    ['10-18', '重陽節'], ['12-20', '澳門回歸紀念日']
+  ],
+  2027: [
+    ['01-01', '元旦'], ['02-06', '農曆正月初一'], ['02-07', '農曆正月初二'], ['02-08', '農曆正月初三'],
+    ['04-05', '清明節'], ['05-01', '勞動節'], ['09-16', '中秋節翌日'], ['10-01', '國慶日'],
+    ['10-08', '重陽節'], ['12-20', '澳門回歸紀念日']
+  ],
+  2028: [
+    ['01-01', '元旦'], ['01-26', '農曆正月初一'], ['01-27', '農曆正月初二'], ['01-28', '農曆正月初三'],
+    ['04-04', '清明節'], ['05-01', '勞動節'], ['10-01', '國慶日'], ['10-04', '中秋節翌日'],
+    ['10-26', '重陽節'], ['12-20', '澳門回歸紀念日']
+  ]
+};
+const __macauHolidayYearCache = {};
+let __macauChineseFmt = null;
+function getMacauLunarMonthDay(year, month, day) {
+  try {
+    if (!__macauChineseFmt) {
+      __macauChineseFmt = new Intl.DateTimeFormat('en-u-ca-chinese', {
+        timeZone: 'Asia/Macau',
+        month: 'numeric',
+        day: 'numeric'
+      });
+    }
+    const dUtc = new Date(Date.UTC(year, month - 1, day, 4, 0, 0)); // 12:00 Asia/Macau
+    const parts = __macauChineseFmt.formatToParts(dUtc);
+    const mPart = parts.find(p => p.type === 'month');
+    const dPart = parts.find(p => p.type === 'day');
+    return {
+      month: mPart ? String(mPart.value).trim() : '',
+      day: dPart ? String(dPart.value).trim() : ''
+    };
+  } catch (_) {
+    return { month: '', day: '' };
+  }
+}
+function getMacauMandatoryHolidays(year) {
+  const yr = parseInt(year, 10);
+  if (!Number.isFinite(yr) || yr < 2000 || yr > 2150) return [];
+  if (__macauHolidayYearCache[yr]) return __macauHolidayYearCache[yr];
+  if (MACAU_OFFICIAL_HOLIDAYS[yr]) {
+    const official = MACAU_OFFICIAL_HOLIDAYS[yr].map(([md, name]) => ({
+      date: `${yr}-${md}`,
+      name
+    }));
+    __macauHolidayYearCache[yr] = official;
+    return official;
+  }
+  const items = [
+    { date: `${yr}-01-01`, name: '元旦' },
+    { date: `${yr}-05-01`, name: '勞動節' },
+    { date: `${yr}-10-01`, name: '國慶日' },
+    { date: `${yr}-12-20`, name: '澳門回歸紀念日' }
+  ];
+  const yy = yr % 100;
+  const qmDay = Math.floor(yy * 0.2422 + 4.81) - Math.floor(yy / 4);
+  items.push({ date: `${yr}-04-${String(qmDay).padStart(2, '0')}`, name: '清明節' });
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const addDaysIso = (baseYr, baseMo, baseDa, delta) => {
+    const dt = new Date(Date.UTC(baseYr, baseMo - 1, baseDa + delta, 4, 0, 0));
+    return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+  };
+
+  // Scan Jan 18 - Feb 24 for Chinese New Year Day 1 (lunar month '1', day '1')
+  let cnyFound = null;
+  for (let m = 1; m <= 2 && !cnyFound; m++) {
+    const startD = m === 1 ? 18 : 1;
+    const endD = m === 1 ? 31 : 24;
+    for (let d = startD; d <= endD; d++) {
+      const ld = getMacauLunarMonthDay(yr, m, d);
+      if (ld.month === '1' && ld.day === '1') {
+        cnyFound = { m, d };
+        break;
+      }
+    }
+  }
+  if (cnyFound) {
+    items.push({ date: addDaysIso(yr, cnyFound.m, cnyFound.d, 0), name: '農曆正月初一' });
+    items.push({ date: addDaysIso(yr, cnyFound.m, cnyFound.d, 1), name: '農曆正月初二' });
+    items.push({ date: addDaysIso(yr, cnyFound.m, cnyFound.d, 2), name: '農曆正月初三' });
+  }
+
+  // Scan Sep 1 - Nov 15 for Mid-Autumn Next Day (lunar 8/16) & Chung Yeung (lunar 9/9)
+  let foundMid = false, foundCy = false;
+  for (let m = 9; m <= 11 && (!foundMid || !foundCy); m++) {
+    const dim = new Date(yr, m, 0).getDate();
+    const maxD = m === 11 ? 15 : dim;
+    for (let d = 1; d <= maxD; d++) {
+      const ld = getMacauLunarMonthDay(yr, m, d);
+      if (!foundMid && ld.month === '8' && ld.day === '16') {
+        items.push({ date: `${yr}-${pad2(m)}-${pad2(d)}`, name: '中秋節翌日' });
+        foundMid = true;
+      }
+      if (!foundCy && ld.month === '9' && ld.day === '9') {
+        items.push({ date: `${yr}-${pad2(m)}-${pad2(d)}`, name: '重陽節' });
+        foundCy = true;
+      }
+    }
+  }
+
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  __macauHolidayYearCache[yr] = items;
+  return items;
+}
+function getMacauCnyDay1(year) {
+  const hols = getMacauMandatoryHolidays(year);
+  const cny = hols.find(h => h.name === '農曆正月初一');
+  return cny ? cny.date : `${year}-02-01`;
+}
+function shiftIsoDateDays(iso, deltaDays) {
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays, 4, 0, 0));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+function getMacauBaseSalary(year, month) {
+  const cfg = getMacauPayrollCfg();
+  const base2026 = Math.max(0, Number(cfg.baseSalary2026) || 11700);
+  const raiseAmt = Math.max(0, Number(cfg.annualRaiseMop) || 0);
+  const raiseMo = Math.min(12, Math.max(1, parseInt(cfg.raiseStartMonth, 10) || 4));
+  // 2026 stays at 2026 base; every April starting 2027 adds +annualRaiseMop
+  const raises = Math.max(0, (year - 2027) + (month >= raiseMo ? 1 : 0));
+  return Math.round(base2026 + raises * raiseAmt);
+}
+function getMacauPayday(year, month) {
+  const lastDay = new Date(year, month, 0);
+  const dow = lastDay.getDay();
+  if (dow === 6) lastDay.setDate(lastDay.getDate() - 1);
+  else if (dow === 0) lastDay.setDate(lastDay.getDate() - 2);
+  return `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, '0')}-${String(lastDay.getDate()).padStart(2, '0')}`;
+}
+function getMacauMonthlyPayroll(ym) {
+  const cfg = getMacauPayrollCfg();
+  const [year, month] = String(ym || getActiveMonthKey()).split('-').map(Number);
+  const baseSalary = getMacauBaseSalary(year, month);
+  const holidays = getMacauMandatoryHolidays(year).filter(h => h.date.startsWith(`${year}-${String(month).padStart(2, '0')}`));
+  const holidayCount = holidays.length;
+  const triplePayExtra = Math.round((baseSalary / 30) * 2 * holidayCount);
+  const fssDeduction = Math.max(0, Number(cfg.fssFixedMop ?? 30));
+  const cpfEmpRate = Math.max(0, Number(cfg.cpfEmpRate ?? 0.05));
+  const cpfErRate = Math.max(0, Number(cfg.cpfErRate ?? 0.05));
+  const cpfEmpDeduction = Math.round(baseSalary * cpfEmpRate);
+  const cpfErContrib = Math.round(baseSalary * cpfErRate);
+  const totalDeduction = fssDeduction + cpfEmpDeduction;
+  const baseNetSalary = Math.max(0, baseSalary - totalDeduction);
+  const netSalary = Math.max(0, baseSalary + triplePayExtra - totalDeduction);
+  const payday = getMacauPayday(year, month);
+  return {
+    ym: `${year}-${String(month).padStart(2, '0')}`,
+    year, month,
+    baseSalary,
+    holidays,
+    holidayCount,
+    triplePayExtra,
+    fssDeduction,
+    cpfEmpDeduction,
+    cpfErContrib,
+    totalDeduction,
+    baseNetSalary,
+    netSalary,
+    payday
+  };
+}
+function getMonthlyExpenses(ym) {
+  const cfg = getMacauPayrollCfg();
+  const key = String(ym || getActiveMonthKey()).slice(0, 7);
+  const famPre = Math.max(0, Number(cfg.expFamilyPre ?? 2000));
+  const famPost = Math.max(0, Number(cfg.expFamilyPost ?? 3000));
+  const foodPost = Math.max(0, Number(cfg.expFoodPost ?? 600));
+  const telecom = Math.max(0, Number(cfg.expTelecom ?? 176));
+  const cardDebt = Math.max(0, Number(cfg.expCardDebt ?? 700));
+  const cousinDebt = Math.max(0, Number(cfg.expCousinDebt ?? 2000));
+  const phoneInst = Math.max(0, Number(cfg.expPhoneInst ?? 2000));
+  if (key >= '2027-01' && key <= '2027-03') {
+    const items = [
+      { name: '家用', category: '居住帳單', amount: famPre },
+      { name: '通訊費', category: '居住帳單', amount: telecom },
+      { name: '卡債分期', category: '居住帳單', amount: cardDebt },
+      { name: '表哥欠款', category: '居住帳單', amount: cousinDebt },
+      { name: '手機分期', category: '日常購物', amount: phoneInst }
+    ].filter(x => x.amount > 0);
+    return { stage: 1, stageLabel: '階段 1（2027-01～03 · 含手機分期）', total: items.reduce((s, x) => s + x.amount, 0), items };
+  }
+  if (key <= '2026-12' || (key >= '2027-04' && key <= '2027-05')) {
+    const items = [
+      { name: '家用', category: '居住帳單', amount: famPre },
+      { name: '通訊費', category: '居住帳單', amount: telecom },
+      { name: '卡債分期', category: '居住帳單', amount: cardDebt },
+      { name: '表哥欠款', category: '居住帳單', amount: cousinDebt }
+    ].filter(x => x.amount > 0);
+    return { stage: 2, stageLabel: '階段 2（手機已結清 · 清償債務中）', total: items.reduce((s, x) => s + x.amount, 0), items };
+  }
+  const items = [
+    { name: '家用', category: '居住帳單', amount: famPost },
+    { name: '伙食', category: '餐飲美食', amount: foodPost },
+    { name: '通訊月費', category: '居住帳單', amount: telecom }
+  ].filter(x => x.amount > 0);
+  return { stage: 3, stageLabel: '階段 3（2027-06 起 · 分期全清零）', total: items.reduce((s, x) => s + x.amount, 0), items };
+}
+function getMacauExtraIncomesForYear(year) {
+  const cfg = getMacauPayrollCfg();
+  const yr = parseInt(year, 10);
+  const cnyDay1 = getMacauCnyDay1(yr);
+  const cnyDate = shiftIsoDateDays(cnyDay1, -7);
+  const cnyMonth = parseInt(cnyDate.slice(5, 7), 10) || 2;
+  const cnyBase = getMacauBaseSalary(yr, cnyMonth);
+  const cnyAmt = Number(cfg.cnyBonusOverrideMop) > 0
+    ? Math.round(Number(cfg.cnyBonusOverrideMop))
+    : Math.round(cnyBase * (Number(cfg.cnyBonusMonths) || 1));
+  return [
+    {
+      id: 'cny',
+      postKey: `cny_${yr}`,
+      icon: '🧧',
+      shortTag: '🧧花紅',
+      title: '農曆新年前酌情花紅',
+      category: '兼職獎金',
+      date: cnyDate,
+      defaultAmount: cnyAmt,
+      enabled: cfg.cnyBonusEnabled !== false
+    },
+    {
+      id: 'cashshare',
+      postKey: `cashshare_${yr}`,
+      icon: '🏛️',
+      shortTag: '🏛️分享',
+      title: '澳門 7 月現金分享',
+      category: '其他收入',
+      date: `${yr}-07-02`,
+      defaultAmount: Math.max(0, Math.round(Number(cfg.cashShareMop ?? 10000))),
+      enabled: cfg.cashShareEnabled !== false
+    },
+    {
+      id: 'disability',
+      postKey: `disability_${yr}`,
+      icon: '🎗️',
+      shortTag: '🎗️津貼',
+      title: `10 月殘疾津貼（${Number(cfg.disabilityMop) >= 20000 ? '特別' : '普通'}）`,
+      category: '其他收入',
+      date: `${yr}-10-16`,
+      defaultAmount: Math.max(0, Math.round(Number(cfg.disabilityMop ?? 10000))),
+      enabled: cfg.disabilityEnabled !== false
+    }
+  ];
+}
+function isRuleAlreadyPosted(postKey) {
+  if (!postKey) return false;
+  const cfg = getMacauPayrollCfg();
+  const hasTx = (state.transactions || []).some(tx => tx.rulePostKey === postKey);
+  if (hasTx) return true;
+  if (cfg.postedLog && cfg.postedLog[postKey]) {
+    // If the user deleted the posted tx manually, clear stale log so prompt can reappear
+    const txId = cfg.postedLog[postKey];
+    if ((state.transactions || []).some(tx => tx.id === txId)) return true;
+    delete cfg.postedLog[postKey];
+  }
+  return false;
+}
+function getPreferredMopAccount() {
+  const accs = Array.isArray(state && state.accounts) ? state.accounts : [];
+  return accs.find(a => a.currency === 'MOP' && /出糧|出粮|中銀|中银|現金|现金/i.test(`${a.name || ''} ${a.bank || ''}`))
+    || accs.find(a => a.currency === 'MOP')
+    || accs[0]
+    || null;
+}
+function getPendingRulePrompts(refDateIso) {
+  const todayIso = refDateIso || getLocalIsoDate();
+  const curYm = todayIso.slice(0, 7);
+  const curYr = parseInt(todayIso.slice(0, 4), 10);
+  const prompts = [];
+  const payroll = getMacauMonthlyPayroll(curYm);
+  const salaryKey = `salary_${curYm}`;
+  if (todayIso >= payroll.payday && !isRuleAlreadyPosted(salaryKey)) {
+    prompts.push({
+      kind: 'salary',
+      postKey: salaryKey,
+      ym: curYm,
+      date: payroll.payday,
+      icon: '💰',
+      title: `${curYm} 月薪已發薪`,
+      subtitle: `底薪 ${formatMoney(payroll.baseSalary, 'MOP')}${payroll.triplePayExtra > 0 ? ` + 3工 ${formatMoney(payroll.triplePayExtra, 'MOP')}` : ''} − 扣款 ${formatMoney(payroll.totalDeduction, 'MOP')}`,
+      amount: payroll.netSalary,
+      btnLabel: '一鍵入帳實領淨額'
+    });
+  }
+  // Check current year's 3 extra incomes (and next year's CNY bonus if CNY-7 falls in late Dec)
+  const extraYears = [curYr];
+  if (curYm.endsWith('-12')) extraYears.push(curYr + 1);
+  extraYears.forEach(yr => {
+    getMacauExtraIncomesForYear(yr).forEach(ex => {
+      if (!ex.enabled || ex.defaultAmount <= 0) return;
+      if (ex.date <= todayIso && ex.date.startsWith(String(curYr)) && !isRuleAlreadyPosted(ex.postKey)) {
+        prompts.push({
+          kind: 'extra',
+          extraId: ex.id,
+          postKey: ex.postKey,
+          date: ex.date,
+          icon: ex.icon,
+          title: `${yr} ${ex.title}`,
+          subtitle: `預計發放日 ${ex.date} · 預設 ${formatMoney(ex.defaultAmount, 'MOP')}（可確認實收金額）`,
+          category: ex.category,
+          amount: ex.defaultAmount,
+          btnLabel: '確認入帳'
+        });
+      }
+    });
+  });
+  const expInfo = getMonthlyExpenses(curYm);
+  const expKey = `exp_${curYm}`;
+  if (expInfo.total > 0 && !isRuleAlreadyPosted(expKey)) {
+    prompts.push({
+      kind: 'expenses',
+      postKey: expKey,
+      ym: curYm,
+      date: todayIso,
+      icon: '📋',
+      title: `${curYm} 固定與分期支出尚未記帳`,
+      subtitle: `${expInfo.items.map(i => `${i.name} ${i.amount.toLocaleString()}`).join(' + ')}`,
+      amount: expInfo.total,
+      stageLabel: expInfo.stageLabel,
+      btnLabel: '一鍵記帳本月固定支出'
+    });
+  }
+  return prompts;
+}
+function getCurrentUsSchgHoldingsMop() {
+  const holds = Array.isArray(state && state.holdings) ? state.holdings : [];
+  let sumMop = 0;
+  holds.forEach(h => {
+    const sym = String(h.symbol || '').toUpperCase();
+    const cls = String(h.assetClass || '');
+    const curr = String(h.currency || 'USD').toUpperCase();
+    if (sym === 'SCHG' || curr === 'USD' || /美股|US|ETF/i.test(cls)) {
+      sumMop += convertCurrency(Number(h.value) || 0, curr, 'MOP');
+    }
+  });
+  return Math.max(0, Math.round(sumMop));
+}
+function computeRetire48Blueprint() {
+  const bp = getRetire48Cfg();
+  const startYm = /^\d{4}-\d{2}$/.test(bp.startYm || '') ? bp.startYm : '2027-06';
+  const endYm = /^\d{4}-\d{2}$/.test(bp.endYm || '') ? bp.endYm : '2044-12';
+  const [sY, sM] = startYm.split('-').map(Number);
+  const [eY, eM] = endYm.split('-').map(Number);
+  const totalMonths = Math.max(1, (eY - sY) * 12 + (eM - sM) + 1);
+  const birthYear = parseInt(bp.birthYear, 10) || 1996;
+  const schgCagr = Math.min(18, Math.max(0, Number(bp.schgCagr ?? 10)));
+  const monthlyRet = Math.pow(1 + schgCagr / 100, 1 / 12) - 1;
+  const cpfAnnualRate = Math.max(0, Number(bp.cpfAnnualRate ?? 3.5));
+  const cpfMonthlyRet = Math.pow(1 + cpfAnnualRate / 100, 1 / 12) - 1;
+  const flexBuffer = bp.mode === 'allin' ? 0 : Math.max(0, Number(bp.flexBufferMop ?? 784));
+  const extraRatio = bp.mode === 'allin' ? 1 : Math.min(1, Math.max(0, Number(bp.extraInvestRatio ?? 0.8)));
+
+  const openingMop = getCurrentUsSchgHoldingsMop();
+  const cpfInitMop = Math.max(0, Number(getMacauCpfData().totalMop) || 0);
+  let investBal = openingMop;
+  let principal = openingMop;
+  let cpfBal = cpfInitMop;
+
+  const qqqiWeight = Math.min(100, Math.max(0, Number(bp.qqqiWeightPct ?? 60))) / 100;
+  const schgWeight = 1 - qqqiWeight;
+  const qqqiGrossYield = Math.max(0, Number(bp.qqqiGrossYieldPct ?? 14)) / 100;
+  const effectiveQqqiYield = qqqiGrossYield * (bp.usWithholding30 !== false ? 0.70 : 1.0);
+  const schgSell4 = !!bp.schgSell4Pct;
+
+  const calcMonthlyIncomeAt = (assetsMop) => {
+    const divM = (assetsMop * qqqiWeight * effectiveQqqiYield) / 12;
+    const sellM = schgSell4 ? (assetsMop * schgWeight * 0.04) / 12 : 0;
+    return Math.round(divM + sellM);
+  };
+
+  // Pre-build extra incomes per year across [sY..eY+1]
+  const extraByYm = {};
+  for (let yr = sY; yr <= eY + 1; yr++) {
+    getMacauExtraIncomesForYear(yr).forEach(ex => {
+      if (!ex.enabled || ex.defaultAmount <= 0) return;
+      const ymKey = ex.date.slice(0, 7);
+      extraByYm[ymKey] = (extraByYm[ymKey] || 0) + ex.defaultAmount;
+    });
+  }
+
+  let firstMonthDca = 0;
+  let totalExtraInvested = 0;
+  const points = [];
+  const calcAgeHalf = (yr, mo) => Math.round(((yr - birthYear) + (mo - 12) / 12) * 2) / 2;
+  const startAge = calcAgeHalf(sY, sM);
+  points.push({
+    label: '起跑',
+    ageText: `起跑 ${startAge}歲 (${startYm})`,
+    ym: startYm,
+    principal: Math.round(principal),
+    totalAssets: Math.round(investBal),
+    cpfBalance: Math.round(cpfBal),
+    monthlyIncome: calcMonthlyIncomeAt(investBal)
+  });
+
+  for (let i = 0; i < totalMonths; i++) {
+    const curDate = new Date(sY, (sM - 1) + i, 1);
+    const y = curDate.getFullYear();
+    const m = curDate.getMonth() + 1;
+    const ym = `${y}-${String(m).padStart(2, '0')}`;
+    const pr = getMacauMonthlyPayroll(ym);
+    const exp = getMonthlyExpenses(ym);
+    const regSurplus = Math.max(0, pr.baseNetSalary - exp.total);
+    const monthlyDca = Math.max(0, regSurplus - flexBuffer);
+    if (i === 0) firstMonthDca = monthlyDca;
+    const irregularMop = pr.triplePayExtra + (extraByYm[ym] || 0);
+    const irregularInvest = Math.round(irregularMop * extraRatio);
+    totalExtraInvested += irregularInvest;
+    const contrib = monthlyDca + irregularInvest;
+    principal += contrib;
+    investBal = investBal * (1 + monthlyRet) + contrib;
+    cpfBal = cpfBal * (1 + cpfMonthlyRet) + pr.cpfEmpDeduction + pr.cpfErContrib;
+
+    const isEnd = (i === totalMonths - 1);
+    if (m === 12 || isEnd) {
+      const ageExact = calcAgeHalf(y, m);
+      const ageDisp = `${ageExact}歲`;
+      points.push({
+        label: ageDisp,
+        ageText: `${ageDisp} (${ym})`,
+        ym,
+        principal: Math.round(principal),
+        totalAssets: Math.round(investBal),
+        cpfBalance: Math.round(cpfBal),
+        monthlyIncome: calcMonthlyIncomeAt(investBal)
+      });
+    }
+  }
+
+  const finalAssetsMop = Math.round(investBal);
+  const finalPrincipalMop = Math.round(principal);
+  const finalCpfMop = Math.round(cpfBal);
+  const finalNetWithCpfMop = finalAssetsMop + finalCpfMop;
+  const compoundGainMop = Math.max(0, finalAssetsMop - finalPrincipalMop);
+  const compoundSharePct = finalAssetsMop > 0 ? Math.round((compoundGainMop / finalAssetsMop) * 100) : 0;
+  const monthlyIncomeMop = calcMonthlyIncomeAt(finalAssetsMop);
+  const qqqiMonthlyDivMop = Math.round((finalAssetsMop * qqqiWeight * effectiveQqqiYield) / 12);
+  const schgMonthlySellMop = schgSell4 ? Math.round((finalAssetsMop * schgWeight * 0.04) / 12) : 0;
+
+  const targetAge = calcAgeHalf(eY, eM);
+  const targetAgeLabel = `${targetAge} 歲`;
+  const achievePctRaw = finalAssetsMop > 0 ? (openingMop / finalAssetsMop) * 100 : 0;
+  const achievePctText = achievePctRaw < 1 && achievePctRaw > 0 ? achievePctRaw.toFixed(2) : achievePctRaw.toFixed(1);
+  const nextMillionMop = (Math.floor(openingMop / 1000000) + 1) * 1000000;
+  const gapToNextMillionMop = Math.max(0, nextMillionMop - openingMop);
+
+  // Countdown to 2027-06-01
+  const nowD = new Date();
+  const todayMid = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+  const startDt = new Date(sY, sM - 1, 1);
+  const diffDaysToStart = Math.ceil((startDt.getTime() - todayMid.getTime()) / 86400000);
+  const monthsToStart = Math.max(0, (sY - nowD.getFullYear()) * 12 + ((sM - 1) - nowD.getMonth()));
+  const countdownText = diffDaysToStart > 0
+    ? `距離 ${startYm} 清債起跑倒數 ${monthsToStart > 0 ? `${monthsToStart} 個月（${diffDaysToStart} 天）` : `${diffDaysToStart} 天`}`
+    : `🚀 已進入 ${startYm} 全力複利累積期`;
+
+  return {
+    cfg: bp,
+    startYm, endYm, totalMonths,
+    targetAge, targetAgeLabel,
+    openingMop,
+    firstMonthDca,
+    totalExtraInvested,
+    finalAssetsMop,
+    finalPrincipalMop,
+    finalCpfMop,
+    finalNetWithCpfMop,
+    compoundGainMop,
+    compoundSharePct,
+    effectiveQqqiYieldPct: Number((effectiveQqqiYield * 100).toFixed(2)),
+    monthlyIncomeMop,
+    qqqiMonthlyDivMop,
+    schgMonthlySellMop,
+    achievePctRaw: Math.min(100, Math.max(0, achievePctRaw)),
+    achievePctText,
+    nextMillionMop,
+    gapToNextMillionMop,
+    countdownText,
+    points
+  };
+}
+window.getMacauMandatoryHolidays = getMacauMandatoryHolidays;
+window.getMacauMonthlyPayroll = getMacauMonthlyPayroll;
+window.getMonthlyExpenses = getMonthlyExpenses;
+window.getMacauExtraIncomesForYear = getMacauExtraIncomesForYear;
+window.getPendingRulePrompts = getPendingRulePrompts;
+window.computeRetire48Blueprint = computeRetire48Blueprint;
 function getActiveMonthKey() {
 return (state && state.selectedMonth) || new Date().toISOString().slice(0, 7);
 }
@@ -5201,6 +5932,30 @@ if (!window.__fitAssetTilesBound) {
   }
 }
 }
+function renderLedgerRulePromptsHtml(isDark) {
+  const prompts = getPendingRulePrompts();
+  if (!prompts.length) return '';
+  return `
+  <div class="space-y-2">
+    ${prompts.map(p => `
+    <div class="bm-sys-card rounded-[20px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isDark ? 'border-pink-400/25' : 'border-pink-200/80'}">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center text-base shrink-0">${p.icon}</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-[12px] font-extrabold leading-snug ${isDark ? 'text-white' : 'text-[#2d1b2e]'}">${p.title}</div>
+          <div class="text-[10px] leading-snug tabular-nums mt-0.5 ${isDark ? 'text-purple-200/70' : 'text-slate-500'}">${p.subtitle}</div>
+        </div>
+      </div>
+      <div class="flex justify-end shrink-0">
+      ${p.kind === 'salary'
+        ? `<button type="button" data-post-rule-salary="${p.ym}" class="bm-primary-pill tap-scale px-3.5 py-1.5 rounded-full text-white text-[11px] font-bold shrink-0 whitespace-nowrap tabular-nums">${p.btnLabel} · ${formatMoney(p.amount, 'MOP')}</button>`
+        : (p.kind === 'extra'
+          ? `<button type="button" data-open-extra-confirm="${p.postKey}" data-extra-title="${p.title.replace(/"/g, '&quot;')}" data-extra-icon="${p.icon}" data-extra-date="${p.date}" data-extra-cat="${p.category}" data-extra-amt="${p.amount}" class="bm-primary-pill tap-scale px-3.5 py-1.5 rounded-full text-white text-[11px] font-bold shrink-0 whitespace-nowrap">${p.btnLabel}</button>`
+          : `<button type="button" data-post-rule-expenses="${p.ym}" class="tap-scale px-3.5 py-1.5 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap tabular-nums transition ${isDark ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'}">${p.btnLabel} · ${formatMoney(p.amount, 'MOP')}</button>`)}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
 function renderLedgerCalendar(container, prefixHtml = '') {
 const base = state.baseCurrency;
 const isDarkC = !!(state.theme && state.theme.darkMode);
@@ -5210,6 +5965,22 @@ const firstDay = new Date(year, month - 1, 1);
 const daysInMonth = new Date(year, month, 0).getDate();
 const startWeekday = firstDay.getDay();
 const todayIso = getLocalIsoDate();
+
+// Module 1: Macau Payroll, 10 Mandatory Holidays, 3-Stage Fixed Expenses & 3 Annual Extra Incomes
+const calPayroll = getMacauMonthlyPayroll(activeYm);
+const calExpenses = getMonthlyExpenses(activeYm);
+const calAvailableNetMop = calPayroll.netSalary - calExpenses.total;
+const holByDate = {};
+getMacauMandatoryHolidays(year).forEach(h => {
+  if (holByDate[h.date]) holByDate[h.date] = { date: h.date, name: `${holByDate[h.date].name}／${h.name}` };
+  else holByDate[h.date] = h;
+});
+const extraByDate = {};
+[year, month === 12 ? year + 1 : null].filter(Boolean).forEach(yr => {
+  getMacauExtraIncomesForYear(yr).forEach(ex => {
+    if (ex.enabled && ex.date.startsWith(activeYm)) extraByDate[ex.date] = ex;
+  });
+});
 
 const dayMap = {};
 let mInc = 0, mExp = 0;
@@ -5228,7 +5999,7 @@ if (!selDate.startsWith(activeYm)) {
 if (todayIso.startsWith(activeYm)) selDate = todayIso;
 else {
 const activeDates = Object.keys(dayMap).sort((a, b) => b.localeCompare(a));
-selDate = activeDates[0] || `${activeYm}-01`;
+selDate = activeDates[0] || calPayroll.payday || `${activeYm}-01`;
 }
 state.calendarSelectedDate = selDate;
 }
@@ -5246,7 +6017,7 @@ return `${n < 0 ? '-' : (n > 0 ? '+' : '')}${formatMoney(abs, base)}`;
 let zeroSpendDays = 0;
 const cells = [];
 for (let i = 0; i < startWeekday; i++) {
-cells.push('<div class="h-14"></div>');
+cells.push('<div class="h-[66px]"></div>');
 }
 for (let d = 1; d <= daysInMonth; d++) {
 const iso = `${activeYm}-${String(d).padStart(2, '0')}`;
@@ -5259,14 +6030,19 @@ const isPastOrToday = iso <= todayIso;
 const isZeroSpend = isPastOrToday && !hasExp;
 if (isZeroSpend && !hasInc) zeroSpendDays += 1;
 const highSpend = info && info.exp >= convertCurrency(500, 'MOP', base);
+const isPayday = iso === calPayroll.payday;
+const holObj = holByDate[iso] || null;
+const extraObj = extraByDate[iso] || null;
 
 const cellWrapCls = isSelected
   ? (isDarkC ? 'bg-pink-500/20 ring-1 ring-pink-400/60 shadow-xs' : 'bg-pink-50/90 ring-1 ring-pink-300 shadow-xs')
-  : (highSpend
-    ? (isDarkC ? 'bg-rose-500/14 hover:bg-rose-500/20' : 'bg-rose-50/75 hover:bg-rose-100/60')
-    : ((hasExp || hasInc)
-      ? (isDarkC ? 'bg-white/5 hover:bg-white/10' : 'bg-[#fff9fb] hover:bg-pink-50/60')
-      : (isDarkC ? 'bg-transparent hover:bg-white/5' : 'bg-transparent hover:bg-pink-50/40')));
+  : (isPayday
+    ? (isDarkC ? 'bg-amber-500/14 hover:bg-amber-500/22 ring-1 ring-amber-400/30' : 'bg-amber-50/80 hover:bg-amber-100/70 ring-1 ring-amber-200/80')
+    : (highSpend
+      ? (isDarkC ? 'bg-rose-500/14 hover:bg-rose-500/20' : 'bg-rose-50/75 hover:bg-rose-100/60')
+      : ((hasExp || hasInc || holObj || extraObj)
+        ? (isDarkC ? 'bg-white/5 hover:bg-white/10' : 'bg-[#fff9fb] hover:bg-pink-50/60')
+        : (isDarkC ? 'bg-transparent hover:bg-white/5' : 'bg-transparent hover:bg-pink-50/40'))));
 
 const dayNumCls = isSelected
   ? 'w-5 h-5 rounded-full bg-gradient-to-br from-pink-400 to-purple-500 text-white shadow-xs flex items-center justify-center'
@@ -5274,13 +6050,19 @@ const dayNumCls = isSelected
     ? (isDarkC ? 'w-5 h-5 rounded-full bg-pink-500/25 text-pink-200 flex items-center justify-center' : 'w-5 h-5 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center')
     : (isDarkC ? 'h-5 flex items-center justify-center text-purple-100' : 'h-5 flex items-center justify-center text-slate-700'));
 
+const calTagBadges = [];
+if (isPayday) calTagBadges.push(`<span class="px-1 rounded text-[7.5px] font-black leading-tight whitespace-nowrap ${isDarkC ? 'bg-amber-500/25 text-amber-200' : 'bg-amber-100 text-amber-800'}">💰發薪</span>`);
+if (holObj) calTagBadges.push(`<span class="px-1 rounded text-[7.5px] font-black leading-tight whitespace-nowrap ${isDarkC ? 'bg-fuchsia-500/25 text-fuchsia-200' : 'bg-pink-100 text-pink-700'}" title="${holObj.name}">3工</span>`);
+if (extraObj) calTagBadges.push(`<span class="px-1 rounded text-[7.5px] font-black leading-tight whitespace-nowrap ${isDarkC ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-100 text-emerald-800'}">${extraObj.shortTag}</span>`);
+
 cells.push(`
-<button type="button" data-cal-date="${iso}" class="tap-scale h-14 rounded-2xl py-1 px-0.5 flex flex-col items-center justify-between transition ${cellWrapCls}">
+<button type="button" data-cal-date="${iso}" class="tap-scale h-[66px] rounded-2xl py-1 px-0.5 flex flex-col items-center justify-between transition ${cellWrapCls}">
 <span class="text-[11px] font-extrabold leading-none ${dayNumCls}">${d}</span>
 <div class="w-full text-center leading-tight space-y-0.5 overflow-hidden flex flex-col items-center">
-${hasInc ? `<div class="text-[9px] font-bold tabular-nums truncate text-emerald-600">+${fmtShortAmt(info.inc)}</div>` : ''}
-${hasExp ? `<div class="text-[9px] font-bold tabular-nums truncate text-rose-500">-${fmtShortAmt(info.exp)}</div>` : ''}
-${(!hasInc && !hasExp && isPastOrToday) ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400/90 inline-block mb-1"></span>` : ''}
+${calTagBadges.length ? `<div class="flex items-center justify-center gap-0.5 flex-wrap max-w-full">${calTagBadges.slice(0, 2).join('')}</div>` : ''}
+${hasInc ? `<div class="text-[8.5px] font-bold tabular-nums truncate text-emerald-600">+${fmtShortAmt(info.inc)}</div>` : ''}
+${hasExp ? `<div class="text-[8.5px] font-bold tabular-nums truncate text-rose-500">-${fmtShortAmt(info.exp)}</div>` : ''}
+${(!hasInc && !hasExp && !calTagBadges.length && isPastOrToday) ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400/90 inline-block mb-1"></span>` : ''}
 </div>
 </button>
 `);
@@ -5291,6 +6073,51 @@ const selNet = selInfo.inc - selInfo.exp;
 const weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
 const selDateObj = new Date(selDate + 'T00:00:00');
 const selDayLabel = isNaN(selDateObj.getTime()) ? selDate : `${selDate} · ${weekNames[selDateObj.getDay()]}`;
+
+const selIsPayday = selDate === calPayroll.payday;
+const selHol = holByDate[selDate] || null;
+const selExtra = extraByDate[selDate] || null;
+const salaryPostedNow = isRuleAlreadyPosted(`salary_${activeYm}`);
+const expPostedNow = isRuleAlreadyPosted(`exp_${activeYm}`);
+const selDayRuleBannerHtml = (selIsPayday || selHol || selExtra) ? `
+<div class="space-y-2 pb-2 border-b ${isDarkC ? 'border-white/10' : 'border-pink-100/70'}">
+  ${selIsPayday ? `
+  <div class="rounded-2xl p-3 space-y-1.5 ${isDarkC ? 'bg-amber-500/12 border border-amber-400/25' : 'bg-amber-50/75 border border-amber-200/80'}">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold ${isDarkC ? 'text-amber-200' : 'text-amber-900'}">💰 ${activeYm} 發薪日收支結算</span>
+      ${!salaryPostedNow && selDate <= todayIso
+        ? `<button type="button" data-post-rule-salary="${activeYm}" class="bm-primary-pill tap-scale px-2.5 py-1 rounded-full text-white text-[10px] font-bold whitespace-nowrap">一鍵入帳實領</button>`
+        : (salaryPostedNow ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDarkC ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-100 text-emerald-700'}">✓ 已入帳</span>` : `<span class="text-[10px] font-bold opacity-70">預估試算</span>`)}
+    </div>
+    <div class="text-[11px] font-extrabold tabular-nums ${isDarkC ? 'text-white' : 'text-[#2d1b2e]'}">
+      實領淨額 ${formatMoney(calPayroll.netSalary, 'MOP')} − 固定支出 ${formatMoney(calExpenses.total, 'MOP')} = <span class="${calAvailableNetMop >= 0 ? (isDarkC ? 'text-emerald-300' : 'text-emerald-700') : 'text-rose-500'}">${formatMoney(calAvailableNetMop, 'MOP')}</span>
+    </div>
+    <div class="text-[10px] tabular-nums ${isDarkC ? 'text-purple-200/75' : 'text-slate-500'}">
+      底薪 ${formatMoney(calPayroll.baseSalary, 'MOP')}${calPayroll.triplePayExtra > 0 ? ` + 3工(${calPayroll.holidayCount}日) ${formatMoney(calPayroll.triplePayExtra, 'MOP')}` : ''} − 社保 ${calPayroll.fssDeduction} − 央積金 ${calPayroll.cpfEmpDeduction}
+    </div>
+    <div class="text-[10px] tabular-nums ${isDarkC ? 'text-purple-200/70' : 'text-slate-500'}">
+      ${calExpenses.stageLabel}：${calExpenses.items.map(i => `${i.name} ${i.amount.toLocaleString()}`).join(' + ')}
+    </div>
+  </div>` : ''}
+  ${selHol ? `
+  <div class="rounded-2xl px-3 py-2 flex items-center justify-between gap-2 ${isDarkC ? 'bg-fuchsia-500/12 border border-fuchsia-400/25' : 'bg-pink-50/80 border border-pink-200/80'}">
+    <div class="min-w-0">
+      <div class="text-xs font-extrabold ${isDarkC ? 'text-pink-200' : 'text-pink-700'}">✨ 澳門強制性假日 · ${selHol.name}</div>
+      <div class="text-[10px] ${isDarkC ? 'text-purple-200/75' : 'text-slate-500'}">當日出勤 3 工補薪（額外 2 倍日薪）</div>
+    </div>
+    <span class="text-xs font-black tabular-nums shrink-0 ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">+${formatMoney(Math.round((calPayroll.baseSalary / 30) * 2), 'MOP')}</span>
+  </div>` : ''}
+  ${selExtra ? `
+  <div class="rounded-2xl px-3 py-2 flex items-center justify-between gap-2 ${isDarkC ? 'bg-emerald-500/12 border border-emerald-400/25' : 'bg-emerald-50/80 border border-emerald-200/80'}">
+    <div class="min-w-0">
+      <div class="text-xs font-extrabold ${isDarkC ? 'text-emerald-200' : 'text-emerald-800'}">${selExtra.icon} ${selExtra.title}</div>
+      <div class="text-[10px] tabular-nums ${isDarkC ? 'text-purple-200/75' : 'text-slate-500'}">預設金額 ${formatMoney(selExtra.defaultAmount, 'MOP')}</div>
+    </div>
+    ${!isRuleAlreadyPosted(selExtra.postKey)
+      ? `<button type="button" data-open-extra-confirm="${selExtra.postKey}" data-extra-title="${year} ${selExtra.title.replace(/"/g, '&quot;')}" data-extra-icon="${selExtra.icon}" data-extra-date="${selExtra.date}" data-extra-cat="${selExtra.category}" data-extra-amt="${selExtra.defaultAmount}" class="bm-primary-pill tap-scale px-2.5 py-1 rounded-full text-white text-[10px] font-bold shrink-0">確認入帳</button>`
+      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDarkC ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-100 text-emerald-700'}">✓ 已入帳</span>`}
+  </div>` : ''}
+</div>` : '';
 
 const dayItemsHtml = selInfo.items.length ? selInfo.items.map(tx => {
 const isExp = tx.type === 'expense';
@@ -5334,6 +6161,7 @@ ${tx.currency !== base ? `<div class="text-[9px] tabular-nums ${isDarkC ? 'text-
 
 container.innerHTML = `
 ${prefixHtml}
+${renderLedgerRulePromptsHtml(isDarkC)}
 <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
 <div class="md:col-span-7 space-y-4 min-w-0">
 <div class="ledger-hero-card relative overflow-hidden rounded-[26px] p-4 space-y-3">
@@ -5346,7 +6174,7 @@ ${prefixHtml}
 </div>
 <button type="button" id="calTodayBtn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition ${isDarkC ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100' : 'bg-white border border-pink-100 text-slate-600 hover:bg-pink-50'}">今天</button>
 </div>
-<span class="text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${mNet >= 0 ? 'ledger-inc-pill' : 'ledger-exp-pill'}">${mInc - mExp >= 0 ? '✦ 本月盈餘中' : '✦ 留意開支節奏'}</span>
+<button type="button" id="calOpenPayrollRulesBtn" class="tap-scale text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap transition ${isDarkC ? 'bg-white/10 hover:bg-white/15 text-pink-200 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-100'}">🇲🇴 薪資規則</button>
 </div>
 <div>
 <div class="text-[11px] font-bold ${isDarkC ? 'text-purple-200/70' : 'text-slate-400'}">本月淨結餘 (${base})</div>
@@ -5365,6 +6193,25 @@ ${prefixHtml}
 </div>
 </div>
 
+<!-- Calendar Payroll & 3-Stage Fixed Expenses Summary Bar -->
+<button type="button" id="calJumpPaydaySummaryBtn" data-cal-jump-payday="${calPayroll.payday}" class="bm-sys-card tap-scale w-full text-left rounded-[22px] p-3.5 space-y-1.5 transition">
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-[11px] font-extrabold ${isDarkC ? 'text-white' : 'text-[#2d1b2e]'}">💰 ${year}年${month}月 薪資與固定支出試算（${calPayroll.payday.slice(5)} 發薪）</span>
+    <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDarkC ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-50 text-pink-600'}">階段 ${calExpenses.stage}</span>
+  </div>
+  <div class="text-[12px] font-black tabular-nums flex items-center flex-wrap gap-x-1.5 gap-y-0.5 ${isDarkC ? 'text-purple-100' : 'text-slate-800'}">
+    <span>實領 <b class="${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">${formatMoney(calPayroll.netSalary, 'MOP')}</b></span>
+    <span class="opacity-50">−</span>
+    <span>固定/分期 <b class="${isDarkC ? 'text-rose-300' : 'text-rose-500'}">${formatMoney(calExpenses.total, 'MOP')}</b></span>
+    <span class="opacity-50">=</span>
+    <span>可用淨結餘 <b class="${calAvailableNetMop >= 0 ? (isDarkC ? 'text-pink-300' : 'text-pink-600') : 'text-rose-500'}">${formatMoney(calAvailableNetMop, 'MOP')}</b></span>
+  </div>
+  <div class="text-[10px] tabular-nums flex items-center justify-between gap-2 flex-wrap ${isDarkC ? 'text-slate-400' : 'text-slate-500'}">
+    <span>底薪 ${formatMoney(calPayroll.baseSalary, 'MOP')}${calPayroll.holidayCount > 0 ? ` · 3工 ${calPayroll.holidayCount} 日 (+${formatMoney(calPayroll.triplePayExtra, 'MOP')})` : ''} · 扣除 ${formatMoney(calPayroll.totalDeduction, 'MOP')}</span>
+    ${!expPostedNow ? `<span class="font-bold ${isDarkC ? 'text-amber-300' : 'text-amber-700'}">尚待入帳支出</span>` : `<span class="font-bold ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">✓ 固定支出已記</span>`}
+  </div>
+</button>
+
 <div class="ledger-surface-card rounded-[24px] p-3.5 space-y-2">
 <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold pb-1 ${isDarkC ? 'text-purple-200/65' : 'text-slate-400'}">
 <span class="text-rose-400">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="text-rose-400">六</span>
@@ -5373,10 +6220,10 @@ ${prefixHtml}
 ${cells.join('')}
 </div>
 <div class="flex items-center justify-between pt-2 border-t ${isDarkC ? 'border-white/10 text-purple-200/70' : 'border-pink-100/70 text-slate-400'} text-[10px] flex-wrap gap-1">
-<span class="font-bold ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">🌿 本月已累積 ${zeroSpendDays} 個零消費日</span>
+<span class="font-bold ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">🌿 本月 ${zeroSpendDays} 零消費日 · 3工 ${calPayroll.holidayCount} 天</span>
 <div class="flex items-center gap-2">
-<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>零消費</span>
-<span class="inline-flex items-center gap-1 ${isDarkC ? 'text-rose-300' : 'text-rose-500'}"><span class="w-2.5 h-2.5 rounded-md ${isDarkC ? 'bg-rose-500/30' : 'bg-rose-100'} inline-block"></span>高額日</span>
+<span class="inline-flex items-center gap-0.5">💰發薪</span>
+<span class="inline-flex items-center gap-0.5 ${isDarkC ? 'text-fuchsia-300' : 'text-pink-600'}">3工假日</span>
 </div>
 </div>
 </div>
@@ -5393,6 +6240,7 @@ ${cells.join('')}
 </div>
 <button type="button" id="calAddForDayBtn" data-cal-add-date="${selDate}" class="bm-primary-pill tap-scale px-3 py-1.5 rounded-full text-white text-[10px] font-bold shadow-xs shrink-0">+ 補記這天</button>
 </div>
+${selDayRuleBannerHtml}
 <div>${dayItemsHtml}</div>
 </div>
 </div>
@@ -5616,9 +6464,11 @@ const activeTag = state.ledgerFilterTag || '';
 
 container.innerHTML = `
 ${subSeg}
-<div class="flex items-center justify-end px-0.5 -mt-1">
+<div class="flex items-center justify-between gap-2 px-0.5 -mt-1">
+  <button type="button" id="openPayrollRulesBtn" class="tap-scale inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-pink-200 border border-white/15' : 'bg-white/85 hover:bg-pink-50 text-pink-600 border border-pink-100/90 shadow-2xs'}">🇲🇴 薪資與收支規則</button>
   <button type="button" id="ledgerPullPendingBtn" class="tap-scale inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-white/80 hover:bg-pink-50 text-slate-600 border border-pink-100/90 shadow-2xs'}">🔄 同步背景帳單</button>
 </div>
+${renderLedgerRulePromptsHtml(isDarkL)}
 <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
   <div class="md:col-span-5 space-y-3.5 min-w-0">
     <!-- 1. De-noised Net Balance Hero Card -->
@@ -6480,6 +7330,11 @@ ${subTabsHtml}
 </div>
 
 <!-- Compact Credit Card & Liability Center Entry in Wealth -->
+<button type="button" id="openLiabilityLinkBtn" class="bm-sys-card tap-scale w-full rounded-[22px] p-3.5 flex items-center justify-between gap-3 text-left transition">
+<div class="flex items-center gap-3 min-w-0">
+<span class="bm-sys-icon w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-base">💳</span>
+<div class="min-w-0">
+<div class="text-xs font-extrabold truncate ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">信用卡與負債清零中心</div>
 <div class="text-[10px] truncate mt-0.5 ${isDarkP ? 'text-slate-400' : 'text-slate-500'}">${(state.creditCards || []).length} 張信用卡 · ${(state.liabilities || []).length} 筆分期貸款</div>
 </div>
 </div>
@@ -6523,6 +7378,194 @@ ${radarHtml}
 </div>
 </div>
 </div>
+
+${(() => {
+  const bp = computeRetire48Blueprint();
+  const cfg = bp.cfg;
+  const openCfg = !!state.retire48SettingsOpen;
+  const isAllIn = cfg.mode === 'allin';
+  const qqqiPct = Math.round(Number(cfg.qqqiWeightPct ?? 60));
+  const schgPct = Math.max(0, 100 - qqqiPct);
+  const tax30On = cfg.usWithholding30 !== false;
+  const sell4On = !!cfg.schgSell4Pct;
+  const lastPt = bp.points[bp.points.length - 1] || { ageText: `${bp.targetAgeLabel} (${bp.endYm})`, totalAssets: bp.finalAssetsMop, principal: bp.finalPrincipalMop, cpfBalance: bp.finalCpfMop, monthlyIncome: bp.monthlyIncomeMop };
+  const selIdx = typeof state.retire48SelectedIdx === 'number' && bp.points[state.retire48SelectedIdx] ? state.retire48SelectedIdx : (bp.points.length - 1);
+  const selPt = bp.points[selIdx] || lastPt;
+  const quickAges = bp.points.filter((p, idx) => idx === 0 || idx === bp.points.length - 1 || ['35歲', '40歲', '45歲'].includes(p.label));
+  return `
+  <section id="retire48BlueprintCard" class="mt-5 bm-sys-card rounded-[24px] p-4 sm:p-5 space-y-4">
+    <!-- Card Header -->
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h3 class="text-[15px] font-extrabold tracking-tight ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">🎯 ${bp.targetAgeLabel} SCHG → QQQI 退休藍圖</h3>
+          <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isAllIn ? (isDarkP ? 'bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30' : 'bg-purple-50 text-purple-700 border border-purple-200/80') : (isDarkP ? 'bg-pink-500/20 text-pink-200 border border-pink-400/30' : 'bg-pink-50 text-pink-600 border border-pink-200/80')}">${isAllIn ? '極致全投' : '高紀律實戰'}</span>
+        </div>
+        <p class="text-[10.5px] tabular-nums mt-0.5 ${isDarkP ? 'text-purple-200/70' : 'text-slate-500'}">${bp.startYm} ～ ${bp.endYm}（共 ${bp.totalMonths} 個月 · 起投 ${formatMoney(bp.firstMonthDca, 'MOP')}/月 · 年化 ${cfg.schgCagr}%）</p>
+      </div>
+      <button type="button" id="toggleRetire48CfgBtn" class="tap-scale h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition ${openCfg ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-200/80 text-pink-700')}">
+        <span>⚙️</span><span>${openCfg ? '收合藍圖' : '調整藍圖'}</span>
+      </button>
+    </div>
+
+    <!-- Collapsible 2-Phase Parameter Panel (Default Collapsed) -->
+    ${openCfg ? `
+    <div class="rounded-[20px] p-3.5 space-y-3.5 ${isDarkP ? 'bg-white/5 border border-white/10' : 'bg-[#fff7fb]/90 border border-pink-200/70'}">
+      <!-- Mode 2-way Capsule -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-extrabold ${isDarkP ? 'text-purple-100' : 'text-[#2d1b2e]'}">⚡ 快捷投入模式</div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full ${isDarkP ? 'bg-black/30 border border-white/10' : 'bg-white border border-pink-100'}">
+          <button type="button" data-r48-mode="disciplined" class="tap-scale py-1.5 px-2.5 rounded-full text-[11px] font-bold transition whitespace-nowrap ${!isAllIn ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'text-purple-200/75 hover:text-white' : 'text-slate-500')}">高紀律實戰（預設）</button>
+          <button type="button" data-r48-mode="allin" class="tap-scale py-1.5 px-2.5 rounded-full text-[11px] font-bold transition whitespace-nowrap ${isAllIn ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'text-purple-200/75 hover:text-white' : 'text-slate-500')}">極致全投</button>
+        </div>
+        <div class="text-[10px] tabular-nums leading-relaxed ${isDarkP ? 'text-purple-200/70' : 'text-slate-500'}">
+          ${isAllIn
+            ? '月結餘全投（2027-06 起投 MOP$ 7,784，每年 4 月自動隨加薪實領 +475），3工/花紅/現金分享/津貼 100% 投入。'
+            : '2027-06 起每月保留 MOP$ 784 彈性零用（起投 MOP$ 7,000，每年 4 月自動隨加薪實領 +475），非固定收入投入 80%。'}
+        </div>
+      </div>
+
+      <!-- Phase 1: Accumulation -->
+      <div class="pt-2.5 border-t space-y-2.5 ${isDarkP ? 'border-white/10' : 'border-pink-200/60'}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold ${isDarkP ? 'text-purple-100' : 'text-[#2d1b2e]'}">📈 累積期設定（${bp.startYm} 起跑）</span>
+          <span class="text-[10px] tabular-nums ${isDarkP ? 'text-emerald-300' : 'text-emerald-700'}">央積金 5%+5% · 年化 3.5%</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${[
+            ['2032-05', '35.5歲／5年'],
+            ['2041-12', '45歲 (2041-12)'],
+            ['2044-12', '48歲退休 (2044-12)']
+          ].map(([ymVal, lbl]) => `
+            <button type="button" data-r48-end="${ymVal}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition whitespace-nowrap ${bp.endYm === ymVal ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'bg-white/10 text-purple-100 border border-white/10' : 'bg-white text-slate-600 border border-pink-100')}">${lbl}</button>
+          `).join('')}
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold mb-1 ${isDarkP ? 'text-slate-400' : 'text-slate-500'}" for="r48StartYmInput">起始年月</label>
+            <input id="r48StartYmInput" type="month" value="${bp.startYm}" class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums ${isDarkP ? 'bg-white/10 border-white/15 text-white' : 'bg-white border-pink-200 text-slate-800'}" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold mb-1 ${isDarkP ? 'text-slate-400' : 'text-slate-500'}" for="r48EndYmInput">目標結束年月</label>
+            <input id="r48EndYmInput" type="month" value="${bp.endYm}" class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums ${isDarkP ? 'bg-white/10 border-white/15 text-white' : 'bg-white border-pink-200 text-slate-800'}" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold ${isDarkP ? 'text-purple-100' : 'text-slate-700'}">SCHG 預估年化報酬率：<b id="r48CagrLabel" class="tabular-nums text-pink-500">${cfg.schgCagr}%</b></span>
+            <div class="inline-flex items-center gap-1">
+              ${[[7, '7% 保守'], [10, '10% 中性'], [13, '13% 樂觀']].map(([v, l]) => `
+                <button type="button" data-r48-cagr="${v}" class="tap-scale px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap ${Number(cfg.schgCagr) === v ? 'bm-primary-pill text-white' : (isDarkP ? 'bg-white/10 text-purple-200' : 'bg-white text-slate-600 border border-pink-100')}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+          <input id="r48CagrSlider" type="range" min="0" max="18" step="0.5" value="${cfg.schgCagr}" class="w-full accent-pink-500 cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Phase 2: 48-yr Dividend Phase -->
+      <div class="pt-2.5 border-t space-y-2.5 ${isDarkP ? 'border-white/10' : 'border-pink-200/60'}">
+        <div class="text-[11px] font-extrabold ${isDarkP ? 'text-purple-100' : 'text-[#2d1b2e]'}">💸 ${bp.targetAgeLabel}領息期設定（SCHG → QQQI 轉換）</div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold ${isDarkP ? 'text-purple-100' : 'text-slate-700'}">QQQI 配置：<b id="r48QqqiLabel" class="tabular-nums text-pink-500">${qqqiPct}%</b> · SCHG 留倉 <b id="r48SchgRemainLabel" class="tabular-nums">${schgPct}%</b></span>
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-r48-qqqi="60" class="tap-scale px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap ${qqqiPct === 60 ? 'bm-primary-pill text-white' : (isDarkP ? 'bg-white/10 text-purple-200' : 'bg-white text-slate-600 border border-pink-100')}">60/40 推薦</button>
+              <button type="button" data-r48-qqqi="100" class="tap-scale px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap ${qqqiPct === 100 ? 'bm-primary-pill text-white' : (isDarkP ? 'bg-white/10 text-purple-200' : 'bg-white text-slate-600 border border-pink-100')}">100% QQQI</button>
+            </div>
+          </div>
+          <input id="r48QqqiSlider" type="range" min="0" max="100" step="5" value="${qqqiPct}" class="w-full accent-pink-500 cursor-pointer" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[10.5px] font-bold ${isDarkP ? 'text-purple-100' : 'text-slate-700'}" for="r48GrossYieldInput">QQQI 稅前年化配息率 (%)</label>
+          <div class="flex items-center gap-1.5">
+            <input id="r48GrossYieldInput" type="number" min="1" max="30" step="0.5" value="${cfg.qqqiGrossYieldPct}" class="w-20 px-2.5 py-1 rounded-xl border text-xs font-bold text-center tabular-nums ${isDarkP ? 'bg-white/10 border-white/15 text-white' : 'bg-white border-pink-200 text-slate-800'}" />
+            <span class="text-[10px] font-bold tabular-nums ${isDarkP ? 'text-emerald-300' : 'text-emerald-600'}">實領 ${bp.effectiveQqqiYieldPct}%</span>
+          </div>
+        </div>
+        <label class="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+          <span class="text-[11px] font-bold ${isDarkP ? 'text-purple-100' : 'text-slate-700'}">🇺🇸 澳門非美居民 30% 美國預扣稅</span>
+          <input id="r48Tax30Toggle" type="checkbox" ${tax30On ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
+        </label>
+        <label class="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+          <span class="text-[11px] font-bold ${isDarkP ? 'text-purple-100' : 'text-slate-700'}">✨ ${schgPct}% SCHG 每年免稅賣出 4% 提領</span>
+          <input id="r48SchgSell4Toggle" type="checkbox" ${sell4On ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
+        </label>
+      </div>
+    </div>` : ''}
+
+    <!-- Top 2 Core KPI Bento Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-[20px] p-3.5 space-y-1 ${isDarkP ? 'bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-indigo-500/15 border border-pink-400/25' : 'bg-gradient-to-br from-[#fff5f9] via-white to-[#f6f1ff] border border-pink-200/80'}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold ${isDarkP ? 'text-pink-200' : 'text-pink-700'}">🌸 ${bp.targetAgeLabel} 預估投資資產</span>
+          <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isDarkP ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-100/80 text-pink-700'}">複利佔 ${bp.compoundSharePct}%</span>
+        </div>
+        <div class="text-[24px] sm:text-[26px] font-black tabular-nums tracking-tight leading-tight ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">${formatMoney(bp.finalAssetsMop, 'MOP')}</div>
+        <div class="text-[10px] tabular-nums leading-snug ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
+          含央積金總淨值約 <b class="${isDarkP ? 'text-emerald-300' : 'text-emerald-700'}">${formatMoney(bp.finalNetWithCpfMop, 'MOP')}</b>（央積金 ${formatMoney(bp.finalCpfMop, 'MOP')}）
+        </div>
+      </div>
+
+      <div class="rounded-[20px] p-3.5 space-y-1 ${isDarkP ? 'bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-sky-500/15 border border-emerald-400/25' : 'bg-gradient-to-br from-[#f2fdf8] via-white to-[#f0f9ff] border border-emerald-200/80'}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold ${isDarkP ? 'text-emerald-200' : 'text-emerald-800'}">💰 ${bp.targetAgeLabel} 預估稅後月領息</span>
+          <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isDarkP ? 'bg-emerald-500/20 text-emerald-200' : 'bg-emerald-100/80 text-emerald-700'}">實領 ${bp.effectiveQqqiYieldPct}%</span>
+        </div>
+        <div class="text-[24px] sm:text-[26px] font-black tabular-nums tracking-tight leading-tight ${isDarkP ? 'text-emerald-300' : 'text-emerald-700'}">${formatMoney(bp.monthlyIncomeMop, 'MOP')}<span class="text-xs font-bold opacity-75">/月</span></div>
+        <div class="text-[10px] tabular-nums leading-snug ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
+          ${qqqiPct}% QQQI ${tax30On ? '稅後' : '稅前'} + ${schgPct}% SCHG ${sell4On ? `年賣4% (+${formatMoney(bp.schgMonthlySellMop, 'MOP')})` : '抗通膨'}
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-time Achievement Progress Bar & Milestones -->
+    <div class="rounded-[18px] p-3 space-y-2 ${isDarkP ? 'bg-white/5 border border-white/10' : 'bg-pink-50/45 border border-pink-100/90'}">
+      <div class="flex items-center justify-between gap-2 text-[11px]">
+        <span class="font-extrabold ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">🚀 SCHG／美股現值達成進度</span>
+        <span class="font-black tabular-nums ${isDarkP ? 'text-pink-300' : 'text-pink-600'}">${bp.achievePctText}%</span>
+      </div>
+      <div class="h-2.5 rounded-full overflow-hidden ${isDarkP ? 'bg-white/10' : 'bg-white border border-pink-100'}">
+        <div class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-500 transition-all duration-500" style="width:${Math.max(bp.openingMop > 0 ? 2 : 0, bp.achievePctRaw)}%"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 flex-wrap text-[10px] tabular-nums ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
+        <span>已持有 <b class="${isDarkP ? 'text-white' : 'text-slate-800'}">${formatMoney(bp.openingMop, 'MOP')}</b> · 距下個百萬 (${formatMoney(bp.nextMillionMop, 'MOP')}) 差 <b>${formatMoney(bp.gapToNextMillionMop, 'MOP')}</b></span>
+        <span class="font-bold ${isDarkP ? 'text-amber-300' : 'text-amber-700'}">⏳ ${bp.countdownText}</span>
+      </div>
+    </div>
+
+    <!-- 31 ~ 48 Age Dual-Curve Compound Chart -->
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span class="text-xs font-extrabold ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">📊 31 歲 ～ ${bp.targetAgeLabel} 累計本金 vs. 預估總資產</span>
+        <span class="text-[10px] ${isDarkP ? 'text-purple-200/65' : 'text-slate-400'}">點擊曲線節點查看該歲數月領息</span>
+      </div>
+      <div class="relative h-56 w-full">
+        <canvas id="retire48Chart"></canvas>
+      </div>
+      <!-- Quick Age Pills & Clickable Node Inspector -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        ${quickAges.map(pt => {
+          const pIdx = bp.points.indexOf(pt);
+          const active = pIdx === selIdx;
+          return `<button type="button" data-r48-node-idx="${pIdx}" class="tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold tabular-nums transition ${active ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'bg-white/10 text-purple-200 hover:bg-white/15' : 'bg-pink-50 text-slate-600 border border-pink-100 hover:bg-pink-100/70')}">${pt.label}</button>`;
+        }).join('')}
+      </div>
+      <div id="retire48NodeDetail" class="rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap ${isDarkP ? 'bg-white/8 border border-white/12' : 'bg-[#fff9fc] border border-pink-200/70'}">
+        <div class="min-w-0">
+          <div class="text-[11px] font-extrabold ${isDarkP ? 'text-pink-200' : 'text-pink-700'}">✨ ${selPt.ageText} 預估切片</div>
+          <div class="text-[10px] tabular-nums mt-0.5 ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
+            累計本金 ${formatMoney(selPt.principal, 'MOP')} · 央積金 ${formatMoney(selPt.cpfBalance, 'MOP')}
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-xs font-black tabular-nums ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">資產 ${formatMoney(selPt.totalAssets, 'MOP')}</div>
+          <div class="text-[10.5px] font-extrabold tabular-nums ${isDarkP ? 'text-emerald-300' : 'text-emerald-600'}">預估月領息 ${formatMoney(selPt.monthlyIncome, 'MOP')}/月</div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+})()}
 `;
 const alloc = {};
 state.holdings.forEach(h => {
@@ -6552,6 +7595,117 @@ maintainAspectRatio: false,
 cutout: '68%',
 plugins: {
 legend: { position: 'right', labels: { boxWidth: 10, padding: 12, color: isDarkAlloc ? '#f3e8ff' : '#475569', font: { size: 11, weight: '600' } } }
+}
+}
+});
+}
+const r48Canvas = document.getElementById('retire48Chart');
+if (r48Canvas && typeof Chart !== 'undefined') {
+const bpChart = computeRetire48Blueprint();
+window.__lastRetire48Points = bpChart.points;
+const isDarkR48 = !!(state.theme && state.theme.darkMode);
+const ctxR48 = r48Canvas.getContext('2d');
+const gradFill = ctxR48.createLinearGradient(0, 0, 0, 220);
+gradFill.addColorStop(0, isDarkR48 ? 'rgba(244, 114, 182, 0.34)' : 'rgba(244, 114, 182, 0.28)');
+gradFill.addColorStop(1, isDarkR48 ? 'rgba(167, 139, 250, 0.02)' : 'rgba(167, 139, 250, 0.02)');
+retire48ChartInstance = new Chart(ctxR48, {
+type: 'line',
+data: {
+labels: bpChart.points.map(p => p.label),
+datasets: [
+{
+label: '預估總資產 (MOP)',
+data: bpChart.points.map(p => p.totalAssets),
+borderColor: isDarkR48 ? '#f472b6' : '#ec4899',
+backgroundColor: gradFill,
+borderWidth: 2.5,
+fill: true,
+tension: 0.34,
+pointRadius: 3,
+pointHoverRadius: 6,
+pointBackgroundColor: isDarkR48 ? '#fbcfe8' : '#ec4899',
+pointBorderColor: isDarkR48 ? '#181028' : '#ffffff',
+pointBorderWidth: 1.5
+},
+{
+label: '累計本金 (MOP)',
+data: bpChart.points.map(p => p.principal),
+borderColor: isDarkR48 ? '#67e8f9' : '#8b5cf6',
+backgroundColor: 'transparent',
+borderWidth: 2,
+borderDash: [5, 4],
+fill: false,
+tension: 0.25,
+pointRadius: 2,
+pointHoverRadius: 5,
+pointBackgroundColor: isDarkR48 ? '#67e8f9' : '#8b5cf6'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+interaction: { mode: 'index', intersect: false },
+onClick: (evt, elements) => {
+if (!elements || !elements.length) return;
+const idx = elements[0].index;
+if (window.selectRetire48Node) window.selectRetire48Node(idx);
+},
+plugins: {
+legend: {
+position: 'top',
+align: 'end',
+labels: {
+boxWidth: 10,
+boxHeight: 10,
+usePointStyle: true,
+color: isDarkR48 ? '#f3e8ff' : '#475569',
+font: { size: 10.5, weight: '700' }
+}
+},
+tooltip: {
+backgroundColor: isDarkR48 ? 'rgba(20, 14, 38, 0.94)' : 'rgba(45, 27, 46, 0.92)',
+titleColor: '#fbcfe8',
+bodyColor: '#ffffff',
+padding: 10,
+cornerRadius: 12,
+callbacks: {
+title: (items) => {
+const pt = bpChart.points[items[0]?.dataIndex];
+return pt ? pt.ageText : '';
+},
+label: (ctx) => `${ctx.dataset.label}: MOP$ ${Number(ctx.parsed.y || 0).toLocaleString()}`,
+afterBody: (items) => {
+const pt = bpChart.points[items[0]?.dataIndex];
+return pt ? [`預估月領息: MOP$ ${pt.monthlyIncome.toLocaleString()}/月`, `央積金預估: MOP$ ${pt.cpfBalance.toLocaleString()}`] : [];
+}
+}
+}
+},
+scales: {
+x: {
+grid: { display: false },
+ticks: {
+color: isDarkR48 ? 'rgba(233, 213, 255, 0.72)' : '#64748b',
+font: { size: 10, weight: '700', family: "'Plus Jakarta Sans', sans-serif" },
+maxRotation: 0,
+autoSkip: true,
+maxTicksLimit: 8
+}
+},
+y: {
+grid: { color: isDarkR48 ? 'rgba(255, 255, 255, 0.08)' : 'rgba(236, 72, 153, 0.08)' },
+ticks: {
+color: isDarkR48 ? 'rgba(233, 213, 255, 0.72)' : '#64748b',
+font: { size: 10, weight: '700', family: "'Plus Jakarta Sans', sans-serif" },
+callback: (v) => {
+const num = Number(v) || 0;
+if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+if (num >= 1000) return Math.round(num / 1000) + 'k';
+return num;
+}
+}
+}
 }
 }
 });
@@ -8097,7 +9251,7 @@ catBudgetModal.classList.add('hidden');
 showToast(`已更新「${editingCatBudgetName}」預算為 MOP$ ${val}`);
 renderApp();
 });
-['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'paydayModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
+['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'paydayModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
 const el = document.getElementById(mid);
 if (el) {
 el.addEventListener('click', ev => {
@@ -9149,6 +10303,276 @@ state.selectedMonth = nowIso.slice(0, 7);
 state.calendarSelectedDate = nowIso;
 state.ledgerAllMonths = false;
 renderApp();
+});
+['openPayrollRulesBtn', 'calOpenPayrollRulesBtn'].forEach(btnId => {
+document.getElementById(btnId)?.addEventListener('click', () => {
+if (window.openPayrollRulesModal) window.openPayrollRulesModal();
+});
+});
+document.getElementById('calJumpPaydaySummaryBtn')?.addEventListener('click', (e) => {
+const pd = e.currentTarget.dataset.calJumpPayday;
+if (pd) {
+state.calendarSelectedDate = pd;
+renderApp();
+}
+});
+document.querySelectorAll('[data-post-rule-salary]').forEach(btn => {
+btn.addEventListener('click', (e) => {
+const ym = btn.dataset.postRuleSalary;
+if (!ym) return;
+const postKey = `salary_${ym}`;
+if (isRuleAlreadyPosted(postKey)) {
+showToast('本月薪資已入帳，不重複寫入');
+return;
+}
+const pr = getMacauMonthlyPayroll(ym);
+const acc = getPreferredMopAccount();
+const txId = 'tx_sal_' + Date.now();
+const txObj = {
+id: txId,
+type: 'income',
+amount: pr.netSalary,
+currency: 'MOP',
+category: '薪資收入',
+note: `${ym} 澳門實領月薪（底薪 ${pr.baseSalary.toLocaleString()}${pr.triplePayExtra > 0 ? ` + 3工 ${pr.triplePayExtra.toLocaleString()}` : ''} − 扣款 ${pr.totalDeduction.toLocaleString()}）`,
+date: pr.payday,
+accountId: acc ? acc.id : null,
+methodLabel: acc ? acc.name : '澳門出糧戶口',
+rulePostKey: postKey,
+lockedRates: { ...(state.rates || {}) }
+};
+state.transactions.unshift(txObj);
+const prevBal = acc ? acc.balance : null;
+if (acc) {
+const delta = convertCurrency(pr.netSalary, 'MOP', acc.currency);
+acc.balance = Number((acc.balance + delta).toFixed(2));
+}
+const cfg = getMacauPayrollCfg();
+cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: txId };
+triggerHaptic(12);
+if (typeof launchSparkleBurst === 'function') launchSparkleBurst(e.clientX, e.clientY);
+saveStateToStorage();
+renderApp();
+showToast(`💰 已一鍵入帳 ${ym} 實領月薪 ${formatMoney(pr.netSalary, 'MOP')}`, () => {
+state.transactions = state.transactions.filter(t => t.id !== txId);
+if (acc && prevBal !== null) acc.balance = prevBal;
+if (cfg.postedLog) delete cfg.postedLog[postKey];
+saveStateToStorage();
+renderApp();
+showToast('已復原該筆月薪入帳');
+});
+});
+});
+document.querySelectorAll('[data-post-rule-expenses]').forEach(btn => {
+btn.addEventListener('click', () => {
+const ym = btn.dataset.postRuleExpenses;
+if (!ym) return;
+const postKey = `exp_${ym}`;
+if (isRuleAlreadyPosted(postKey)) {
+showToast('本月固定與分期支出已記帳，不重複寫入');
+return;
+}
+const expInfo = getMonthlyExpenses(ym);
+if (!expInfo.items.length || expInfo.total <= 0) return;
+const acc = getPreferredMopAccount();
+const prevBal = acc ? acc.balance : null;
+const todayIso = getLocalIsoDate();
+const txDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
+const nowBase = Date.now();
+const createdIds = [];
+expInfo.items.forEach((item, idx) => {
+const txId = `tx_fexp_${nowBase}_${idx}`;
+createdIds.push(txId);
+state.transactions.unshift({
+id: txId,
+type: 'expense',
+amount: item.amount,
+currency: 'MOP',
+category: item.category || '居住帳單',
+note: `${ym} ${item.name}（固定／分期）`,
+date: txDate,
+accountId: acc ? acc.id : null,
+methodLabel: acc ? acc.name : '澳門出糧戶口',
+rulePostKey: postKey,
+lockedRates: { ...(state.rates || {}) }
+});
+});
+if (acc) {
+const delta = convertCurrency(expInfo.total, 'MOP', acc.currency);
+acc.balance = Number((acc.balance - delta).toFixed(2));
+}
+const cfg = getMacauPayrollCfg();
+cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: createdIds[0] };
+triggerHaptic(12);
+saveStateToStorage();
+renderApp();
+showToast(`📋 已一鍵記帳 ${ym} 固定支出 ${expInfo.items.length} 筆（共 ${formatMoney(expInfo.total, 'MOP')}）`, () => {
+const idSet = new Set(createdIds);
+state.transactions = state.transactions.filter(t => !idSet.has(t.id));
+if (acc && prevBal !== null) acc.balance = prevBal;
+if (cfg.postedLog) delete cfg.postedLog[postKey];
+saveStateToStorage();
+renderApp();
+showToast('已復原本月固定支出入帳');
+});
+});
+});
+document.querySelectorAll('[data-open-extra-confirm]').forEach(btn => {
+btn.addEventListener('click', () => {
+if (window.openExtraIncomeConfirmModal) {
+window.openExtraIncomeConfirmModal({
+postKey: btn.dataset.openExtraConfirm || '',
+title: btn.dataset.extraTitle || '額外收入',
+icon: btn.dataset.extraIcon || '🎁',
+date: btn.dataset.extraDate || getLocalIsoDate(),
+category: btn.dataset.extraCat || '其他收入',
+amount: Number(btn.dataset.extraAmt) || 0
+});
+}
+});
+});
+// Module 2: Retire 48 SCHG -> QQQI Blueprint Interactive Listeners
+window.selectRetire48Node = (idx) => {
+const pts = window.__lastRetire48Points || computeRetire48Blueprint().points;
+const safeIdx = Math.max(0, Math.min(pts.length - 1, Number(idx) || 0));
+state.retire48SelectedIdx = safeIdx;
+const pt = pts[safeIdx];
+const detailEl = document.getElementById('retire48NodeDetail');
+if (pt && detailEl) {
+const isDarkD = !!(state.theme && state.theme.darkMode);
+detailEl.innerHTML = `
+<div class="min-w-0">
+  <div class="text-[11px] font-extrabold ${isDarkD ? 'text-pink-200' : 'text-pink-700'}">✨ ${pt.ageText} 預估切片</div>
+  <div class="text-[10px] tabular-nums mt-0.5 ${isDarkD ? 'text-purple-200/75' : 'text-slate-500'}">
+    累計本金 ${formatMoney(pt.principal, 'MOP')} · 央積金 ${formatMoney(pt.cpfBalance, 'MOP')}
+  </div>
+</div>
+<div class="text-right shrink-0">
+  <div class="text-xs font-black tabular-nums ${isDarkD ? 'text-white' : 'text-[#2d1b2e]'}">資產 ${formatMoney(pt.totalAssets, 'MOP')}</div>
+  <div class="text-[10.5px] font-extrabold tabular-nums ${isDarkD ? 'text-emerald-300' : 'text-emerald-600'}">預估月領息 ${formatMoney(pt.monthlyIncome, 'MOP')}/月</div>
+</div>`;
+}
+document.querySelectorAll('[data-r48-node-idx]').forEach(b => {
+const isDarkD = !!(state.theme && state.theme.darkMode);
+const active = Number(b.dataset.r48NodeIdx) === safeIdx;
+b.className = `tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold tabular-nums transition ${active ? 'bm-primary-pill text-white shadow-xs' : (isDarkD ? 'bg-white/10 text-purple-200 hover:bg-white/15' : 'bg-pink-50 text-slate-600 border border-pink-100 hover:bg-pink-100/70')}`;
+});
+};
+document.getElementById('toggleRetire48CfgBtn')?.addEventListener('click', () => {
+state.retire48SettingsOpen = !state.retire48SettingsOpen;
+triggerHaptic(8);
+renderApp();
+});
+document.querySelectorAll('[data-r48-mode]').forEach(btn => {
+btn.addEventListener('click', () => {
+const bpCfg = getRetire48Cfg();
+const nextMode = btn.dataset.r48Mode === 'allin' ? 'allin' : 'disciplined';
+bpCfg.mode = nextMode;
+bpCfg.flexBufferMop = nextMode === 'allin' ? 0 : 784;
+bpCfg.extraInvestRatio = nextMode === 'allin' ? 1.0 : 0.8;
+saveStateToStorage();
+triggerHaptic(10);
+renderApp();
+});
+});
+document.querySelectorAll('[data-r48-end]').forEach(btn => {
+btn.addEventListener('click', () => {
+const bpCfg = getRetire48Cfg();
+const val = btn.dataset.r48End;
+if (val && /^\d{4}-\d{2}$/.test(val)) {
+bpCfg.endYm = val;
+state.retire48SelectedIdx = null;
+saveStateToStorage();
+triggerHaptic(10);
+renderApp();
+}
+});
+});
+document.getElementById('r48StartYmInput')?.addEventListener('change', (e) => {
+const val = String(e.target.value || '').trim();
+if (!/^\d{4}-\d{2}$/.test(val)) return;
+const bpCfg = getRetire48Cfg();
+bpCfg.startYm = val;
+if (bpCfg.endYm < val) bpCfg.endYm = val;
+state.retire48SelectedIdx = null;
+saveStateToStorage();
+renderApp();
+});
+document.getElementById('r48EndYmInput')?.addEventListener('change', (e) => {
+const val = String(e.target.value || '').trim();
+if (!/^\d{4}-\d{2}$/.test(val)) return;
+const bpCfg = getRetire48Cfg();
+bpCfg.endYm = val < bpCfg.startYm ? bpCfg.startYm : val;
+state.retire48SelectedIdx = null;
+saveStateToStorage();
+renderApp();
+});
+document.querySelectorAll('[data-r48-cagr]').forEach(btn => {
+btn.addEventListener('click', () => {
+const bpCfg = getRetire48Cfg();
+bpCfg.schgCagr = Math.min(18, Math.max(0, Number(btn.dataset.r48Cagr) || 10));
+saveStateToStorage();
+triggerHaptic(8);
+renderApp();
+});
+});
+document.getElementById('r48CagrSlider')?.addEventListener('input', (e) => {
+const lbl = document.getElementById('r48CagrLabel');
+if (lbl) lbl.textContent = `${e.target.value}%`;
+});
+document.getElementById('r48CagrSlider')?.addEventListener('change', (e) => {
+const bpCfg = getRetire48Cfg();
+bpCfg.schgCagr = Math.min(18, Math.max(0, Number(e.target.value) || 0));
+saveStateToStorage();
+renderApp();
+});
+document.querySelectorAll('[data-r48-qqqi]').forEach(btn => {
+btn.addEventListener('click', () => {
+const bpCfg = getRetire48Cfg();
+bpCfg.qqqiWeightPct = Math.min(100, Math.max(0, Number(btn.dataset.r48Qqqi) || 60));
+saveStateToStorage();
+triggerHaptic(8);
+renderApp();
+});
+});
+document.getElementById('r48QqqiSlider')?.addEventListener('input', (e) => {
+const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+const lblQ = document.getElementById('r48QqqiLabel');
+const lblS = document.getElementById('r48SchgRemainLabel');
+if (lblQ) lblQ.textContent = `${v}%`;
+if (lblS) lblS.textContent = `${100 - v}%`;
+});
+document.getElementById('r48QqqiSlider')?.addEventListener('change', (e) => {
+const bpCfg = getRetire48Cfg();
+bpCfg.qqqiWeightPct = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+saveStateToStorage();
+renderApp();
+});
+document.getElementById('r48GrossYieldInput')?.addEventListener('change', (e) => {
+const bpCfg = getRetire48Cfg();
+const v = Math.min(30, Math.max(1, Number(e.target.value) || 14));
+bpCfg.qqqiGrossYieldPct = v;
+saveStateToStorage();
+renderApp();
+});
+document.getElementById('r48Tax30Toggle')?.addEventListener('change', (e) => {
+const bpCfg = getRetire48Cfg();
+bpCfg.usWithholding30 = !!e.target.checked;
+saveStateToStorage();
+triggerHaptic(8);
+renderApp();
+});
+document.getElementById('r48SchgSell4Toggle')?.addEventListener('change', (e) => {
+const bpCfg = getRetire48Cfg();
+bpCfg.schgSell4Pct = !!e.target.checked;
+saveStateToStorage();
+triggerHaptic(8);
+renderApp();
+});
+document.querySelectorAll('[data-r48-node-idx]').forEach(btn => {
+btn.addEventListener('click', () => {
+window.selectRetire48Node && window.selectRetire48Node(Number(btn.dataset.r48NodeIdx));
+});
 });
 document.querySelectorAll('[data-cal-date]').forEach(btn => {
 btn.addEventListener('click', () => {
@@ -11536,6 +12960,191 @@ renderApp();
 showToast('✨ 已復原全部商戶記憶規則');
 });
 });
+// Module 1 Modals: Macau Payroll Rules & Extra Income Confirmation
+window.openPayrollRulesModal = () => {
+const cfg = getMacauPayrollCfg();
+const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+const setC = (id, b) => { const el = document.getElementById(id); if (el) el.checked = !!b; };
+setV('prBase2026', cfg.baseSalary2026);
+setV('prAnnualRaise', cfg.annualRaiseMop);
+setV('prFssFixed', cfg.fssFixedMop);
+setV('prCpfEmpPct', cfg.cpfEmpPct);
+setV('prExpFamPre', cfg.expFamilyPre);
+setV('prExpFamPost', cfg.expFamilyPost);
+setV('prExpFoodPost', cfg.expFoodPost);
+setV('prExpTelecom', cfg.expTelecom);
+setV('prExpCardDebt', cfg.expCardDebt);
+setV('prExpCousinDebt', cfg.expCousinDebt);
+setV('prExpPhoneInst', cfg.expPhoneInst);
+setC('prCnyEnabled', cfg.cnyBonusEnabled !== false);
+setV('prCnyOverride', cfg.cnyBonusOverrideMop || '');
+setC('prCashShareEnabled', cfg.cashShareEnabled !== false);
+setV('prCashShareMop', cfg.cashShareMop);
+setC('prDisabilityEnabled', cfg.disabilityEnabled !== false);
+setV('prDisabilityMop', cfg.disabilityMop);
+document.getElementById('payrollRulesModal')?.classList.remove('hidden');
+if (window.lucide) window.lucide.createIcons();
+};
+document.getElementById('closePayrollRulesModalBtn')?.addEventListener('click', () => {
+document.getElementById('payrollRulesModal')?.classList.add('hidden');
+});
+document.getElementById('prDisNormalBtn')?.addEventListener('click', () => {
+const el = document.getElementById('prDisabilityMop');
+if (el) el.value = 10000;
+});
+document.getElementById('prDisSpecialBtn')?.addEventListener('click', () => {
+const el = document.getElementById('prDisabilityMop');
+if (el) el.value = 20000;
+});
+document.getElementById('resetPayrollRulesBtn')?.addEventListener('click', () => {
+const keepLog = { ...((state.macauPayrollCfg && state.macauPayrollCfg.postedLog) || {}) };
+state.macauPayrollCfg = {
+baseSalary2026: 11700,
+annualRaiseMop: 500,
+raiseStartMonth: 4,
+fssFixedMop: 30,
+cpfEmpPct: 5,
+cpfErPct: 5,
+expFamilyPre: 2000,
+expFamilyPost: 3000,
+expFoodPost: 600,
+expTelecom: 176,
+expCardDebt: 700,
+expCousinDebt: 2000,
+expPhoneInst: 2000,
+cnyBonusEnabled: true,
+cnyBonusMonths: 1,
+cnyBonusOverrideMop: 0,
+cashShareEnabled: true,
+cashShareMop: 10000,
+disabilityEnabled: true,
+disabilityMop: 10000,
+postedLog: keepLog
+};
+saveStateToStorage();
+window.openPayrollRulesModal();
+renderApp();
+showToast('🇲🇴 已恢復澳門薪資與 3 階段收支預設值');
+});
+document.getElementById('payrollRulesForm')?.addEventListener('submit', e => {
+e.preventDefault();
+const cfg = getMacauPayrollCfg();
+const num = (id, fb) => {
+const raw = document.getElementById(id)?.value;
+const v = parseFloat(raw);
+return Number.isFinite(v) && v >= 0 ? v : fb;
+};
+const chk = (id) => !!document.getElementById(id)?.checked;
+cfg.baseSalary2026 = num('prBase2026', 11700);
+cfg.annualRaiseMop = num('prAnnualRaise', 500);
+cfg.fssFixedMop = num('prFssFixed', 30);
+cfg.cpfEmpPct = Math.min(20, num('prCpfEmpPct', 5));
+cfg.expFamilyPre = num('prExpFamPre', 2000);
+cfg.expFamilyPost = num('prExpFamPost', 3000);
+cfg.expFoodPost = num('prExpFoodPost', 600);
+cfg.expTelecom = num('prExpTelecom', 176);
+cfg.expCardDebt = num('prExpCardDebt', 700);
+cfg.expCousinDebt = num('prExpCousinDebt', 2000);
+cfg.expPhoneInst = num('prExpPhoneInst', 2000);
+cfg.cnyBonusEnabled = chk('prCnyEnabled');
+cfg.cnyBonusOverrideMop = num('prCnyOverride', 0);
+cfg.cashShareEnabled = chk('prCashShareEnabled');
+cfg.cashShareMop = num('prCashShareMop', 10000);
+cfg.disabilityEnabled = chk('prDisabilityEnabled');
+cfg.disabilityMop = num('prDisabilityMop', 10000);
+saveStateToStorage();
+document.getElementById('payrollRulesModal')?.classList.add('hidden');
+triggerHaptic(12);
+renderApp();
+showToast('✨ 澳門薪資與收支規則已儲存並同步');
+});
+
+window.openExtraIncomeConfirmModal = (opts = {}) => {
+const iconEl = document.getElementById('extraConfirmIcon');
+const titleEl = document.getElementById('extraConfirmTitle');
+const subEl = document.getElementById('extraConfirmDateSub');
+const pkEl = document.getElementById('extraConfirmPostKey');
+const catEl = document.getElementById('extraConfirmCategory');
+const dtEl = document.getElementById('extraConfirmDate');
+const noteEl = document.getElementById('extraConfirmNote');
+const amtEl = document.getElementById('extraConfirmAmount');
+const accSel = document.getElementById('extraConfirmAccount');
+if (iconEl) iconEl.textContent = opts.icon || '🎁';
+if (titleEl) titleEl.textContent = opts.title || '確認額外收入入帳';
+if (subEl) subEl.textContent = `發放日期：${opts.date || getLocalIsoDate()} · 可直接修改為實收金額`;
+if (pkEl) pkEl.value = opts.postKey || '';
+if (catEl) catEl.value = opts.category || '其他收入';
+if (dtEl) dtEl.value = opts.date || getLocalIsoDate();
+if (noteEl) noteEl.value = opts.title || '額外收入';
+if (amtEl) amtEl.value = Number(opts.amount) > 0 ? Number(opts.amount) : '';
+if (accSel) {
+const accs = Array.isArray(state.accounts) ? state.accounts : [];
+const pref = getPreferredMopAccount();
+const ordered = [...accs].sort((a, b) => (b.currency === 'MOP' ? 1 : 0) - (a.currency === 'MOP' ? 1 : 0));
+accSel.innerHTML = ordered.length
+? ordered.map(a => `<option value="${a.id}" ${pref && a.id === pref.id ? 'selected' : ''}>${a.name} (${a.currency}) · 餘額 ${formatMoney(a.balance, a.currency)}</option>`).join('')
+: '<option value="">澳門主帳戶 (MOP)</option>';
+}
+document.getElementById('extraIncomeConfirmModal')?.classList.remove('hidden');
+if (window.lucide) window.lucide.createIcons();
+setTimeout(() => { amtEl?.focus(); amtEl?.select(); }, 60);
+};
+document.getElementById('closeExtraConfirmBtn')?.addEventListener('click', () => {
+document.getElementById('extraIncomeConfirmModal')?.classList.add('hidden');
+});
+document.getElementById('extraIncomeConfirmForm')?.addEventListener('submit', e => {
+e.preventDefault();
+const postKey = (document.getElementById('extraConfirmPostKey')?.value || '').trim();
+const category = (document.getElementById('extraConfirmCategory')?.value || '其他收入').trim();
+const txDate = (document.getElementById('extraConfirmDate')?.value || getLocalIsoDate()).trim();
+const note = (document.getElementById('extraConfirmNote')?.value || '年度額外收入').trim();
+const amt = Math.round((parseFloat(document.getElementById('extraConfirmAmount')?.value) || 0) * 100) / 100;
+const accId = document.getElementById('extraConfirmAccount')?.value || '';
+if (amt <= 0) {
+showToast('請輸入大於 0 的實收金額');
+return;
+}
+if (postKey && isRuleAlreadyPosted(postKey)) {
+document.getElementById('extraIncomeConfirmModal')?.classList.add('hidden');
+showToast('此筆年度收入已入帳，不重複寫入');
+return;
+}
+const acc = (state.accounts || []).find(a => a.id === accId) || getPreferredMopAccount();
+const prevBal = acc ? acc.balance : null;
+const txId = 'tx_ext_' + Date.now();
+state.transactions.unshift({
+id: txId,
+type: 'income',
+amount: amt,
+currency: 'MOP',
+category,
+note,
+date: txDate,
+accountId: acc ? acc.id : null,
+methodLabel: acc ? acc.name : '澳門主帳戶',
+rulePostKey: postKey || undefined,
+lockedRates: { ...(state.rates || {}) }
+});
+if (acc) {
+const delta = convertCurrency(amt, 'MOP', acc.currency);
+acc.balance = Number((acc.balance + delta).toFixed(2));
+}
+const cfg = getMacauPayrollCfg();
+if (postKey) cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: txId };
+document.getElementById('extraIncomeConfirmModal')?.classList.add('hidden');
+triggerHaptic(12);
+if (typeof launchSparkleBurst === 'function') launchSparkleBurst();
+saveStateToStorage();
+renderApp();
+showToast(`🎉 已入帳「${note}」${formatMoney(amt, 'MOP')}`, () => {
+state.transactions = state.transactions.filter(t => t.id !== txId);
+if (acc && prevBal !== null) acc.balance = prevBal;
+if (postKey && cfg.postedLog) delete cfg.postedLog[postKey];
+saveStateToStorage();
+renderApp();
+showToast('已復原該筆額外收入入帳');
+});
+});
 document.getElementById('unlockFaceIdBtn')?.addEventListener('click', verifyFaceIdUnlock);
 document.getElementById('pinSetupForm').addEventListener('submit', e => {
 e.preventDefault();
@@ -12000,7 +13609,7 @@ if (state.security && state.security.lockEnabled && /^[0-9]{4}$/.test(state.secu
 showLockScreen();
 }
 document.addEventListener('keydown', e => {
-const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','paydayModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
+const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','paydayModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
 if (e.key === 'Escape') {
 allModals.forEach(id => document.getElementById(id)?.classList.add('hidden'));
 return;
