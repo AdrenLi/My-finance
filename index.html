@@ -6321,6 +6321,9 @@ const weightPct = portfolioTotal > 0 ? Math.round((valBase / portfolioTotal) * 1
 const hGainAmt = h.value - h.cost;
 const hGainPct = h.cost > 0 ? ((hGainAmt / h.cost) * 100).toFixed(1) : '0.0';
 const positive = hGainAmt >= 0;
+const matchedQuote = (state.marketStocks || []).find(m => String(m.symbol || '').toUpperCase() === String(h.symbol || '').toUpperCase());
+const liveUnitPrice = Number(h.livePrice) || (matchedQuote && matchedQuote.isLiveQuote ? Number(matchedQuote.price) : 0);
+const liveDayPct = typeof h.dayChangePct === 'number' ? h.dayChangePct : (matchedQuote && matchedQuote.isLiveQuote && typeof matchedQuote.changePct === 'number' ? matchedQuote.changePct : null);
 return `
 <div class="wealth-stock-card rounded-[22px] p-4 space-y-3">
 <div class="flex items-start justify-between gap-2">
@@ -6332,6 +6335,7 @@ ${getBespokeHoldingIcon(h)}
 <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white border border-pink-100 text-slate-500 font-bold whitespace-nowrap shrink-0">${h.assetClass}</span>
 </div>
 <div class="text-[11px] text-slate-500 truncate mt-0.5">${h.name}</div>
+${liveUnitPrice > 0 ? `<div class="text-[10px] tabular-nums mt-0.5 flex items-center gap-1.5"><span class="text-slate-400">現價 ${formatMoney(liveUnitPrice, h.currency, true)}</span>${liveDayPct !== null ? `<span class="font-bold ${liveDayPct >= 0 ? 'text-emerald-600' : 'text-rose-500'}">今日 ${liveDayPct >= 0 ? '+' : ''}${liveDayPct.toFixed(2)}%</span>` : ''}</div>` : ''}
 </div>
 </button>
 ${getMiniSparklineSvg(positive)}
@@ -6405,13 +6409,6 @@ ${subTabsHtml}
 </div>
 
 <!-- Compact Credit Card & Liability Center Entry in Wealth -->
-<button type="button" id="openLiabilityLinkBtn" class="bm-sys-card tap-scale w-full rounded-[22px] p-4 flex items-center justify-between gap-3 text-left transition">
-<div class="flex items-center gap-3 min-w-0">
-<span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkP ? 'text-rose-300' : 'text-rose-500'}">
-<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
-</span>
-<div class="min-w-0">
-<div class="text-xs font-extrabold truncate ${isDarkP ? 'text-white' : 'text-slate-900'}">信用卡與負債清零中心</div>
 <div class="text-[10px] truncate mt-0.5 ${isDarkP ? 'text-slate-400' : 'text-slate-500'}">${(state.creditCards || []).length} 張信用卡 · ${(state.liabilities || []).length} 筆分期貸款</div>
 </div>
 </div>
@@ -6705,7 +6702,7 @@ ${allSt.map(s => `<option value="${s.symbol}" ${s.symbol === sR.symbol ? 'select
 <div class="md:col-span-7 space-y-4 min-w-0">
 <div id="aiStockCardsWrap" class="space-y-4">${cardsHtml}</div>
 <p class="text-[10px] text-slate-400 text-center px-2 leading-relaxed">
-內建 100 檔精選 ETF／美股／港股（綁定 Finnhub Key 後可即時刷新報價）；AI 評分僅供個人研究參考，不構成投資建議。
+內建 100 檔精選 ETF／美股／港股（已串接雲端免 Key 即時美股／港股報價）；AI 評分僅供個人研究參考，不構成投資建議。
 </p>
 </div>
 </div>
@@ -7221,8 +7218,9 @@ ${settingsSeg}
                 return `<button type="button" data-currency="${code}" class="currency-btn tap-scale py-2 px-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-sm' : (isDarkSp ? 'bg-white/10 text-slate-300 hover:text-white border border-white/10' : 'bg-pink-50/70 text-slate-600 hover:text-slate-900')}">${label}</button>`;
               }).join('')}
             </div>
-            <div class="text-[10px] mt-1.5 tabular-nums ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">
-              1 USD = ${(state.rates?.HKD || 7.8344).toFixed(3)} HKD · ${(state.rates?.MOP || 8.0982).toFixed(3)} MOP · ${(state.rates?.CNY || 6.6612).toFixed(3)} CNY
+            <div class="text-[10px] mt-1.5 tabular-nums space-y-0.5 ${isDarkSp ? 'text-slate-400' : 'text-slate-400'}">
+              <div>1 USD = ${(state.rates?.MOP || 8.0982).toFixed(4)} MOP · 1 HKD = ${((state.rates?.MOP || 8.0982) / (state.rates?.HKD || 7.8344)).toFixed(4)} MOP · 1 CNY = ${((state.rates?.MOP || 8.0982) / (state.rates?.CNY || 6.6612)).toFixed(4)} MOP</div>
+              <div>1 MOP ≈ ${((state.rates?.CNY || 6.6612) / (state.rates?.MOP || 8.0982)).toFixed(4)} CNY${state.rateMeta?.updatedAt ? ` · 更新於 ${state.rateMeta.updatedAt}` : ''}</div>
             </div>
           </div>
           <label class="flex items-center justify-between rounded-2xl px-3.5 py-2.5 cursor-pointer ${isDarkSp ? 'bg-white/5 border border-white/10' : 'bg-[#fff5fa] border border-pink-100'}">
@@ -7459,14 +7457,6 @@ window.__navLastScrollY = rawY;
 }
 }, { passive: true });
 }
-}
-const hkdParityToggle = document.getElementById('hkdParityToggle');
-if (hkdParityToggle) {
-hkdParityToggle.addEventListener('change', e => {
-state.hkdParityMode = e.target.checked;
-showToast(state.hkdParityMode ? '已開啟港幣 1:1 等值換算' : '已切換回即時匯率換算');
-renderApp();
-});
 }
 if (!window.__staticModalsBound) {
 window.__staticModalsBound = true;
@@ -7993,12 +7983,6 @@ el.addEventListener('click', ev => {
 if (ev.target === el) el.classList.add('hidden');
 });
 }
-});
-}
-const refreshRatesBtn = document.getElementById('refreshRatesBtn');
-if (refreshRatesBtn) {
-refreshRatesBtn.addEventListener('click', () => {
-window.fetchLiveRates && window.fetchLiveRates(true);
 });
 }
 document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -8574,6 +8558,11 @@ document.querySelectorAll('[data-port-subtab]').forEach(btn => {
 btn.addEventListener('click', () => {
 state.portfolioSubTab = btn.dataset.portSubtab;
 renderApp();
+if ((state.portfolioSubTab === 'holdings' || state.portfolioSubTab === 'ai') && typeof window.fetchLiveStocks === 'function') {
+  if ((Date.now() - (window.__lastLiveQuoteSyncAt || 0)) > 180000) {
+    window.fetchLiveStocks(false);
+  }
+}
 });
 });
 document.querySelectorAll('[data-ai-strategy]').forEach(btn => {
@@ -8647,7 +8636,7 @@ symbol: cleanSym, kind, name, sector, currency: cleanSym.endsWith('.HK') ? 'HKD'
 price: 100, changePct: 0, pe: 20, divYield: 0,
 low52: 80, high52: 120, marketCap: '-',
 scores: { value: 75, growth: 80, defensive: 75 },
-fitFor: sector, reason: '已加入自訂追蹤；綁定 Finnhub 金鑰後可同步最新即時報價。'
+fitFor: sector, reason: '已加入自訂追蹤，已透過雲端免 Key 同步最新美股／港股報價。'
 });
 if (!Array.isArray(state.aiStarredSymbols)) state.aiStarredSymbols = ['VOO', 'SCHG'];
 if (!state.aiStarredSymbols.includes(cleanSym)) state.aiStarredSymbols.unshift(cleanSym);
@@ -8655,8 +8644,8 @@ state.aiSearchQuery = '';
 state.aiVisibleLimit = 15;
 saveStateToStorage();
 showToast(`已將 ${cleanSym} 加入追蹤清單並置頂`);
-if ((getFinnhubKey() || getProxyUrl()) && window.fetchLiveStocks) {
-window.fetchLiveStocks(true);
+if (window.fetchLiveStocks) {
+window.fetchLiveStocks(true, [cleanSym]);
 } else {
 renderApp();
 }
@@ -8861,6 +8850,20 @@ showToast(`已將預設幣別切換為 ${state.baseCurrency}`);
 renderApp();
 });
 });
+const refreshRatesBtn = document.getElementById('refreshRatesBtn');
+if (refreshRatesBtn) {
+refreshRatesBtn.addEventListener('click', () => {
+window.fetchLiveRates && window.fetchLiveRates(true);
+});
+}
+const hkdParityToggle = document.getElementById('hkdParityToggle');
+if (hkdParityToggle) {
+hkdParityToggle.addEventListener('change', e => {
+state.hkdParityMode = e.target.checked;
+showToast(state.hkdParityMode ? '已開啟港幣 1:1 等值換算' : '已切換回即時匯率換算');
+renderApp();
+});
+}
 const sTheme = document.getElementById('openThemeModalBtn');
 if (sTheme) sTheme.addEventListener('click', () => window.openThemeModalFromTab && window.openThemeModalFromTab());
 const editPassBtn = document.getElementById('editPassportBtn');
@@ -8940,11 +8943,7 @@ if (vixJumpBtn) vixJumpBtn.addEventListener('click', () => { state.portfolioSubT
 const syncHoldBtn = document.getElementById('syncHoldingsQuoteBtn');
 if (syncHoldBtn) {
 syncHoldBtn.addEventListener('click', () => {
-if (!getFinnhubKey() && !getProxyUrl()) {
-window.openFinnhubModal && window.openFinnhubModal();
-} else {
 window.fetchLiveStocks && window.fetchLiveStocks(true);
-}
 });
 }
 const pkL = document.getElementById('pkLeftSelect');
@@ -8982,11 +8981,7 @@ showToast(`✨ 已復原持倉 ${removed.symbol}`);
 const rStocksBtn = document.getElementById('refreshStocksBtn');
 if (rStocksBtn) {
 rStocksBtn.addEventListener('click', () => {
-if (!getFinnhubKey() && !getProxyUrl()) {
-window.openFinnhubModal && window.openFinnhubModal();
-} else {
 window.fetchLiveStocks && window.fetchLiveStocks(true);
-}
 });
 }
 const sCloud = document.getElementById('openCloudModalBtn');
@@ -9455,6 +9450,11 @@ triggerHaptic(12);
 state.activeTab = btn.dataset.tab;
 if (state.activeTab === 'overview') state.overviewSubTab = 'main';
 renderApp();
+if (state.activeTab === 'portfolio' && typeof window.fetchLiveStocks === 'function') {
+  if ((Date.now() - (window.__lastLiveQuoteSyncAt || 0)) > 180000) {
+    window.fetchLiveStocks(false);
+  }
+}
 });
 });
 document.getElementById('closeQuickAddBtn').addEventListener('click', closeQuickAddModal);
@@ -9575,22 +9575,30 @@ let cost = parseFloat(document.getElementById('holdCost').value);
 const topup = parseFloat(document.getElementById('holdTopupInput')?.value || '0') || 0;
 const currency = document.getElementById('holdCurrency').value;
 if (!symbol || !name || isNaN(value) || isNaN(cost)) return;
+const matchedHoldStock = (state.marketStocks || []).find(m => String(m.symbol || '').toUpperCase() === symbol);
 if (editingHoldingId) {
 const h = state.holdings.find(x => x.id === editingHoldingId);
 if (h) {
 if (topup > 0) { value += topup; cost += topup; }
 h.symbol = symbol; h.assetClass = assetClass; h.name = name;
 h.value = Number(value.toFixed(2)); h.cost = Number(cost.toFixed(2)); h.currency = currency;
+h.lastQuotePrice = matchedHoldStock && Number(matchedHoldStock.price) > 0 ? Number(matchedHoldStock.price) : 0;
 showToast(topup > 0 ? `⚡ 已為 ${symbol} 加碼 ${formatMoney(topup, currency)}！` : `已更新持倉 ${symbol}`);
 }
 } else {
-state.holdings.push({ id: 'h_' + Date.now(), symbol, name, assetClass, currency, value, cost });
+state.holdings.push({
+id: 'h_' + Date.now(), symbol, name, assetClass, currency, value, cost,
+lastQuotePrice: matchedHoldStock && Number(matchedHoldStock.price) > 0 ? Number(matchedHoldStock.price) : 0
+});
 showToast(`已新增持倉 ${symbol}`);
 }
 editingHoldingId = null;
 document.getElementById('addHoldingForm').reset();
 document.getElementById('addHoldingModal').classList.add('hidden');
 renderApp();
+if (window.fetchLiveStocks) {
+window.fetchLiveStocks(false, [symbol]);
+}
 });
 document.getElementById('closeGoalModalBtn').addEventListener('click', () => {
 document.getElementById('addGoalModal').classList.add('hidden');
@@ -11380,10 +11388,66 @@ if (typeof window.scheduleCloudAutoSync === 'function') window.scheduleCloudAuto
 showToast(fbCurrentUser ? '已清除並同步移除雲端 API 金鑰' : '已清除所有 API 金鑰');
 renderApp();
 });
+function getCloudMarketWorkerUrl() {
+const rawProxy = typeof getProxyUrl === 'function' ? String(getProxyUrl() || '').trim() : '';
+return (rawProxy && /^https?:\/\//i.test(rawProxy)) ? rawProxy : DEFAULT_PULL_PENDING_URL;
+}
 window.fetchLiveRates = async (manual = false) => {
-if (manual) showToast('正在更新即時匯率...');
+if (manual) showToast('💱 正在更新澳門幣即時匯率...');
+const workerUrl = getCloudMarketWorkerUrl();
+// 1. Primary: Cloudflare Worker live Macau MOP rates (zero API key required)
 try {
-const res = await fetch('https://open.er-api.com/v6/latest/USD');
+const res = await fetchWithTimeout(workerUrl, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'fetch_rates', secret: 'buckme2026' })
+}, 10000);
+if (res && res.ok) {
+const data = await res.json();
+const rObj = (data && data.result && typeof data.result === 'object') ? data.result : data;
+if (data && data.ok === true && rObj) {
+const usdToMop = parseFloat(rObj.usdToMop);
+const hkdToMop = parseFloat(rObj.hkdToMop);
+const mopToCny = parseFloat(rObj.mopToCny);
+const cnyToMop = parseFloat(rObj.cnyToMop);
+if (Number.isFinite(usdToMop) && usdToMop > 0) {
+const nextMop = Number(usdToMop.toFixed(6));
+const nextHkd = (Number.isFinite(hkdToMop) && hkdToMop > 0)
+  ? Number((usdToMop / hkdToMop).toFixed(6))
+  : Number((state.rates && state.rates.HKD) || RATES_TO_USD.HKD);
+const nextCny = (Number.isFinite(mopToCny) && mopToCny > 0)
+  ? Number((usdToMop * mopToCny).toFixed(6))
+  : ((Number.isFinite(cnyToMop) && cnyToMop > 0)
+    ? Number((usdToMop / cnyToMop).toFixed(6))
+    : Number((state.rates && state.rates.CNY) || RATES_TO_USD.CNY));
+state.rates = { USD: 1, HKD: nextHkd, MOP: nextMop, CNY: nextCny };
+const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+const dispHkdToMop = (Number.isFinite(hkdToMop) && hkdToMop > 0) ? hkdToMop : (nextMop / nextHkd);
+const dispMopToCny = (Number.isFinite(mopToCny) && mopToCny > 0) ? mopToCny : (nextCny / nextMop);
+const dispCnyToMop = (Number.isFinite(cnyToMop) && cnyToMop > 0) ? cnyToMop : (nextMop / nextCny);
+state.rateMeta = {
+updatedAt: nowStr,
+isLive: true,
+source: 'cloud',
+usdToMop: Number(nextMop.toFixed(4)),
+hkdToMop: Number(dispHkdToMop.toFixed(4)),
+mopToCny: Number(dispMopToCny.toFixed(4)),
+cnyToMop: Number(dispCnyToMop.toFixed(4))
+};
+saveStateToStorage();
+renderApp();
+if (manual) {
+triggerHaptic(12);
+showToast(`💱 澳門幣匯率已更新：1 USD = ${nextMop.toFixed(4)} MOP · 1 CNY = ${dispCnyToMop.toFixed(4)} MOP`);
+}
+return { ok: true, source: 'cloud', rates: state.rates, rateMeta: state.rateMeta };
+}
+}
+}
+} catch (_) {}
+// 2. Fallback: open.er-api.com
+try {
+const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', {}, 8000);
 if (!res.ok) throw new Error('HTTP ' + res.status);
 const data = await res.json();
 if (data && data.rates && data.rates.HKD && data.rates.MOP) {
@@ -11394,13 +11458,19 @@ MOP: Number(data.rates.MOP),
 CNY: Number(data.rates.CNY || RATES_TO_USD.CNY)
 };
 const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-state.rateMeta = { updatedAt: nowStr, isLive: true };
+state.rateMeta = { updatedAt: nowStr, isLive: true, source: 'fallback' };
+saveStateToStorage();
 renderApp();
-if (manual) showToast(`匯率已更新：1 USD = ${state.rates.MOP.toFixed(4)} MOP`);
+if (manual) {
+triggerHaptic(12);
+showToast(`匯率已更新：1 USD = ${state.rates.MOP.toFixed(4)} MOP`);
+}
+return { ok: true, source: 'fallback', rates: state.rates };
 }
 } catch (err) {
 if (manual) showToast('無法連線取得即時匯率，沿用目前匯率');
 }
+return { ok: false };
 };
 window.runGeminiStockAnalysis = async () => {
 const key = getGeminiKey();
@@ -11485,63 +11555,143 @@ if (outEl) { outEl.classList.remove('hidden'); outEl.textContent = `Gemini API �
 showToast(`Gemini 錯誤：${reason}`);
 }
 };
-window.fetchLiveStocks = async (manual = false) => {
+window.fetchLiveStocks = async (manual = false, extraSymbols = null) => {
 const key = getFinnhubKey();
 const tdKey = getTwelveKey();
-const proxy = getProxyUrl();
-if (!key && !tdKey && !proxy) return;
-if (manual) showToast('正在更新關注與持倉標的即時報價...');
+const workerUrl = getCloudMarketWorkerUrl();
+if (manual) showToast('📈 正在更新美股／港股即時報價...');
+
+// Build deduplicated target symbols: explicit extra + holdings + tracked/starred + custom + currently displayed AI list
+const orderedSyms = [];
+const pushSym = (s) => {
+const clean = String(s || '').trim().toUpperCase();
+if (clean && !orderedSyms.includes(clean)) orderedSyms.push(clean);
+};
+if (Array.isArray(extraSymbols)) extraSymbols.forEach(pushSym);
+(state.holdings || []).forEach(h => pushSym(h.symbol));
+(state.aiStarredSymbols || []).forEach(pushSym);
+(state.marketStocks || []).filter(s => s.isCustom).forEach(s => pushSym(s.symbol));
+if (typeof getFilteredRankedAiStocks === 'function') {
+try {
+const { ranked } = getFilteredRankedAiStocks();
+const visLim = Math.max(15, Number(state.aiVisibleLimit) || 15);
+(ranked || []).slice(0, visLim).forEach(s => pushSym(s.symbol));
+} catch (_) {}
+}
+(state.marketStocks || []).slice(0, 15).forEach(s => pushSym(s.symbol));
+const requestSymbols = orderedSyms.slice(0, 25);
+if (!requestSymbols.length) return { ok: false, updated: 0 };
+
 let updatedCount = 0;
-const prioritySet = new Set([
-...(state.holdings || []).map(h => h.symbol),
-...(state.aiStarredSymbols || []),
-...(state.marketStocks || []).filter(s => s.isCustom).map(s => s.symbol)
-]);
-const priorityList = (state.marketStocks || []).filter(s => prioritySet.has(s.symbol));
-const fallbackList = (state.marketStocks || []).filter(s => !prioritySet.has(s.symbol) && s.currency !== 'HKD');
-const fetchBatch = [...priorityList, ...fallbackList].slice(0, 18);
+const applySingleQuote = (symUpper, q) => {
+if (!q || typeof q !== 'object') return false;
+const priceVal = parseFloat(q.price);
+if (!(Number.isFinite(priceVal) && priceVal > 0)) return false;
+const prevCloseVal = parseFloat(q.prevClose);
+const pctVal = (Number.isFinite(prevCloseVal) && prevCloseVal > 0)
+  ? Number((((priceVal - prevCloseVal) / prevCloseVal) * 100).toFixed(2))
+  : (Number.isFinite(parseFloat(q.changePct)) ? Number(parseFloat(q.changePct).toFixed(2)) : null);
+const roundedPrice = Number(priceVal.toFixed(2));
+const st = (state.marketStocks || []).find(s => String(s.symbol || '').toUpperCase() === symUpper);
+const oldStPrice = st ? Number(st.price) || 0 : 0;
+const wasLiveSt = !!(st && st.isLiveQuote);
+if (st) {
+st.price = roundedPrice;
+if (pctVal !== null) st.changePct = pctVal;
+if (Number.isFinite(prevCloseVal) && prevCloseVal > 0) st.prevClose = Number(prevCloseVal.toFixed(2));
+if (q.updatedAt) st.quoteUpdatedAt = q.updatedAt;
+st.isLiveQuote = true;
+if (st.isCustom) {
+if (q.name && (!st.name || st.name === st.symbol)) st.name = String(q.name).trim();
+const qCurr = String(q.currency || '').toUpperCase();
+if (['USD', 'HKD', 'MOP', 'CNY'].includes(qCurr)) st.currency = qCurr;
+}
+}
+(state.holdings || []).forEach(h => {
+if (String(h.symbol || '').toUpperCase() !== symUpper) return;
+const sharesNum = Number(h.shares);
+const refPrice = Number(h.lastQuotePrice) > 0
+  ? Number(h.lastQuotePrice)
+  : ((Number.isFinite(prevCloseVal) && prevCloseVal > 0)
+    ? prevCloseVal
+    : (wasLiveSt && oldStPrice > 0 ? oldStPrice : roundedPrice));
+if (Number.isFinite(sharesNum) && sharesNum > 0) {
+h.value = Number((sharesNum * roundedPrice).toFixed(2));
+} else if (refPrice > 0 && Number(h.value) > 0) {
+h.value = Number((Number(h.value) * (roundedPrice / refPrice)).toFixed(2));
+}
+h.lastQuotePrice = roundedPrice;
+h.livePrice = roundedPrice;
+if (pctVal !== null) h.dayChangePct = pctVal;
+if (q.updatedAt) h.quoteUpdatedAt = q.updatedAt;
+});
+return true;
+};
+
+// 1. Primary: Cloudflare Worker zero-key US/HK real-time quotes
+try {
+const res = await fetchWithTimeout(workerUrl, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'fetch_quotes', secret: 'buckme2026', symbols: requestSymbols })
+}, 14000);
+if (res && res.ok) {
+const data = await res.json();
+const quotesMap = (data && data.quotes && typeof data.quotes === 'object')
+  ? data.quotes
+  : ((data && data.result && data.result.quotes && typeof data.result.quotes === 'object') ? data.result.quotes : null);
+if (data && data.ok === true && quotesMap) {
+const normMap = new Map();
+Object.entries(quotesMap).forEach(([k, v]) => {
+normMap.set(String(k || '').trim().toUpperCase(), v);
+});
+requestSymbols.forEach(sym => {
+const q = normMap.get(sym);
+if (q && applySingleQuote(sym, q)) updatedCount += 1;
+});
+}
+}
+} catch (_) {}
+
+// 2. Optional fallback to user-configured TwelveData / Finnhub API keys if Worker returned 0 quotes
+if (updatedCount === 0 && (key || tdKey)) {
+const fetchBatch = requestSymbols
+  .map(sym => (state.marketStocks || []).find(s => String(s.symbol || '').toUpperCase() === sym))
+  .filter(Boolean)
+  .slice(0, 18);
 if (tdKey) {
-if (updatedCount === 0) for (const st of fetchBatch) {
+for (const st of fetchBatch) {
 try {
 const res = await fetchWithTimeout(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(st.symbol)}&apikey=${encodeURIComponent(tdKey)}`);
 if (!res.ok) continue;
 const q = await res.json();
 const closeP = parseFloat(q.close);
 if (closeP > 0) {
-const oldPrice = st.price;
-st.price = Number(closeP.toFixed(2));
-if (q.percent_change !== undefined) st.changePct = Number(parseFloat(q.percent_change).toFixed(2));
+if (applySingleQuote(String(st.symbol).toUpperCase(), { price: closeP, prevClose: parseFloat(q.previous_close), changePct: parseFloat(q.percent_change) })) {
 if (q.fifty_two_week) {
 if (q.fifty_two_week.low) st.low52 = Number(parseFloat(q.fifty_two_week.low).toFixed(2));
 if (q.fifty_two_week.high) st.high52 = Number(parseFloat(q.fifty_two_week.high).toFixed(2));
 }
-const h = state.holdings.find(item => item.symbol === st.symbol);
-if (h && oldPrice > 0) h.value = Math.round(h.value * (st.price / oldPrice));
 updatedCount += 1;
+}
 }
 } catch (err) {}
 }
 }
+if (updatedCount === 0 && key) {
 for (const st of fetchBatch) {
-if (!key && !proxy) break;
 try {
-const qUrl = key ? `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(st.symbol)}&token=${encodeURIComponent(key)}` : `${proxy}/quote?symbol=${encodeURIComponent(st.symbol)}`;
-const res = await fetchWithTimeout(qUrl);
+const res = await fetchWithTimeout(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(st.symbol)}&token=${encodeURIComponent(key)}`);
 if (!res.ok) continue;
 const q = await res.json();
 if (q && typeof q.c === 'number' && q.c > 0) {
-const oldPrice = st.price;
-st.price = Number(q.c.toFixed(2));
-if (typeof q.dp === 'number') {
-st.changePct = Number(q.dp.toFixed(2));
-}
-const h = state.holdings.find(item => item.symbol === st.symbol);
-if (h && oldPrice > 0) {
-h.value = Math.round(h.value * (st.price / oldPrice));
-}
+if (applySingleQuote(String(st.symbol).toUpperCase(), { price: q.c, prevClose: q.pc, changePct: q.dp })) {
 updatedCount += 1;
 }
+}
 } catch (err) {}
+}
+}
 }
 if (key) try {
 const nRes = await fetchWithTimeout(`https://finnhub.io/api/v1/news?category=general&token=${encodeURIComponent(key)}`);
@@ -11566,13 +11716,18 @@ url: item.url || 'https://finnhub.io/'
 }
 } catch (err) {}
 if (updatedCount > 0) {
+window.__lastLiveQuoteSyncAt = Date.now();
+saveStateToStorage();
 renderApp();
 if (manual) {
-showToast(`已更新 ${updatedCount} 檔美股即時報價`);
+triggerHaptic(12);
+showToast(`📈 已更新 ${updatedCount} 檔美股／港股即時報價`);
 }
+return { ok: true, updated: updatedCount, symbols: requestSymbols };
 } else if (manual) {
-showToast('股價更新失敗，請檢查 API Key');
+showToast('雲端報價暫時無法連線，請稍後再試');
 }
+return { ok: false, updated: 0, symbols: requestSymbols };
 };
 const initialAutoPostedSubs = processDueAutoSubscriptions();
 renderApp();
@@ -11583,9 +11738,7 @@ setTimeout(() => showToast(`📅 本月已自動入帳 ${initialAutoPostedSubs.l
 }
 setTimeout(() => {
 window.fetchLiveRates(false);
-if (getFinnhubKey() || getTwelveKey()) {
 window.fetchLiveStocks(false);
-}
 }, 350);
 initFirebaseBackend();
 try {
