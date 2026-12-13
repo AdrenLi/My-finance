@@ -4292,7 +4292,8 @@ const DEFAULT_MACAU_PAYROLL_CFG = {
   cashShareMop: 10000,
   disabilityEnabled: true,
   disabilityMop: 10000,
-  postedLog: {}
+  postedLog: {},
+  dismissedLog: {}
 };
 const DEFAULT_RETIRE48_CFG = {
   mode: 'disciplined',
@@ -4312,6 +4313,7 @@ function getMacauPayrollCfg() {
   const cur = (state && state.macauPayrollCfg && typeof state.macauPayrollCfg === 'object') ? state.macauPayrollCfg : {};
   const merged = Object.assign({}, DEFAULT_MACAU_PAYROLL_CFG, cur);
   merged.postedLog = Object.assign({}, cur.postedLog || {});
+  merged.dismissedLog = Object.assign({}, cur.dismissedLog || {});
   if (state) state.macauPayrollCfg = merged;
   return merged;
 }
@@ -4492,6 +4494,9 @@ function getMacauMonthlyPayroll(ym) {
 function getMonthlyExpenses(ym) {
   const cfg = getMacauPayrollCfg();
   const key = String(ym || getActiveMonthKey()).slice(0, 7);
+  if (key < '2027-01') {
+    return { stage: 0, stageLabel: '2027-01 起自動啟用 3 階段固定支出', total: 0, items: [] };
+  }
   const famPre = Math.max(0, Number(cfg.expFamilyPre ?? 2000));
   const famPost = Math.max(0, Number(cfg.expFamilyPost ?? 3000));
   const foodPost = Math.max(0, Number(cfg.expFoodPost ?? 600));
@@ -4509,14 +4514,14 @@ function getMonthlyExpenses(ym) {
     ].filter(x => x.amount > 0);
     return { stage: 1, stageLabel: '階段 1（2027-01～03 · 含手機分期）', total: items.reduce((s, x) => s + x.amount, 0), items };
   }
-  if (key <= '2026-12' || (key >= '2027-04' && key <= '2027-05')) {
+  if (key >= '2027-04' && key <= '2027-05') {
     const items = [
       { name: '家用', category: '居住帳單', amount: famPre },
       { name: '通訊費', category: '居住帳單', amount: telecom },
       { name: '卡債分期', category: '居住帳單', amount: cardDebt },
       { name: '表哥欠款', category: '居住帳單', amount: cousinDebt }
     ].filter(x => x.amount > 0);
-    return { stage: 2, stageLabel: '階段 2（手機已結清 · 清償債務中）', total: items.reduce((s, x) => s + x.amount, 0), items };
+    return { stage: 2, stageLabel: '階段 2（2027-04～05 · 手機已結清）', total: items.reduce((s, x) => s + x.amount, 0), items };
   }
   const items = [
     { name: '家用', category: '居住帳單', amount: famPost },
@@ -4584,6 +4589,11 @@ function isRuleAlreadyPosted(postKey) {
   }
   return false;
 }
+function isRulePromptDismissed(postKey) {
+  if (!postKey) return false;
+  const cfg = getMacauPayrollCfg();
+  return !!(cfg.dismissedLog && cfg.dismissedLog[postKey]);
+}
 function getPreferredMopAccount() {
   const accs = Array.isArray(state && state.accounts) ? state.accounts : [];
   return accs.find(a => a.currency === 'MOP' && /出糧|出粮|中銀|中银|現金|现金/i.test(`${a.name || ''} ${a.bank || ''}`))
@@ -4598,7 +4608,7 @@ function getPendingRulePrompts(refDateIso) {
   const prompts = [];
   const payroll = getMacauMonthlyPayroll(curYm);
   const salaryKey = `salary_${curYm}`;
-  if (todayIso >= payroll.payday && !isRuleAlreadyPosted(salaryKey)) {
+  if (todayIso >= payroll.payday && !isRuleAlreadyPosted(salaryKey) && !isRulePromptDismissed(salaryKey)) {
     prompts.push({
       kind: 'salary',
       postKey: salaryKey,
@@ -4611,13 +4621,14 @@ function getPendingRulePrompts(refDateIso) {
       btnLabel: '一鍵入帳實領淨額'
     });
   }
-  // Check current year's 3 extra incomes (and next year's CNY bonus if CNY-7 falls in late Dec)
+  // Annual extra income confirmation cards: default to items on/after 2027-01-01 only
   const extraYears = [curYr];
   if (curYm.endsWith('-12')) extraYears.push(curYr + 1);
   extraYears.forEach(yr => {
     getMacauExtraIncomesForYear(yr).forEach(ex => {
       if (!ex.enabled || ex.defaultAmount <= 0) return;
-      if (ex.date <= todayIso && ex.date.startsWith(String(curYr)) && !isRuleAlreadyPosted(ex.postKey)) {
+      if (ex.date < '2027-01-01') return;
+      if (ex.date <= todayIso && ex.date.startsWith(String(curYr)) && !isRuleAlreadyPosted(ex.postKey) && !isRulePromptDismissed(ex.postKey)) {
         prompts.push({
           kind: 'extra',
           extraId: ex.id,
@@ -4635,7 +4646,7 @@ function getPendingRulePrompts(refDateIso) {
   });
   const expInfo = getMonthlyExpenses(curYm);
   const expKey = `exp_${curYm}`;
-  if (expInfo.total > 0 && !isRuleAlreadyPosted(expKey)) {
+  if (expInfo.total > 0 && expInfo.items.length > 0 && !isRuleAlreadyPosted(expKey) && !isRulePromptDismissed(expKey)) {
     prompts.push({
       kind: 'expenses',
       postKey: expKey,
@@ -5946,7 +5957,8 @@ function renderLedgerRulePromptsHtml(isDark) {
           <div class="text-[10px] leading-snug tabular-nums mt-0.5 ${isDark ? 'text-purple-200/70' : 'text-slate-500'}">${p.subtitle}</div>
         </div>
       </div>
-      <div class="flex justify-end shrink-0">
+      <div class="flex items-center justify-end gap-1.5 shrink-0">
+      <button type="button" data-dismiss-rule-prompt="${p.postKey}" class="tap-scale px-2.5 py-1.5 rounded-full text-[10.5px] font-bold whitespace-nowrap transition ${isDark ? 'text-purple-200/55 hover:text-purple-100 hover:bg-white/10' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/80'}" title="略過並不再生提醒">略過</button>
       ${p.kind === 'salary'
         ? `<button type="button" data-post-rule-salary="${p.ym}" class="bm-primary-pill tap-scale px-3.5 py-1.5 rounded-full text-white text-[11px] font-bold shrink-0 whitespace-nowrap tabular-nums">${p.btnLabel} · ${formatMoney(p.amount, 'MOP')}</button>`
         : (p.kind === 'extra'
@@ -6090,13 +6102,15 @@ const selDayRuleBannerHtml = (selIsPayday || selHol || selExtra) ? `
         : (salaryPostedNow ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDarkC ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-100 text-emerald-700'}">✓ 已入帳</span>` : `<span class="text-[10px] font-bold opacity-70">預估試算</span>`)}
     </div>
     <div class="text-[11px] font-extrabold tabular-nums ${isDarkC ? 'text-white' : 'text-[#2d1b2e]'}">
-      實領淨額 ${formatMoney(calPayroll.netSalary, 'MOP')} − 固定支出 ${formatMoney(calExpenses.total, 'MOP')} = <span class="${calAvailableNetMop >= 0 ? (isDarkC ? 'text-emerald-300' : 'text-emerald-700') : 'text-rose-500'}">${formatMoney(calAvailableNetMop, 'MOP')}</span>
+      ${calExpenses.total > 0
+        ? `實領淨額 ${formatMoney(calPayroll.netSalary, 'MOP')} − 固定支出 ${formatMoney(calExpenses.total, 'MOP')} = <span class="${calAvailableNetMop >= 0 ? (isDarkC ? 'text-emerald-300' : 'text-emerald-700') : 'text-rose-500'}">${formatMoney(calAvailableNetMop, 'MOP')}</span>`
+        : `實領淨額 <span class="${isDarkC ? 'text-emerald-300' : 'text-emerald-700'}">${formatMoney(calPayroll.netSalary, 'MOP')}</span> · 本月無固定支出排程`}
     </div>
     <div class="text-[10px] tabular-nums ${isDarkC ? 'text-purple-200/75' : 'text-slate-500'}">
       底薪 ${formatMoney(calPayroll.baseSalary, 'MOP')}${calPayroll.triplePayExtra > 0 ? ` + 3工(${calPayroll.holidayCount}日) ${formatMoney(calPayroll.triplePayExtra, 'MOP')}` : ''} − 社保 ${calPayroll.fssDeduction} − 央積金 ${calPayroll.cpfEmpDeduction}
     </div>
     <div class="text-[10px] tabular-nums ${isDarkC ? 'text-purple-200/70' : 'text-slate-500'}">
-      ${calExpenses.stageLabel}：${calExpenses.items.map(i => `${i.name} ${i.amount.toLocaleString()}`).join(' + ')}
+      ${calExpenses.items.length > 0 ? `${calExpenses.stageLabel}：${calExpenses.items.map(i => `${i.name} ${i.amount.toLocaleString()}`).join(' + ')}` : calExpenses.stageLabel}
     </div>
   </div>` : ''}
   ${selHol ? `
@@ -6196,19 +6210,24 @@ ${renderLedgerRulePromptsHtml(isDarkC)}
 <!-- Calendar Payroll & 3-Stage Fixed Expenses Summary Bar -->
 <button type="button" id="calJumpPaydaySummaryBtn" data-cal-jump-payday="${calPayroll.payday}" class="bm-sys-card tap-scale w-full text-left rounded-[22px] p-3.5 space-y-1.5 transition">
   <div class="flex items-center justify-between gap-2">
-    <span class="text-[11px] font-extrabold ${isDarkC ? 'text-white' : 'text-[#2d1b2e]'}">💰 ${year}年${month}月 薪資與固定支出試算（${calPayroll.payday.slice(5)} 發薪）</span>
-    <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDarkC ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-50 text-pink-600'}">階段 ${calExpenses.stage}</span>
+    <span class="text-[11px] font-extrabold ${isDarkC ? 'text-white' : 'text-[#2d1b2e]'}">💰 ${year}年${month}月 ${calExpenses.total > 0 ? '薪資與固定支出試算' : '薪資試算'}（${calPayroll.payday.slice(5)} 發薪）</span>
+    <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${calExpenses.stage > 0 ? (isDarkC ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-50 text-pink-600') : (isDarkC ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-500')}">${calExpenses.stage > 0 ? `階段 ${calExpenses.stage}` : '2027-01 起算支出'}</span>
   </div>
   <div class="text-[12px] font-black tabular-nums flex items-center flex-wrap gap-x-1.5 gap-y-0.5 ${isDarkC ? 'text-purple-100' : 'text-slate-800'}">
+    ${calExpenses.total > 0 ? `
     <span>實領 <b class="${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">${formatMoney(calPayroll.netSalary, 'MOP')}</b></span>
     <span class="opacity-50">−</span>
     <span>固定/分期 <b class="${isDarkC ? 'text-rose-300' : 'text-rose-500'}">${formatMoney(calExpenses.total, 'MOP')}</b></span>
     <span class="opacity-50">=</span>
     <span>可用淨結餘 <b class="${calAvailableNetMop >= 0 ? (isDarkC ? 'text-pink-300' : 'text-pink-600') : 'text-rose-500'}">${formatMoney(calAvailableNetMop, 'MOP')}</b></span>
+    ` : `
+    <span>實領淨額 <b class="${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">${formatMoney(calPayroll.netSalary, 'MOP')}</b></span>
+    <span class="text-[10.5px] font-semibold ${isDarkC ? 'text-purple-200/65' : 'text-slate-400'}">· 本月不計固定支出</span>
+    `}
   </div>
   <div class="text-[10px] tabular-nums flex items-center justify-between gap-2 flex-wrap ${isDarkC ? 'text-slate-400' : 'text-slate-500'}">
     <span>底薪 ${formatMoney(calPayroll.baseSalary, 'MOP')}${calPayroll.holidayCount > 0 ? ` · 3工 ${calPayroll.holidayCount} 日 (+${formatMoney(calPayroll.triplePayExtra, 'MOP')})` : ''} · 扣除 ${formatMoney(calPayroll.totalDeduction, 'MOP')}</span>
-    ${!expPostedNow ? `<span class="font-bold ${isDarkC ? 'text-amber-300' : 'text-amber-700'}">尚待入帳支出</span>` : `<span class="font-bold ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">✓ 固定支出已記</span>`}
+    ${calExpenses.total > 0 ? (!expPostedNow ? `<span class="font-bold ${isDarkC ? 'text-amber-300' : 'text-amber-700'}">尚待入帳支出</span>` : `<span class="font-bold ${isDarkC ? 'text-emerald-300' : 'text-emerald-600'}">✓ 固定支出已記</span>`) : ''}
   </div>
 </button>
 
@@ -10431,6 +10450,23 @@ amount: Number(btn.dataset.extraAmt) || 0
 }
 });
 });
+document.querySelectorAll('[data-dismiss-rule-prompt]').forEach(btn => {
+btn.addEventListener('click', () => {
+const postKey = btn.dataset.dismissRulePrompt || '';
+if (!postKey) return;
+const cfg = getMacauPayrollCfg();
+cfg.dismissedLog = { ...(cfg.dismissedLog || {}), [postKey]: true };
+triggerHaptic(8);
+saveStateToStorage();
+renderApp();
+showToast('已略過此提醒，不再顯示', () => {
+if (cfg.dismissedLog) delete cfg.dismissedLog[postKey];
+saveStateToStorage();
+renderApp();
+showToast('✨ 已恢復顯示該提醒');
+});
+});
+});
 // Module 2: Retire 48 SCHG -> QQQI Blueprint Interactive Listeners
 window.selectRetire48Node = (idx) => {
 const pts = window.__lastRetire48Points || computeRetire48Blueprint().points;
@@ -12968,7 +13004,7 @@ const setC = (id, b) => { const el = document.getElementById(id); if (el) el.che
 setV('prBase2026', cfg.baseSalary2026);
 setV('prAnnualRaise', cfg.annualRaiseMop);
 setV('prFssFixed', cfg.fssFixedMop);
-setV('prCpfEmpPct', cfg.cpfEmpPct);
+setV('prCpfEmpPct', Math.round((Number(cfg.cpfEmpRate ?? 0.05) * 100) * 10) / 10);
 setV('prExpFamPre', cfg.expFamilyPre);
 setV('prExpFamPost', cfg.expFamilyPost);
 setV('prExpFoodPost', cfg.expFoodPost);
@@ -12998,28 +13034,11 @@ if (el) el.value = 20000;
 });
 document.getElementById('resetPayrollRulesBtn')?.addEventListener('click', () => {
 const keepLog = { ...((state.macauPayrollCfg && state.macauPayrollCfg.postedLog) || {}) };
+const keepDismissed = { ...((state.macauPayrollCfg && state.macauPayrollCfg.dismissedLog) || {}) };
 state.macauPayrollCfg = {
-baseSalary2026: 11700,
-annualRaiseMop: 500,
-raiseStartMonth: 4,
-fssFixedMop: 30,
-cpfEmpPct: 5,
-cpfErPct: 5,
-expFamilyPre: 2000,
-expFamilyPost: 3000,
-expFoodPost: 600,
-expTelecom: 176,
-expCardDebt: 700,
-expCousinDebt: 2000,
-expPhoneInst: 2000,
-cnyBonusEnabled: true,
-cnyBonusMonths: 1,
-cnyBonusOverrideMop: 0,
-cashShareEnabled: true,
-cashShareMop: 10000,
-disabilityEnabled: true,
-disabilityMop: 10000,
-postedLog: keepLog
+...DEFAULT_MACAU_PAYROLL_CFG,
+postedLog: keepLog,
+dismissedLog: keepDismissed
 };
 saveStateToStorage();
 window.openPayrollRulesModal();
@@ -13038,7 +13057,7 @@ const chk = (id) => !!document.getElementById(id)?.checked;
 cfg.baseSalary2026 = num('prBase2026', 11700);
 cfg.annualRaiseMop = num('prAnnualRaise', 500);
 cfg.fssFixedMop = num('prFssFixed', 30);
-cfg.cpfEmpPct = Math.min(20, num('prCpfEmpPct', 5));
+cfg.cpfEmpRate = Math.min(20, num('prCpfEmpPct', 5)) / 100;
 cfg.expFamilyPre = num('prExpFamPre', 2000);
 cfg.expFamilyPost = num('prExpFamPost', 3000);
 cfg.expFoodPost = num('prExpFoodPost', 600);
