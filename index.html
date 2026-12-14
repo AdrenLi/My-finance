@@ -2533,29 +2533,6 @@ body.dark-mode .hero-mascot-popover,
 </div>
 </div>
 
-<div id="paydayModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-<div class="bm-sheet-panel w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
-<div class="bm-sheet-handle"></div>
-<div class="flex items-center justify-between">
-<div>
-<h3 class="text-sm font-extrabold text-slate-900">💼 發薪日一鍵資金分流</h3>
-<p class="text-[10px] text-slate-400 mt-0.5">輸入本月出糧金額，自動按負債與目標幫你分好流向</p>
-</div>
-<button type="button" id="closePaydayModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold">✕</button>
-</div>
-<form id="paydayForm" class="space-y-3">
-<label class="block space-y-1">
-<span class="text-[11px] font-bold text-slate-700">本月實領薪資 (MOP)</span>
-<input id="paydaySalaryInput" type="number" min="100" step="100" value="18000" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#fff9fb] text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-400" />
-</label>
-<div id="paydayBreakdownBox" class="grid grid-cols-2 gap-2 text-center"></div>
-<p class="text-[10px] text-slate-400 leading-relaxed bg-slate-50 rounded-xl p-2.5">
-點下方按鈕後，會自動將薪水記入澳門日常帳戶，並把「本月生活費額度」直接套用為你的本月預算上限（支援 5 秒復原）。
-</p>
-<button type="submit" class="tap-scale w-full py-2.5 rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400 hover:opacity-95 text-white text-xs font-bold shadow-sm">✨ 入帳薪水並套用本月預算</button>
-</form>
-</div>
-</div>
 <div id="macauCpfModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
 <div class="bm-sheet-panel w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
 <div class="bm-sheet-handle"></div>
@@ -2706,16 +2683,14 @@ body.dark-mode .hero-mascot-popover,
 </div>
 <details id="cloudApiKeysDetails" class="group bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
 <summary class="list-none cursor-pointer px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-800">
-<span>🔑 進階 API 金鑰（Gemini / Finnhub / Twelve Data）</span>
+<span>🔑 進階 Gemini API 金鑰（選填，免填可走雲端中轉）</span>
 <span class="text-[10px] text-pink-600 group-open:hidden">展開</span>
 <span class="text-[10px] text-slate-400 hidden group-open:inline">收合</span>
 </summary>
 <div class="p-3 pt-1 space-y-2 border-t border-slate-200/70">
-<input id="geminiKeyInput" type="password" placeholder="Gemini / Vertex AI Key（支援 AIzaSy... 與 AQ....，登入後自動同步）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
-<input id="finnhubKeyInput" type="password" placeholder="Finnhub API Key（即時美股報價）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
-<input id="twelveKeyInput" type="password" placeholder="Twelve Data API Key（選填，52週高低與進階報價）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
+<input id="geminiKeyInput" type="password" placeholder="Gemini / Vertex AI Key（選填，支援 AIzaSy... 與 AQ....）" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-400" />
 <div class="grid grid-cols-2 gap-2 pt-0.5">
-<button id="clearAllApiKeysBtn" type="button" class="py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">清除全部金鑰</button>
+<button id="clearAllApiKeysBtn" type="button" class="py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">清除金鑰</button>
 <button id="saveAllApiKeysBtn" type="button" class="bm-primary-pill tap-scale py-1.5 rounded-full text-white text-[11px] font-bold">儲存金鑰</button>
 </div>
 </div>
@@ -4257,13 +4232,11 @@ return { streak, loggedToday };
 }
 let categoryChartInstance = null;
 let trendChartInstance = null;
-let longTermChartInstance = null;
 let allocationChartInstance = null;
 let retire48ChartInstance = null;
 function destroyCharts() {
 if (categoryChartInstance) { categoryChartInstance.destroy(); categoryChartInstance = null; }
 if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
-if (longTermChartInstance) { longTermChartInstance.destroy(); longTermChartInstance = null; }
 if (allocationChartInstance) { allocationChartInstance.destroy(); allocationChartInstance = null; }
 if (retire48ChartInstance) { retire48ChartInstance.destroy(); retire48ChartInstance = null; }
 }
@@ -5121,449 +5094,6 @@ const map = {
 };
 return map[cat] || (type === 'income' ? '💰' : '🧾');
 }
-function renderLongTermTrend(container, prefixHtml = '') {
-const { netWorth, totalAssets, totalLiabilities, monthIncome, monthExpense, budgetLimit: ltBudget } = getTotals();
-const base = state.baseCurrency || 'MOP';
-const isDarkLt = !!(state.theme && state.theme.darkMode);
-const monthlySavings = Math.max(0, monthIncome - monthExpense);
-const monthlyDca = (state.dcaPlans || []).filter(d => d.active).reduce((s, d) => s + convertCurrency(d.amount, d.currency, base), 0);
-const extraMonthly = Number(state.longTermExtraMonthly) || 0;
-const monthlyAdd = monthlySavings + monthlyDca + extraMonthly;
-const cpfAgeInfo = getMacauCpfData();
-const curAgeNow = Number(cpfAgeInfo.currentAge) || 30;
-const years = Number(state.longTermYears) || 3;
-const annualRate = (Number(state.longTermReturn) ?? 7) / 100;
-const monthlyRate = annualRate / 12;
-const cpfNowMop = Number(cpfAgeInfo.totalMop) || 0;
-const cpfAnnualAddMop = 7000 + (Number(cpfAgeInfo.monthlyContrib) || 0) * 12;
-const cpfRate = 0.032725;
-const seniorBonusOn = !!state.simSeniorBonusOn;
-const seniorBonusMop = Math.max(0, Number(state.simSeniorBonusMop) || 10000);
-const seniorMonthlyBase = seniorBonusOn ? Math.round(convertCurrency(seniorBonusMop / 12, 'MOP', base)) : 0;
-const nowYr = new Date().getFullYear();
-const yrAt60 = nowYr + Math.max(0, 60 - curAgeNow);
-const yrAt65 = nowYr + Math.max(0, 65 - curAgeNow);
-
-// FIRE 4% rule & Macau retirement projection
-const minRealExpenseBase = convertCurrency(3000, 'MOP', base);
-const defaultLivingNeedBase = convertCurrency(8000, 'MOP', base);
-const usingDefaultLivingNeed = !(ltBudget > 0) && !(monthExpense >= minRealExpenseBase);
-const monthlyNeedBase = ltBudget > 0
-  ? ltBudget
-  : (monthExpense >= minRealExpenseBase ? monthExpense : defaultLivingNeedBase);
-const fireTargetBase = Math.max(1, monthlyNeedBase * 12 * 25);
-const firePct = Math.min(100, Math.max(0, Math.round((Math.max(0, netWorth) / fireTargetBase) * 100)));
-const simFireAge = (withMacau) => {
-  let w = Math.max(0, netWorth);
-  let cpfMop = cpfNowMop;
-  const annRate = isFinite(annualRate) ? annualRate : 0.07;
-  const annSave = Math.max(0, monthlyAdd || 0) * 12;
-  for (let y = 0; y <= 45; y++) {
-    const ageNow = curAgeNow + y;
-    const targetThisYr = withMacau && ageNow >= 65
-      ? Math.max(0, (monthlyNeedBase * 12 - convertCurrency(seniorBonusMop, 'MOP', base)) * 25)
-      : fireTargetBase;
-    const totalWithCpf = w + (withMacau && ageNow >= 60 ? convertCurrency(cpfMop, 'MOP', base) : 0);
-    if (totalWithCpf >= targetThisYr) return ageNow;
-    w = w * (1 + annRate) + annSave;
-    cpfMop = cpfMop * (1 + cpfRate) + (ageNow < 65 ? cpfAnnualAddMop : 0);
-  }
-  return null;
-};
-const soloAge = simFireAge(false);
-const macauAge = simFireAge(true);
-const yearsSaved = (soloAge && macauAge && soloAge > macauAge) ? (soloAge - macauAge) : 0;
-const bestFireAge = macauAge || soloAge;
-const yearsToFire = bestFireAge !== null ? Math.max(0, bestFireAge - curAgeNow) : null;
-
-// Dual-track series over selected horizon
-const labels = [];
-const combinedSeries = [];
-const macauTrackSeries = [];
-const totalMonths = years * 12;
-const step = years <= 1 ? 1 : years <= 3 ? 3 : years <= 5 ? 6 : 12;
-let simVal = netWorth;
-let simCpfMop = cpfNowMop;
-let simSeniorAccMop = 0;
-const startMacauBase = Math.round(convertCurrency(simCpfMop, 'MOP', base));
-labels.push(`${curAgeNow}歲(今)`);
-combinedSeries.push(Math.round(Math.max(0, simVal) + startMacauBase));
-macauTrackSeries.push(startMacauBase);
-for (let m = 1; m <= totalMonths; m++) {
-  const ageAtM = curAgeNow + m / 12;
-  simVal = simVal * (1 + monthlyRate) + monthlyAdd;
-  simCpfMop = simCpfMop * (1 + cpfRate / 12) + (ageAtM <= 65 ? cpfAnnualAddMop / 12 : 0);
-  if (ageAtM >= 65) simSeniorAccMop += (seniorBonusOn ? seniorBonusMop : 10000) / 12;
-  if (m % step === 0 || m === totalMonths) {
-    const dispAge = Math.round(ageAtM);
-    const fd = new Date();
-    fd.setMonth(fd.getMonth() + m);
-    labels.push(years >= 8 ? `${dispAge}歲` : `${fd.getFullYear().toString().slice(2)}/${fd.getMonth() + 1}月`);
-    const macauBaseNow = Math.round(convertCurrency(simCpfMop + simSeniorAccMop, 'MOP', base));
-    combinedSeries.push(Math.round(Math.max(0, simVal) + macauBaseNow));
-    macauTrackSeries.push(macauBaseNow);
-  }
-}
-const finalNet = Math.round(simVal);
-const finalMacauBase = macauTrackSeries[macauTrackSeries.length - 1] || startMacauBase;
-const finalCombinedBase = Math.round(Math.max(0, finalNet) + finalMacauBase);
-const passiveMonthly = Math.round((finalNet * 0.04) / 12);
-
-// Current FIRE readiness ratio aligned with real accumulated net worth / target
-const fireReadinessRatio = netWorth <= 0 ? 0 : (netWorth / fireTargetBase);
-const fireReadinessLabel = netWorth <= 0
-  ? '起步累積中'
-  : (fireReadinessRatio >= 1 ? '進度領先' : (fireReadinessRatio >= 0.5 ? '穩健推進中' : (fireReadinessRatio >= 0.2 ? '進度穩定' : '起步累積中')));
-
-// SVG half-arc gauge geometry
-const gaugeR = 106;
-const gaugeCx = 140;
-const gaugeCy = 136;
-const arcLen = Math.PI * gaugeR;
-const visPct = Math.min(100, Math.max(3, firePct));
-const dashOffset = (arcLen * (1 - visPct / 100)).toFixed(2);
-const tipAngle = Math.PI * (1 - visPct / 100);
-const tipX = (gaugeCx + gaugeR * Math.cos(tipAngle)).toFixed(2);
-const tipY = (gaugeCy - gaugeR * Math.sin(tipAngle)).toFixed(2);
-const horizonEndAge = curAgeNow + years;
-
-container.innerHTML = `
-${prefixHtml}
-<div class="space-y-4">
-  <!-- 1. Flagship Glowing Semi-Circular FIRE Gauge Card -->
-  <div class="bm-fire-gauge-card overflow-hidden p-5 space-y-4">
-    <div class="relative z-10 flex flex-col items-center">
-      <div class="w-full flex items-center justify-between gap-2 mb-1">
-        <div class="min-w-0">
-          <div class="text-[14px] font-black tracking-tight ${isDarkLt ? 'text-white' : 'text-slate-900'}">FIRE 財富自由 × 澳門央積金</div>
-          <div class="text-[10px] font-medium truncate ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">${usingDefaultLivingNeed ? `依基準生活費 ${formatMoney(monthlyNeedBase, base)} 推算` : `依${ltBudget > 0 ? '本月預算' : '月開支'} ${formatMoney(monthlyNeedBase, base)} 推算`} · 4% 安全提領</div>
-        </div>
-        <button type="button" id="openMacauCpfModalBtn" class="bm-fire-pill tap-scale px-3 py-1.5 rounded-full text-[10px] font-bold shrink-0 transition" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><span>編輯央積金</span><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-      </div>
-      <div class="relative w-full max-w-[290px] mx-auto">
-        <svg viewBox="0 0 280 156" class="w-full h-auto overflow-visible" aria-label="FIRE 達成進度半圓儀表">
-          <defs>
-            <linearGradient id="fireArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#f472b6" />
-              <stop offset="52%" stop-color="#c084fc" />
-              <stop offset="100%" stop-color="#67e8f9" />
-            </linearGradient>
-            <filter id="fireArcGlow" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="5.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <path d="M 34 136 A 106 106 0 0 1 246 136" fill="none" stroke="${isDarkLt ? 'rgba(255,255,255,0.12)' : 'rgba(236,72,153,0.14)'}" stroke-width="13" stroke-linecap="round" />
-          <path d="M 34 136 A 106 106 0 0 1 246 136" fill="none" stroke="url(#fireArcGrad)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(2)}" stroke-dashoffset="${dashOffset}" filter="url(#fireArcGlow)" />
-          <circle cx="${tipX}" cy="${tipY}" r="13.5" fill="${isDarkLt ? 'rgba(165, 243, 252, 0.28)' : 'rgba(244, 114, 182, 0.26)'}" />
-          <circle cx="${tipX}" cy="${tipY}" r="8.5" fill="${isDarkLt ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.85)'}" stroke="${isDarkLt ? '#e0f2fe' : '#f472b6'}" stroke-width="2" />
-          <circle cx="${tipX}" cy="${tipY}" r="4" fill="#ffffff" />
-        </svg>
-        <div class="absolute inset-x-0 bottom-0 flex flex-col items-center text-center pointer-events-none">
-          <div class="bm-fire-pct-text text-[42px] font-black leading-none tracking-tight tabular-nums">${firePct}%</div>
-          <div class="text-[13px] font-extrabold mt-1.5 ${isDarkLt ? 'text-white' : 'text-slate-900'}">
-            ${firePct >= 100 ? '已達成財富自由目標 ✨' : (yearsToFire !== null ? `距離財富自由 · ${yearsToFire} 年` : '持續累積自由動能')}
-          </div>
-          <div class="text-[10px] font-medium mt-0.5 ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">
-            ${bestFireAge ? `預計 ${bestFireAge} 歲達標 · 準備率 ${fireReadinessRatio.toFixed(2)}x (${fireReadinessLabel})` : `準備率 ${fireReadinessRatio.toFixed(2)}x (${fireReadinessLabel})`}
-          </div>
-        </div>
-      </div>
-
-      <div class="w-full grid grid-cols-[1fr_1px_1fr] items-center gap-2 pt-3 mt-1">
-        <div class="text-center min-w-0 px-1">
-          <div class="text-[10px] font-medium ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">已累積資產</div>
-          <div class="text-[15px] font-black tabular-nums tracking-tight mt-0.5 truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(netWorth, base)}</div>
-        </div>
-        <div class="bm-fire-divider h-9 w-px mx-auto"></div>
-        <div class="text-center min-w-0 px-1">
-          <div class="text-[10px] font-medium ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'}">目標總金額</div>
-          <div class="text-[15px] font-black tabular-nums tracking-tight mt-0.5 truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(fireTargetBase, base)}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. Dual-Track Glowing Gradient Area Chart Card -->
-  <div class="bm-fire-card overflow-hidden p-4 space-y-3">
-    <div class="relative z-10 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <div class="text-[13px] font-extrabold ${isDarkLt ? 'text-white' : 'text-slate-900'}">複利增長軌跡 · 預計至 ${horizonEndAge} 歲</div>
-          <div class="text-[10px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">4% 被動月現金流 ≈ ${formatMoney(passiveMonthly, base)}/月${seniorBonusOn ? `（含敬老金 ≈ ${formatMoney(passiveMonthly + seniorMonthlyBase, base)}/月）` : ''}</div>
-        </div>
-        <span class="bm-fire-pill text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 tabular-nums">年化 ${state.longTermReturn}%</span>
-      </div>
-
-      <div class="grid grid-cols-6 gap-1 p-1 rounded-2xl text-[11px] ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-pink-50/75 border border-pink-100/90'}">
-        ${[1, 3, 5, 10, 15, 20].map(y => `
-        <button type="button" data-lt-years="${y}" class="py-1 rounded-xl font-bold transition ${years === y ? (isDarkLt ? 'bg-gradient-to-r from-pink-500/85 to-purple-500/85 text-white shadow-sm' : 'bg-white text-pink-600 shadow-xs') : (isDarkLt ? 'text-purple-200/70 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">${y}年</button>
-        `).join('')}
-      </div>
-
-      <div class="relative h-56 pt-1">
-        <canvas id="longTermChart"></canvas>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-        <span class="bm-fire-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold">
-          <span class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.9)]"></span>
-          <span>${state.longTermReturn}% 投資複利軌 + 央積金</span>
-        </span>
-        <span class="bm-fire-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold">
-          <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,0.9)]"></span>
-          <span>基礎央積金 + 敬老金</span>
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. 2-Column Dual-Track Comparison Card -->
-  <div class="bm-fire-dual-card overflow-hidden p-4 space-y-3">
-    <div class="relative z-10 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[13px] font-extrabold ${isDarkLt ? 'text-white' : 'text-slate-900'}">雙軌複利預測比較</span>
-        <span class="text-[10px] font-bold ${isDarkLt ? 'text-purple-200/70' : 'text-slate-400'} tabular-nums">推演 ${years} 年 · ${horizonEndAge} 歲</span>
-      </div>
-      <div class="grid grid-cols-[1fr_1px_1fr] items-stretch gap-3">
-        <div class="min-w-0 space-y-1">
-          <div class="text-[11px] font-bold ${isDarkLt ? 'text-pink-300' : 'text-pink-600'}">${state.longTermReturn}% 投資複利軌</div>
-          <div class="text-[17px] font-black tabular-nums tracking-tight truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(Math.max(0, finalNet), base)}</div>
-          <div class="text-[10px] truncate ${isDarkLt ? 'text-purple-200/65' : 'text-slate-500'}">純個人達標：${soloAge ? `${soloAge} 歲` : '45 年+'}</div>
-        </div>
-        <div class="bm-fire-divider w-px my-1"></div>
-        <div class="min-w-0 space-y-1">
-          <div class="text-[11px] font-bold ${isDarkLt ? 'text-cyan-300' : 'text-cyan-700'}">澳門央積金 + 敬老金</div>
-          <div class="text-[17px] font-black tabular-nums tracking-tight truncate ${isDarkLt ? 'text-white' : 'text-slate-900'}">${formatMoney(finalMacauBase, base)}</div>
-          <div class="text-[10px] truncate ${isDarkLt ? 'text-purple-200/65' : 'text-slate-500'}">含福利達標：${macauAge ? `${macauAge} 歲` : '45 年+'}${yearsSaved > 0 ? `（提早 ${yearsSaved} 年）` : ''}</div>
-        </div>
-      </div>
-      <div class="bm-fire-summary-bar rounded-2xl px-3.5 py-2.5 text-center text-[11px] font-extrabold tabular-nums">
-        預期綜合總財富：${formatMoney(finalCombinedBase, base)} · ${finalCombinedBase >= fireTargetBase ? '超越 FIRE 目標 ✨' : `距離自由目標達成 ${Math.min(100, Math.round((finalCombinedBase / fireTargetBase) * 100))}%`}
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. Unified Macau CPF Management Card (Consolidated from Goals) -->
-  <div class="bm-fire-card p-4 space-y-3">
-    <div class="relative z-10 space-y-3">
-      <div class="flex items-end justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[11px] font-bold ${isDarkLt ? 'text-cyan-300' : 'text-emerald-700'}">🇲🇴 澳門央積金專戶 · 利率 ${cpfAgeInfo.ratePct}%</div>
-          <div class="text-xl font-black tabular-nums tracking-tight mt-0.5 ${isDarkLt ? 'text-white' : 'text-slate-900'}">MOP$ ${Math.round(cpfAgeInfo.totalMop).toLocaleString()}</div>
-        </div>
-        <div class="text-right shrink-0">
-          <div class="text-[10px] font-bold tabular-nums ${isDarkLt ? 'text-emerald-300' : 'text-emerald-700'}">65 歲預估 ≈ $${cpfAgeInfo.projected65Mop.toLocaleString()}</div>
-          <div class="text-[9.5px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">目前 ${curAgeNow} 歲 · 60/65 歲 (${yrAt60}/${yrAt65})</div>
-        </div>
-      </div>
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="rounded-xl p-2 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#fff9fb] border border-pink-100/80'}"><div class="text-[9px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">政府管理</div><div class="text-[11px] font-extrabold tabular-nums ${isDarkLt ? 'text-white' : 'text-slate-800'}">$${Math.round(cpfAgeInfo.govSub).toLocaleString()}</div></div>
-        <div class="rounded-xl p-2 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#fff9fb] border border-pink-100/80'}"><div class="text-[9px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">供款子戶</div><div class="text-[11px] font-extrabold tabular-nums ${isDarkLt ? 'text-white' : 'text-slate-800'}">$${Math.round(cpfAgeInfo.contribSub).toLocaleString()}</div></div>
-        <div class="rounded-xl p-2 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#fff9fb] border border-pink-100/80'}"><div class="text-[9px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">保留子戶</div><div class="text-[11px] font-extrabold tabular-nums ${isDarkLt ? 'text-white' : 'text-slate-800'}">$${Math.round(cpfAgeInfo.preservedSub).toLocaleString()}</div></div>
-      </div>
-      <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t ${isDarkLt ? 'border-white/10' : 'border-pink-100/80'}">
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="cpfAdd7000Btn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition ${isDarkLt ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700'}">+ $7,000</button>
-          <button type="button" id="cpfAdd10000Btn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition ${isDarkLt ? 'bg-amber-500/20 text-amber-200 border border-amber-400/25' : 'bg-amber-50 text-amber-700'}">+ $10,000</button>
-        </div>
-        <label class="inline-flex items-center gap-1.5 text-[10px] font-bold cursor-pointer ${isDarkLt ? 'text-purple-100/80' : 'text-slate-600'}">
-          <input id="cpfIncludeNwToggle" type="checkbox" ${cpfAgeInfo.includeInNetWorth ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-500" />
-          <span>計入總淨資產</span>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. Collapsible Low-Frequency Controls (Sliders, 60/65 Milestones, Senior Bonus) -->
-  <details class="group bm-fire-card overflow-hidden">
-    <summary class="list-none cursor-pointer p-4 flex items-center justify-between gap-2 text-xs font-extrabold ${isDarkLt ? 'text-white' : 'text-slate-800'}">
-      <div class="flex items-center gap-2 min-w-0">
-        <span>⚙️</span>
-        <span class="truncate">調整複利參數、60/65 歲里程碑與敬老金</span>
-      </div>
-      <span class="text-[10px] font-bold shrink-0 ${isDarkLt ? 'text-pink-300' : 'text-pink-500'} group-open:hidden">展開 ▾</span>
-      <span class="text-[10px] font-bold shrink-0 ${isDarkLt ? 'text-purple-200/70' : 'text-slate-400'} hidden group-open:inline">收合 ▴</span>
-    </summary>
-    <div class="relative z-10 px-4 pb-4 pt-1 space-y-3.5 border-t ${isDarkLt ? 'border-white/10' : 'border-pink-100/80'}">
-      <div class="space-y-2.5 pt-1">
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="${isDarkLt ? 'text-purple-100/80' : 'text-slate-600'} font-medium">假設年化投資報酬率</span>
-            <span class="font-extrabold ${isDarkLt ? 'text-pink-300' : 'text-pink-600'} tabular-nums">${state.longTermReturn}% / 年</span>
-          </div>
-          <input id="ltReturnSlider" type="range" min="0" max="12" step="1" value="${state.longTermReturn}" class="w-full accent-pink-400" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between text-[11px] mb-1">
-            <span class="${isDarkLt ? 'text-purple-100/80' : 'text-slate-600'} font-medium">⚡ 試算：每月額外多存金額</span>
-            <span class="font-extrabold ${isDarkLt ? 'text-cyan-300' : 'text-indigo-600'} tabular-nums">+${formatMoney(extraMonthly, base)} / 月</span>
-          </div>
-          <input id="ltExtraSaveSlider" type="range" min="0" max="10000" step="500" value="${extraMonthly}" class="w-full accent-cyan-400" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <div class="rounded-2xl p-2.5 space-y-1 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#fff5fa] border border-pink-100'}">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold ${isDarkLt ? 'text-pink-300' : 'text-pink-700'}">60 歲節點</span>
-            <span class="text-[10px] font-bold ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'} tabular-nums">${yrAt60} 年</span>
-          </div>
-          <p class="text-[10px] ${isDarkLt ? 'text-purple-100/75' : 'text-slate-600'} leading-relaxed">央積金（無報酬工作可提前提款）、澳門社保提早養老金選項。</p>
-        </div>
-        <div class="rounded-2xl p-2.5 space-y-1 ${isDarkLt ? 'bg-white/5 border border-white/10' : 'bg-[#f5fcf9] border border-emerald-100'}">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold ${isDarkLt ? 'text-cyan-300' : 'text-emerald-700'}">65 歲節點</span>
-            <span class="text-[10px] font-bold ${isDarkLt ? 'text-purple-200/70' : 'text-slate-500'} tabular-nums">${yrAt65} 年</span>
-          </div>
-          <p class="text-[10px] ${isDarkLt ? 'text-purple-100/75' : 'text-slate-600'} leading-relaxed">澳門敬老金、央積金一般提款、頤老卡與長者乘車／醫療優惠。</p>
-        </div>
-      </div>
-
-      <div class="pt-2 border-t ${isDarkLt ? 'border-white/10' : 'border-pink-100/80'} space-y-2">
-        <label class="flex items-center justify-between gap-2 cursor-pointer">
-          <div>
-            <div class="text-[11px] font-bold ${isDarkLt ? 'text-white' : 'text-slate-800'}">🛡️ 保守試算開關：模擬 65 歲起每年敬老金</div>
-            <div class="text-[10px] ${isDarkLt ? 'text-purple-200/65' : 'text-slate-400'}">預設關閉，不影響原本本金複利主線</div>
-          </div>
-          <input id="ltSeniorBonusToggle" type="checkbox" ${seniorBonusOn ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
-        </label>
-        ${seniorBonusOn ? `
-        <div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 ${isDarkLt ? 'bg-white/5 border border-white/15' : 'bg-amber-50/80 border border-amber-200/80'}">
-          <span class="text-[10px] font-bold ${isDarkLt ? 'text-amber-200' : 'text-amber-800'}">每年敬老金 (MOP)</span>
-          <div class="flex items-center gap-1.5">
-            <input id="ltSeniorBonusAmt" type="number" min="0" step="500" value="${seniorBonusMop}" class="w-24 px-2 py-1 rounded-xl border text-xs font-extrabold tabular-nums text-right ${isDarkLt ? 'bg-white/10 border-white/15 text-white' : 'border-amber-200 bg-white text-slate-900'}" />
-            <span class="text-[10px] font-bold ${isDarkLt ? 'text-emerald-300' : 'text-emerald-700'} tabular-nums">+${formatMoney(seniorMonthlyBase, base)}/月</span>
-          </div>
-        </div>
-        ` : ''}
-      </div>
-    </div>
-  </details>
-</div>`;
-
-const ltCanvas = document.getElementById('longTermChart');
-if (ltCanvas && typeof Chart !== 'undefined') {
-  const ctxLt = ltCanvas.getContext('2d');
-  const pinkGrad = ctxLt.createLinearGradient(0, 0, 0, 210);
-  pinkGrad.addColorStop(0, isDarkLt ? 'rgba(244, 114, 182, 0.42)' : 'rgba(236, 72, 153, 0.28)');
-  pinkGrad.addColorStop(0.65, isDarkLt ? 'rgba(192, 132, 252, 0.14)' : 'rgba(244, 114, 182, 0.08)');
-  pinkGrad.addColorStop(1, 'rgba(244, 114, 182, 0.0)');
-  const cyanGrad = ctxLt.createLinearGradient(0, 0, 0, 210);
-  cyanGrad.addColorStop(0, isDarkLt ? 'rgba(103, 232, 249, 0.36)' : 'rgba(14, 165, 233, 0.24)');
-  cyanGrad.addColorStop(0.7, isDarkLt ? 'rgba(56, 189, 248, 0.10)' : 'rgba(56, 189, 248, 0.06)');
-  cyanGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
-  const ltTickColor = isDarkLt ? 'rgba(233, 213, 255, 0.78)' : '#64748b';
-  const ltGridColor = isDarkLt ? 'rgba(255, 255, 255, 0.09)' : 'rgba(148, 163, 184, 0.16)';
-  const fmtAxisVal = (val) => {
-    const n = Number(val) || 0;
-    const abs = Math.abs(n);
-    if (abs >= 1000000) return `${(n / 1000000).toFixed(abs >= 10000000 ? 0 : 1)}M`;
-    if (abs >= 1000) return `${Math.round(n / 1000)}K`;
-    return `${Math.round(n)}`;
-  };
-  longTermChartInstance = new Chart(ctxLt, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: `${state.longTermReturn}% 投資複利軌 + 央積金`,
-          data: combinedSeries,
-          borderColor: isDarkLt ? '#f472b6' : '#ec4899',
-          backgroundColor: pinkGrad,
-          fill: true,
-          tension: 0.4,
-          pointRadius: (ctx) => (ctx.dataIndex === combinedSeries.length - 1 || ctx.dataIndex === Math.floor(combinedSeries.length / 2) ? 4.2 : 0),
-          pointHoverRadius: 5.5,
-          pointBackgroundColor: '#fdf2f8',
-          pointBorderColor: isDarkLt ? '#f472b6' : '#ec4899',
-          pointBorderWidth: 2,
-          borderWidth: 2.8
-        },
-        {
-          label: '基礎央積金 + 敬老金',
-          data: macauTrackSeries,
-          borderColor: isDarkLt ? '#67e8f9' : '#0ea5e9',
-          backgroundColor: cyanGrad,
-          fill: true,
-          tension: 0.38,
-          pointRadius: (ctx) => (ctx.dataIndex === macauTrackSeries.length - 1 ? 3.8 : 0),
-          pointHoverRadius: 5,
-          pointBackgroundColor: '#ecfeff',
-          pointBorderColor: isDarkLt ? '#67e8f9' : '#0ea5e9',
-          pointBorderWidth: 2,
-          borderWidth: 2.4
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: isDarkLt ? 'rgba(18, 13, 34, 0.94)' : 'rgba(255, 255, 255, 0.96)',
-          titleColor: isDarkLt ? '#ffffff' : '#0f172a',
-          bodyColor: isDarkLt ? '#e9d5ff' : '#334155',
-          borderColor: isDarkLt ? 'rgba(244, 114, 182, 0.35)' : 'rgba(236, 72, 153, 0.25)',
-          borderWidth: 1,
-          padding: 10,
-          callbacks: {
-            label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y, base)}`
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { color: isDarkLt ? 'rgba(255,255,255,0.04)' : 'rgba(148,163,184,0.08)', drawTicks: false },
-          border: { color: ltGridColor },
-          ticks: { color: ltTickColor, font: { size: 9, weight: '600' }, maxTicksLimit: 6, padding: 6 }
-        },
-        y: {
-          grid: { color: ltGridColor, drawTicks: false },
-          border: { display: false },
-          ticks: { color: ltTickColor, font: { size: 9, weight: '600' }, maxTicksLimit: 5, padding: 6, callback: fmtAxisVal }
-        }
-      }
-    }
-  });
-}
-document.querySelectorAll('[data-lt-years]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    state.longTermYears = Number(btn.dataset.ltYears);
-    renderApp();
-  });
-});
-const ltSlider = document.getElementById('ltReturnSlider');
-if (ltSlider) {
-  ltSlider.addEventListener('input', e => {
-    state.longTermReturn = Number(e.target.value);
-    renderApp();
-  });
-}
-const ltExtra = document.getElementById('ltExtraSaveSlider');
-if (ltExtra) {
-  ltExtra.addEventListener('input', e => {
-    state.longTermExtraMonthly = Number(e.target.value);
-    renderApp();
-  });
-}
-document.getElementById('ltSeniorBonusToggle')?.addEventListener('change', e => {
-  state.simSeniorBonusOn = !!e.target.checked;
-  saveStateToStorage();
-  renderApp();
-});
-document.getElementById('ltSeniorBonusAmt')?.addEventListener('change', e => {
-  state.simSeniorBonusMop = Math.max(0, parseFloat(e.target.value) || 10000);
-  saveStateToStorage();
-  renderApp();
-});
-}
 let lastHeroNetWorthVal = null;
 let lastHeroNetWorthBase = null;
 let heroNetWorthRafId = null;
@@ -5674,20 +5204,6 @@ const homeTopHeaderHtml = `
   <div id="heroMascotBubble" class="hero-mascot-popover hidden mt-2 px-3.5 py-2.5 rounded-2xl text-[11px] font-semibold leading-relaxed"></div>
 </div>`;
 
-if (state.overviewSubTab === 'trend') {
-  const trendSwitchHeader = `
-  ${homeTopHeaderHtml}
-  <div class="flex items-center justify-between px-0.5 pt-0.5">
-    <div class="hero-sub-seg">
-      <button type="button" data-home-view="main">資產總覽</button>
-      <button type="button" data-home-view="trend" class="is-active">長線走勢</button>
-    </div>
-    <span class="text-[10px] font-bold ${state.theme?.darkMode ? 'text-purple-200/70' : 'text-slate-400'}">FIRE × 澳門央積金</span>
-  </div>`;
-  renderLongTermTrend(container, trendSwitchHeader);
-  return;
-}
-
 function getFinancialPulse() {
 const cycleDay = Math.min(28, Math.max(1, Number(state.theme?.billingCycleDay) || 1));
 let nextCycle = new Date(now.getFullYear(), now.getMonth(), cycleDay);
@@ -5751,18 +5267,9 @@ ${homeTopHeaderHtml}
     <circle cx="34" cy="16" r="1.3" fill="currentColor" opacity="0.7"/>
   </svg>
 
-  <div class="relative z-10 space-y-3">
-    <!-- Layer 1: Top-Left Pill Switcher (資產總覽 | 長線走勢) + Top-Right Currency Switch -->
+  <div class="relative z-10 space-y-2.5">
+    <!-- Layer 1: Metric Label + Mode Dots + Top-Right Currency Switch -->
     <div class="flex items-center justify-between gap-2">
-      <div class="hero-sub-seg">
-        <button type="button" data-home-view="main" class="is-active">資產總覽</button>
-        <button type="button" data-home-view="trend">長線走勢</button>
-      </div>
-      <button type="button" id="heroSwitchCurrBtn" title="點擊切換顯示幣別" class="hero-curr-pill tap-scale px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider shrink-0 transition">${base} ▾</button>
-    </div>
-
-    <!-- Layer 2: Metric Label + Mode Dots + Fluid High-Contrast Tabular Amount -->
-    <div class="space-y-1.5 pt-0.5">
       <div class="flex items-center gap-2 min-w-0">
         <span class="hero-muted-copy text-[11px] font-bold tracking-[0.06em]">${curHeroView.label}</span>
         <div class="flex items-center gap-1" aria-hidden="true">
@@ -5775,6 +5282,11 @@ ${homeTopHeaderHtml}
           }).join('')}
         </div>
       </div>
+      <button type="button" id="heroSwitchCurrBtn" title="點擊切換顯示幣別" class="hero-curr-pill tap-scale px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider shrink-0 transition">${base} ▾</button>
+    </div>
+
+    <!-- Layer 2: Fluid High-Contrast Tabular Amount -->
+    <div>
       <button type="button" id="heroCycleViewBtn" title="點擊金額切換：總淨資產 / 今日額度 / 本月收支" class="tap-scale block w-full text-left px-0.5 py-0.5 focus:outline-none">
         <span id="heroNetWorthValue" class="hero-amount-fluid block font-black tracking-tight tabular-nums truncate">${curHeroView.value}</span>
       </button>
@@ -5801,9 +5313,6 @@ ${homeTopHeaderHtml}
   </div>
   <div id="smartNlpPreview" class="hidden mt-1.5 px-3 text-[10px] font-semibold text-pink-400 flex items-center gap-1.5 flex-wrap"></div>
   <div id="quickPresetsDrawer" class="quick-presets-drawer flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1">
-    <button type="button" id="openPaydayModalBtn" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1" title="發薪日一鍵資金分流">
-      <span>💼</span><span>發薪分流</span>
-    </button>
     ${quickPresets.map(p => `
     <button type="button" data-quick-preset-amt="${p.amt}" data-quick-preset-cat="${p.cat}" data-quick-preset-note="${p.note || p.label}" class="quicklog-preset-chip tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium transition flex items-center gap-1">
       <span>${p.emoji}</span><span>${p.label}</span><span class="opacity-65 tabular-nums">$${p.amt}</span>
@@ -6483,8 +5992,7 @@ const activeTag = state.ledgerFilterTag || '';
 
 container.innerHTML = `
 ${subSeg}
-<div class="flex items-center justify-between gap-2 px-0.5 -mt-1">
-  <button type="button" id="openPayrollRulesBtn" class="tap-scale inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-pink-200 border border-white/15' : 'bg-white/85 hover:bg-pink-50 text-pink-600 border border-pink-100/90 shadow-2xs'}">🇲🇴 薪資與收支規則</button>
+<div class="flex items-center justify-end px-0.5 -mt-1">
   <button type="button" id="ledgerPullPendingBtn" class="tap-scale inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isDarkL ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-white/80 hover:bg-pink-50 text-slate-600 border border-pink-100/90 shadow-2xs'}">🔄 同步背景帳單</button>
 </div>
 ${renderLedgerRulePromptsHtml(isDarkL)}
@@ -6803,16 +6311,20 @@ ${prefixHtml}
     <div class="grid grid-cols-2 gap-2.5">${catCardsHtml}</div>
   </div>
 
-  <!-- 3. Standalone Fixed Bills & Subscriptions Card -->
+  <!-- 3. Standalone Digital Subscriptions & Extra Monthly Bills Card -->
   <div class="bm-sys-card rounded-[24px] p-4 space-y-3">
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}">固定帳單與訂閱扣款</div>
+        <div class="text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}">數位訂閱與額外月費</div>
         <div class="text-[10px] mt-0.5 tabular-nums truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}">
-          ${subsList.length ? `本月待繳 ${subUnpaidCount} 筆 (${formatMoney(subUnpaidBase, base)}) · 已繳 ${subPaidCount} 筆` : '管理房租、通訊費與每月固定訂閱'}
+          ${subsList.length ? `本月待繳 ${subUnpaidCount} 筆 (${formatMoney(subUnpaidBase, base)}) · 已繳 ${subPaidCount} 筆` : '管理 iCloud、Netflix、串流等數位訂閱扣款'}
         </div>
       </div>
       <button type="button" id="openAddSubBtn" class="tap-scale h-7 px-3 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap transition ${isDark ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-100 text-pink-600'}">+ 新增訂閱</button>
+    </div>
+    <div class="rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-[10px] ${isDark ? 'bg-white/5 border border-white/10 text-purple-200/75' : 'bg-pink-50/50 border border-pink-100/80 text-slate-500'}">
+      <span class="truncate">🇲🇴 家用／通訊／分期已由「澳門薪資與收支規則」管理，免重複建卡</span>
+      <button type="button" id="budgetOpenPayrollRulesBtn" class="tap-scale font-bold shrink-0 whitespace-nowrap ${isDark ? 'text-pink-300 hover:text-pink-200' : 'text-pink-600 hover:text-pink-700'}">查看規則 ›</button>
     </div>
     ${subsList.length ? `
     <div class="grid grid-cols-2 gap-2">
@@ -6881,7 +6393,6 @@ const base = state.baseCurrency;
 const totalSavedBase = (state.goals || []).reduce((s, g) => s + convertCurrency(g.current, g.currency, base), 0);
 const totalTargetBase = (state.goals || []).reduce((s, g) => s + convertCurrency(g.target || 0, g.currency, base), 0);
 const overallPct = totalTargetBase > 0 ? Math.min(100, Math.round((totalSavedBase / totalTargetBase) * 100)) : 0;
-const activeDcaBase = (state.dcaPlans || []).filter(d => d.active).reduce((s, d) => s + convertCurrency(d.amount, d.currency, base), 0);
 const wishlistSavedBase = convertCurrency(state.savedFromWishlistMOP || 0, 'MOP', base);
 const ringR = 26, ringC = 2 * Math.PI * ringR;
 const ringOff = ringC * (1 - Math.max(0.04, overallPct / 100));
@@ -6924,32 +6435,6 @@ ${g.current >= g.target ? '🎉 存錢罐滿了！恭喜達標' : `還差 ${form
 </div>
 `;
 
-const dcaHtml = state.dcaPlans.length ? state.dcaPlans.map(d => `
-<div class="flex items-center justify-between py-2.5 border-b border-pink-50 last:border-0 gap-2">
-<div class="min-w-0">
-<div class="text-xs font-bold text-slate-900 truncate">${d.name}</div>
-<div class="text-[11px] text-slate-500 tabular-nums">每月 ${d.dayOfMonth} 日 · ${formatMoney(d.amount, d.currency)}</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button type="button" data-toggle-dca="${d.id}" class="tap-scale px-2.5 py-1 rounded-full text-[11px] font-bold transition ${d.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-slate-100 text-slate-500'}">
-${d.active ? '執行中' : '已暫停'}
-</button>
-<button type="button" data-delete-dca="${d.id}" class="p-1.5 rounded-full text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition" title="移除定投">
-<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-</button>
-</div>
-</div>
-`).join('') : `<div class="py-4 text-center text-[11px] text-slate-400">尚未設定定期定額計畫，可到「AI 選股」一鍵加入 ✨</div>`;
-
-const { totalLiabilities: moLiab } = getTotals();
-const moBonusAmt = Number(state.macauBonusAmt) || 10000;
-const liabMop = convertCurrency(moLiab, base, 'MOP');
-const toDebt = Math.min(moBonusAmt, Math.round(liabMop));
-const leftAfterDebt = Math.max(0, moBonusAmt - toDebt);
-const toEmergency = Math.round(leftAfterDebt * 0.6);
-const toInvest = Math.max(0, leftAfterDebt - toEmergency);
-const isDarkG = !!(state.theme && state.theme.darkMode);
-
 container.innerHTML = `
 ${prefixHtml}
 <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-5 items-start">
@@ -6972,61 +6457,14 @@ ${prefixHtml}
 <div class="min-w-0 flex-1">
 <div class="text-[10px] font-semibold text-slate-400">已存入夢想總額 (${base})</div>
 <div class="text-2xl font-extrabold text-slate-900 tabular-nums tracking-tight truncate">${formatMoney(totalSavedBase, base)}</div>
-<div class="text-[10px] text-slate-500 mt-0.5 tabular-nums">每月定投 <b>${formatMoney(activeDcaBase, base)}</b> · 心願單已省 <b class="text-emerald-600">${formatMoney(wishlistSavedBase, base)}</b></div>
+<div class="text-[10px] text-slate-500 mt-0.5 tabular-nums">共 ${(state.goals || []).length} 個存錢罐 · 心願單已省 <b class="text-emerald-600">${formatMoney(wishlistSavedBase, base)}</b></div>
 </div>
 </div>
 </div>
-
-<!-- Collapsed Low-Frequency Macau Cash Sharing Allocator (No 3rd-level tab; CPF lives in FIRE tab) -->
-<details class="group bm-sys-card rounded-[22px] overflow-hidden">
-<summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between gap-2 transition ${isDarkG ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
-<div class="flex items-center gap-2 min-w-0">
-<span>🇲🇴</span>
-<div class="min-w-0">
-<div class="text-xs font-extrabold truncate ${isDarkG ? 'text-white' : 'text-slate-900'}">澳門現金分享分配試算</div>
-<div class="text-[10px] truncate ${isDarkG ? 'text-slate-400' : 'text-slate-400'}">一鍵分配還債、預備金與 ETF（央積金移至 FIRE 頁）</div>
-</div>
-</div>
-<span class="text-[10px] font-bold shrink-0 ${isDarkG ? 'text-pink-300' : 'text-pink-500'} group-open:hidden">展開 ▾</span>
-<span class="text-[10px] font-bold shrink-0 ${isDarkG ? 'text-slate-400' : 'text-slate-400'} hidden group-open:inline">收合 ▴</span>
-</summary>
-<div class="px-4 pb-4 pt-2 space-y-2.5 border-t ${isDarkG ? 'border-white/10' : 'border-pink-100/80'}">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-1">
-${[10000, 15000, 20000].map(v => `
-<button type="button" data-macau-bonus="${v}" class="tap-scale px-2 py-0.5 rounded-full text-[10px] font-bold transition ${moBonusAmt === v ? 'bg-pink-500 text-white' : (isDarkG ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-500 hover:bg-slate-200')}">$${(v/1000)}k</button>
-`).join('')}
-</div>
-<button type="button" id="logMacauBonusBtn" class="tap-scale px-3 py-1 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white text-[10px] font-bold shadow-xs shrink-0">+ 入帳 ${moBonusAmt.toLocaleString()}</button>
-</div>
-<div class="grid grid-cols-3 gap-2 text-center">
-<div class="rounded-2xl p-2 ${isDarkG ? 'bg-white/5 border border-white/10' : 'bg-[#fff9fb] border border-rose-100'}">
-<div class="text-[9px] text-slate-400">優先還卡數</div>
-<div class="text-xs font-extrabold ${isDarkG ? 'text-rose-300' : 'text-rose-600'} tabular-nums mt-0.5">$${toDebt.toLocaleString()}</div>
-</div>
-<div class="rounded-2xl p-2 ${isDarkG ? 'bg-white/5 border border-white/10' : 'bg-[#fff9fb] border border-emerald-100'}">
-<div class="text-[9px] text-slate-400">緊急預備金</div>
-<div class="text-xs font-extrabold ${isDarkG ? 'text-emerald-300' : 'text-emerald-600'} tabular-nums mt-0.5">$${toEmergency.toLocaleString()}</div>
-</div>
-<div class="rounded-2xl p-2 ${isDarkG ? 'bg-white/5 border border-white/10' : 'bg-[#fff9fb] border border-indigo-100'}">
-<div class="text-[9px] text-slate-400">長線 ETF</div>
-<div class="text-xs font-extrabold ${isDarkG ? 'text-indigo-300' : 'text-indigo-600'} tabular-nums mt-0.5">$${toInvest.toLocaleString()}</div>
-</div>
-</div>
-</div>
-</details>
 </div>
 
 <div class="md:col-span-7 space-y-4 min-w-0">
 ${goalsHtml}
-
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-4 card-soft">
-<div class="flex items-center justify-between mb-1">
-<h3 class="text-xs font-extrabold text-slate-800">⚡ 定期定額（DCA）自動追蹤</h3>
-<span class="text-[10px] text-slate-400">點擊切換狀態</span>
-</div>
-<div>${dcaHtml}</div>
-</div>
 </div>
 </div>
 `;
@@ -7193,9 +6631,8 @@ function buildAiStockCardsHtml(ranked, starredSet, rawQ, base) {
         </div>
       </details>
 
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button type="button" data-add-dca-stock="${st.symbol}" class="ledger-ctrl-btn tap-scale py-2 px-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">+ 每月定投</button>
-        <button type="button" data-simulate-buy="${st.symbol}" class="bm-primary-pill tap-scale py-2 px-3 rounded-full text-white text-[11px] font-bold transition">+ 納入我的持倉</button>
+      <div class="pt-1">
+        <button type="button" data-simulate-buy="${st.symbol}" class="bm-primary-pill tap-scale w-full py-2 px-3 rounded-full text-white text-[11px] font-bold transition">+ 納入我的持倉</button>
       </div>
     </div>`;
   }).join('');
@@ -7401,6 +6838,7 @@ ${radarHtml}
 ${(() => {
   const bp = computeRetire48Blueprint();
   const cfg = bp.cfg;
+  const cpfNow = getMacauCpfData();
   const openCfg = !!state.retire48SettingsOpen;
   const isAllIn = cfg.mode === 'allin';
   const qqqiPct = Math.round(Number(cfg.qqqiWeightPct ?? 60));
@@ -7511,6 +6949,22 @@ ${(() => {
           <input id="r48SchgSell4Toggle" type="checkbox" ${sell4On ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
         </label>
       </div>
+
+      <!-- Integrated Macau CPF Management (Unified inside Wealth Blueprint) -->
+      <div class="pt-2.5 border-t space-y-2 ${isDarkP ? 'border-white/10' : 'border-pink-200/60'}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold ${isDarkP ? 'text-emerald-200' : 'text-emerald-800'}">🇲🇴 澳門央積金現值：${formatMoney(cpfNow.totalMop, 'MOP')}</span>
+          <button type="button" id="openMacauCpfModalBtn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkP ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'}">編輯央積金 ✎</button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" id="cpfAdd7000Btn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkP ? 'bg-white/10 hover:bg-white/15 text-emerald-200 border border-white/10' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200/80'}">+ MOP$ 7,000 預算盈餘</button>
+          <button type="button" id="cpfAdd10000Btn" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkP ? 'bg-white/10 hover:bg-white/15 text-amber-200 border border-white/10' : 'bg-white hover:bg-amber-50 text-amber-700 border border-amber-200/80'}">+ MOP$ 10,000 鼓勵款</button>
+        </div>
+        <label class="flex items-center justify-between gap-2 cursor-pointer pt-0.5">
+          <span class="text-[10.5px] font-bold ${isDarkP ? 'text-purple-200/85' : 'text-slate-600'}">將央積金結餘計入首頁總淨資產</span>
+          <input id="cpfIncludeNwToggle" type="checkbox" ${cpfNow.includeInNetWorth ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 shrink-0" />
+        </label>
+      </div>
     </div>` : ''}
 
     <!-- Top 2 Core KPI Bento Cards -->
@@ -7521,8 +6975,9 @@ ${(() => {
           <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isDarkP ? 'bg-pink-500/20 text-pink-200' : 'bg-pink-100/80 text-pink-700'}">複利佔 ${bp.compoundSharePct}%</span>
         </div>
         <div class="text-[24px] sm:text-[26px] font-black tabular-nums tracking-tight leading-tight ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">${formatMoney(bp.finalAssetsMop, 'MOP')}</div>
-        <div class="text-[10px] tabular-nums leading-snug ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
-          含央積金總淨值約 <b class="${isDarkP ? 'text-emerald-300' : 'text-emerald-700'}">${formatMoney(bp.finalNetWithCpfMop, 'MOP')}</b>（央積金 ${formatMoney(bp.finalCpfMop, 'MOP')}）
+        <div class="text-[10px] tabular-nums leading-snug flex items-center justify-between gap-1.5 flex-wrap ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
+          <span>含央積金總淨值約 <b class="${isDarkP ? 'text-emerald-300' : 'text-emerald-700'}">${formatMoney(bp.finalNetWithCpfMop, 'MOP')}</b></span>
+          <button type="button" data-open-macau-cpf="1" class="tap-scale text-[9.5px] font-bold underline underline-offset-2 whitespace-nowrap ${isDarkP ? 'text-emerald-300/90 hover:text-emerald-200' : 'text-emerald-700 hover:text-emerald-800'}">央積金 ${formatMoney(cpfNow.totalMop, 'MOP')} ✎</button>
         </div>
       </div>
 
@@ -8207,9 +7662,6 @@ ${settingsSeg}
       <div class="relative z-10 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="bm-passport-title text-[17px] font-black tracking-tight leading-snug truncate">${nickDisplay} 的星願護照</div>
-          <button type="button" id="editPassportBtn" class="tap-scale bm-passport-pill px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0 transition" aria-label="編輯個人資料">
-            <i data-lucide="pencil" class="w-2.5 h-2.5"></i><span>編輯</span>
-          </button>
         </div>
 
         <div class="space-y-1.5">
@@ -8490,9 +7942,6 @@ ${settingsSeg}
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold ${isDarkSp ? 'text-white' : 'text-slate-900'}">${t('defaultCurrency')}</span>
-                <button type="button" id="refreshRatesBtn" class="text-[11px] font-bold flex items-center gap-1 hover:underline ${isDarkSp ? 'text-pink-300' : 'text-pink-500'}">
-                  <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>更新匯率</span>
-                </button>
               </div>
               <div class="grid grid-cols-4 gap-1.5">
                 ${currOpts.map(([code, label]) => {
@@ -8542,13 +7991,13 @@ ${settingsSeg}
           </div>
         </button>
 
-        <!-- Row B4: 多帳本管理 -->
-        <button type="button" id="openDataModalBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+        <!-- Row B4: 澳門薪資與 3 階段收支規則 -->
+        <button type="button" id="openPayrollRulesFromSettingsBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-sky-300' : 'text-sky-600'}"><i data-lucide="layers" class="w-4 h-4"></i></span>
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 text-sm">🇲🇴</span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">多帳本管理</div>
-              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">匯入還原、重置示範帳本或歸零清空</div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">澳門薪資與 3 階段收支規則</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">底薪加薪、3 工假日、年度額外收入與固定支出</div>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
@@ -8562,13 +8011,13 @@ ${settingsSeg}
     <div class="space-y-2">
       <div class="bm-sys-section-label">雲端同步與系統維護</div>
       <div class="bm-sys-card overflow-hidden">
-        <!-- Row C1: Google 帳號跨平台同步狀態 -->
+        <!-- Row C1: Google 帳號與雲端中轉同步（統一入口） -->
         <button type="button" id="openCloudModalBtn" class="bm-oneui-row w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
           <div class="flex items-center gap-3 min-w-0">
             <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-emerald-300' : 'text-emerald-600'}"><i data-lucide="cloud" class="w-4 h-4"></i></span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">Google 帳號跨平台同步</div>
-              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${isFbSignedIn ? 'Firebase 即時雙向同步中' : '登入 Google 帳號開啟雲端即時同步'}</div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">Google 帳號與雲端中轉同步</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${isFbSignedIn ? 'Firebase 同步中 · 支援免 Key 報價與背景記帳' : '登入 Google 同步帳本，或設定專屬雲端中轉'}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -8579,53 +8028,32 @@ ${settingsSeg}
           </div>
         </button>
 
-        <!-- Row C2: 本機 JSON 一鍵備份與還原 -->
+        <!-- Row C2: 本機 JSON 備份、還原與多帳本管理 -->
         <div class="bm-sys-divider border-t px-4 py-3.5 flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-3 min-w-0">
             <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-teal-300' : 'text-teal-600'}"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">本機 JSON 備份與還原</div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">本機備份與多帳本管理</div>
               <div class="text-[10px] truncate ${needReminder ? (isDarkSp ? 'text-amber-300 font-semibold' : 'text-amber-700 font-semibold') : (isDarkSp ? 'text-slate-400' : 'text-slate-500')}">${backupStatusLine}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="quickRestoreDataBtn" class="tap-scale px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}">還原</button>
+            <button type="button" id="quickRestoreDataBtn" class="tap-scale px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}">還原／管理</button>
             <button type="button" id="quickJsonBackupBtn" class="bm-primary-pill tap-scale px-3 py-1.5 rounded-full text-white text-[10px] font-bold whitespace-nowrap transition">一鍵備份</button>
           </div>
         </div>
 
-        <!-- Row C3: 雲端 AI 中轉設定（預設收合） -->
-        <details class="group bm-sys-divider border-t">
-          <summary class="bm-oneui-row list-none cursor-pointer px-4 py-3.5 flex items-center justify-between gap-2 ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="cpu" class="w-4 h-4"></i></span>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">雲端 AI 中轉設定</div>
-                <div class="text-[10px] truncate ${isDarkSp ? 'text-emerald-300/85' : 'text-emerald-700/90'}">已啟用專屬中轉 · 支援免 Key 報價與背景記帳</div>
-              </div>
+        <!-- Row C3: 複製捷徑／背景自動入帳連結 -->
+        <button type="button" id="copyShortcutUrlBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"><i data-lucide="zap" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">複製捷徑／背景自動入帳連結</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">支援 iOS 捷徑與 MacroDroid 自動記帳</div>
             </div>
-            <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
-          </summary>
-          <div class="bm-sys-divider border-t divide-y ${isDarkSp ? 'divide-white/8 bg-white/[0.02]' : 'divide-pink-50/90 bg-pink-50/25'}">
-            <button type="button" id="openGeminiModalBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/50'}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 ${isDarkSp ? 'text-fuchsia-300' : 'text-fuchsia-600'}"></i>
-                <span class="text-[11px] font-bold truncate ${isDarkSp ? 'text-white' : 'text-slate-800'}">專屬雲端中轉網址與 Gemini 設定</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isDarkSp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/25' : 'bg-emerald-50 text-emerald-700'}">已啟用</span>
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
-              </div>
-            </button>
-            <button type="button" id="copyShortcutUrlBtn" class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/50'}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0 ${isDarkSp ? 'text-amber-300' : 'text-amber-600'}"></i>
-                <span class="text-[11px] font-bold truncate ${isDarkSp ? 'text-white' : 'text-slate-800'}">複製捷徑／背景自動入帳連結</span>
-              </div>
-              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-amber-200 border border-white/15' : 'bg-amber-50 text-amber-700 border border-amber-100'}">複製</span>
-            </button>
           </div>
-        </details>
+          <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${isDarkSp ? 'bg-white/10 text-amber-200 border border-white/15' : 'bg-amber-50 text-amber-700 border border-amber-100'}">複製</span>
+        </button>
 
         ${canShowAndroidInstallBtn() ? `
         <!-- Row C4 (Conditional): 安裝至三星桌面 -->
@@ -9270,7 +8698,7 @@ catBudgetModal.classList.add('hidden');
 showToast(`已更新「${editingCatBudgetName}」預算為 MOP$ ${val}`);
 renderApp();
 });
-['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'paydayModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
+['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
 const el = document.getElementById(mid);
 if (el) {
 el.addEventListener('click', ev => {
@@ -9740,16 +9168,6 @@ renderApp();
 }
 });
 });
-document.querySelectorAll('[data-toggle-dca]').forEach(btn => {
-btn.addEventListener('click', () => {
-const d = state.dcaPlans.find(item => item.id === btn.dataset.toggleDca);
-if (d) {
-d.active = !d.active;
-showToast(`${d.name} 已${d.active ? '恢復執行' : '暫停扣款'}`);
-renderApp();
-}
-});
-});
 const nwCashBtn = document.getElementById('nwCashCardBtn');
 if (nwCashBtn) nwCashBtn.addEventListener('click', () => {
 if (state.accounts[0] && window.openAccountDetailModal) window.openAccountDetailModal(state.accounts[0].id);
@@ -9816,15 +9234,6 @@ if (heroCurrBtn) {
     showToast(`💱 已切換顯示幣別：${state.baseCurrency}`);
   });
 }
-document.querySelectorAll('[data-home-view]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const nextView = btn.dataset.homeView === 'trend' ? 'trend' : 'main';
-    if (state.overviewSubTab !== nextView) {
-      state.overviewSubTab = nextView;
-      renderApp();
-    }
-  });
-});
 const homeCompanionPillBtn = document.getElementById('homeCompanionPillBtn');
 if (homeCompanionPillBtn) {
   homeCompanionPillBtn.addEventListener('click', () => {
@@ -10103,24 +9512,6 @@ saveStateToStorage();
 renderApp();
 return;
 }
-const dcaBtn = e.target.closest('[data-add-dca-stock]');
-if (dcaBtn) {
-const sym = dcaBtn.dataset.addDcaStock;
-const st = state.marketStocks.find(item => item.symbol === sym);
-if (!st) return;
-const defAmt = st.currency === 'HKD' ? 2000 : 300;
-state.dcaPlans.unshift({
-id: 'd_' + Date.now(),
-name: `${st.name} (${st.symbol})`,
-amount: defAmt,
-currency: st.currency,
-dayOfMonth: 10,
-active: true
-});
-showToast(`已新增 ${sym} 每月 10 日定投 ${formatMoney(defAmt, st.currency)}（可在「儲蓄目標」管理）`);
-saveStateToStorage();
-return;
-}
 const buyBtn = e.target.closest('[data-simulate-buy]');
 if (buyBtn) {
 const sym = buyBtn.dataset.simulateBuy;
@@ -10144,12 +9535,6 @@ showToast(`已將預設幣別切換為 ${state.baseCurrency}`);
 renderApp();
 });
 });
-const refreshRatesBtn = document.getElementById('refreshRatesBtn');
-if (refreshRatesBtn) {
-refreshRatesBtn.addEventListener('click', () => {
-window.fetchLiveRates && window.fetchLiveRates(true);
-});
-}
 const quickRefreshRatesPill = document.getElementById('quickRefreshRatesPill');
 if (quickRefreshRatesPill) {
 quickRefreshRatesPill.addEventListener('click', (e) => {
@@ -10191,8 +9576,6 @@ renderApp();
 }
 const sTheme = document.getElementById('openThemeModalBtn');
 if (sTheme) sTheme.addEventListener('click', () => window.openThemeModalFromTab && window.openThemeModalFromTab());
-const editPassBtn = document.getElementById('editPassportBtn');
-if (editPassBtn) editPassBtn.addEventListener('click', () => window.openThemeModalFromTab && window.openThemeModalFromTab());
 document.querySelectorAll('[data-appearance-mode]').forEach(btn => {
 btn.addEventListener('click', () => {
 const mode = btn.dataset.appearanceMode;
@@ -10237,8 +9620,6 @@ renderApp();
 });
 const sSec = document.getElementById('openSecurityModalBtn');
 if (sSec) sSec.addEventListener('click', () => window.openSecurityModalFromTab && window.openSecurityModalFromTab());
-const sGemini = document.getElementById('openGeminiModalBtn');
-if (sGemini) sGemini.addEventListener('click', () => window.openGeminiModal && window.openGeminiModal());
 const sInstPwa = document.getElementById('installAndroidPwaBtn');
 if (sInstPwa) sInstPwa.addEventListener('click', () => window.triggerAndroidPwaInstall && window.triggerAndroidPwaInstall());
 const sForceUpd = document.getElementById('forceUpdateVersionBtn');
@@ -10261,8 +9642,6 @@ pkSummary.addEventListener('click', () => {
 state.pkOpen = !state.pkOpen;
 });
 }
-const sFinnhub = document.getElementById('openFinnhubModalBtn');
-if (sFinnhub) sFinnhub.addEventListener('click', () => window.openFinnhubModal && window.openFinnhubModal());
 const vixJumpBtn = document.getElementById('vixJumpAiBtn');
 if (vixJumpBtn) vixJumpBtn.addEventListener('click', () => { state.portfolioSubTab = 'ai'; renderApp(); });
 const syncHoldBtn = document.getElementById('syncHoldingsQuoteBtn');
@@ -10311,8 +9690,6 @@ window.fetchLiveStocks && window.fetchLiveStocks(true);
 }
 const sCloud = document.getElementById('openCloudModalBtn');
 if (sCloud) sCloud.addEventListener('click', () => window.openCloudModalFromTab && window.openCloudModalFromTab());
-const sData = document.getElementById('openDataModalBtn');
-if (sData) sData.addEventListener('click', () => window.openDataModalFromTab && window.openDataModalFromTab());
 document.getElementById('ledgerPrevMonthBtn')?.addEventListener('click', () => { state.ledgerAllMonths = false; shiftSelectedMonth(-1); });
 document.getElementById('calPrevMonthBtn')?.addEventListener('click', () => { state.ledgerAllMonths = false; shiftSelectedMonth(-1); });
 document.getElementById('calNextMonthBtn')?.addEventListener('click', () => { state.ledgerAllMonths = false; shiftSelectedMonth(1); });
@@ -10323,7 +9700,7 @@ state.calendarSelectedDate = nowIso;
 state.ledgerAllMonths = false;
 renderApp();
 });
-['openPayrollRulesBtn', 'calOpenPayrollRulesBtn'].forEach(btnId => {
+['calOpenPayrollRulesBtn', 'openPayrollRulesFromSettingsBtn', 'budgetOpenPayrollRulesBtn'].forEach(btnId => {
 document.getElementById(btnId)?.addEventListener('click', () => {
 if (window.openPayrollRulesModal) window.openPayrollRulesModal();
 });
@@ -10642,10 +10019,6 @@ ${cats.map(c => `<option value="${c}" ${c === p.cat ? 'selected' : ''}>${c}</opt
 }
 document.getElementById('editPresetsModal')?.classList.remove('hidden');
 });
-document.getElementById('openPaydayModalBtn')?.addEventListener('click', () => {
-if (window.updatePaydayPreview) window.updatePaydayPreview();
-document.getElementById('paydayModal')?.classList.remove('hidden');
-});
 document.getElementById('heroPrivacyBtn')?.addEventListener('click', () => {
 state.theme = state.theme || {};
 const nextPriv = !((state.theme && state.theme.hideAmounts) || state.privacyMode);
@@ -10700,7 +10073,7 @@ state.ledgerFilterCategory = btn.dataset.ledgerCat || '';
 renderApp();
 });
 });
-document.getElementById('openMacauCpfModalBtn')?.addEventListener('click', () => {
+const openMacauCpfFn = () => {
 const cpf = getMacauCpfData();
 const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
 setV('cpfGovInput', cpf.govSub);
@@ -10709,6 +10082,10 @@ setV('cpfPreservedInput', cpf.preservedSub);
 setV('cpfAgeInput', cpf.currentAge);
 setV('cpfMonthlyInput', cpf.monthlyContrib);
 document.getElementById('macauCpfModal')?.classList.remove('hidden');
+};
+document.getElementById('openMacauCpfModalBtn')?.addEventListener('click', openMacauCpfFn);
+document.querySelectorAll('[data-open-macau-cpf]').forEach(btn => {
+btn.addEventListener('click', openMacauCpfFn);
 });
 document.getElementById('cpfAdd7000Btn')?.addEventListener('click', () => {
 const cur = getMacauCpfData();
@@ -10740,13 +10117,6 @@ state.macauCpf = { ...cur, includeInNetWorth: !!e.target.checked };
 saveStateToStorage();
 renderApp();
 showToast(state.macauCpf.includeInNetWorth ? '已將央積金計入總淨資產（不影響日常現金）' : '已改為獨立顯示央積金');
-});
-document.querySelectorAll('[data-macau-bonus]').forEach(btn => {
-btn.addEventListener('click', () => {
-state.macauBonusAmt = Number(btn.dataset.macauBonus) || 10000;
-saveStateToStorage();
-renderApp();
-});
 });
 document.querySelectorAll('[data-quick-goal-title]').forEach(btn => {
 btn.addEventListener('click', () => {
@@ -10802,31 +10172,6 @@ renderApp();
 });
 document.getElementById('ledgerNextMonthBtn')?.addEventListener('click', () => { state.ledgerAllMonths = false; shiftSelectedMonth(1); });
 document.getElementById('ledgerAllMonthsBtn')?.addEventListener('click', () => { state.ledgerAllMonths = !state.ledgerAllMonths; renderApp(); });
-document.getElementById('logMacauBonusBtn')?.addEventListener('click', () => {
-const amt = Number(state.macauBonusAmt) || 10000;
-const mopAcc = (state.accounts || []).find(a => a.currency === 'MOP') || (state.accounts || [])[0];
-const tx = {
-id: 'tx_' + Date.now(),
-type: 'income',
-amount: amt,
-currency: 'MOP',
-category: '其他收入',
-date: getLocalIsoDate(),
-note: '🇲🇴 澳門現金分享入帳',
-accountId: mopAcc ? mopAcc.id : '',
-methodLabel: mopAcc ? mopAcc.name : '澳門日常帳戶',
-lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
-};
-state.transactions.unshift(tx);
-if (mopAcc) mopAcc.balance = Number((mopAcc.balance + convertCurrency(amt, 'MOP', mopAcc.currency)).toFixed(2));
-launchSparkleBurst();
-showToast(`🧧 已入帳澳門現金分享 MOP$ ${amt.toLocaleString()}！`, () => {
-state.transactions = state.transactions.filter(x => x.id !== tx.id);
-if (mopAcc) mopAcc.balance = Number((mopAcc.balance - convertCurrency(amt, 'MOP', mopAcc.currency)).toFixed(2));
-renderApp();
-});
-renderApp();
-});
 document.getElementById('exportLedgerCsvBtn')?.addEventListener('click', () => {
 const ym = getActiveMonthKey();
 const rows = (state.transactions || []).filter(tx => state.ledgerAllMonths || (tx.date || '').startsWith(ym));
@@ -10866,13 +10211,6 @@ showToast('捷徑參數：?action=quickadd&amount=金額&note=商戶&autosave=1'
 document.querySelectorAll('[data-edit-goal]').forEach(btn => {
 btn.addEventListener('click', () => {
 window.openGoalModal && window.openGoalModal(btn.dataset.editGoal);
-});
-});
-document.querySelectorAll('[data-delete-dca]').forEach(btn => {
-btn.addEventListener('click', () => {
-state.dcaPlans = (state.dcaPlans || []).filter(d => d.id !== btn.dataset.deleteDca);
-showToast('已移除該筆定投計劃');
-renderApp();
 });
 });
 const openAddGoalBtn = document.getElementById('openAddGoalBtn');
@@ -11389,61 +10727,6 @@ document.getElementById('editPresetsModal')?.classList.add('hidden');
 saveStateToStorage();
 renderApp();
 showToast('✨ 已更新你的澳門一鍵快記列');
-});
-window.updatePaydayPreview = () => {
-const sal = Math.max(0, parseFloat(document.getElementById('paydaySalaryInput')?.value || '0') || 0);
-const box = document.getElementById('paydayBreakdownBox');
-if (!box) return;
-const { totalLiabilities } = getTotals();
-const debtMop = Math.min(sal, Math.round(convertCurrency(totalLiabilities, state.baseCurrency, 'MOP')));
-const rem = Math.max(0, sal - debtMop);
-const saveAmt = Math.round(rem * 0.20);
-const invAmt = Math.round(rem * 0.15);
-const liveAmt = Math.max(0, rem - saveAmt - invAmt);
-box.innerHTML = `
-<div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-2.5"><div class="text-[10px] text-slate-500">優先還卡數</div><div class="text-xs font-extrabold text-rose-600 tabular-nums mt-0.5">MOP$ ${debtMop.toLocaleString()}</div></div>
-<div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-2.5"><div class="text-[10px] text-slate-500">儲蓄預備金 (20%)</div><div class="text-xs font-extrabold text-emerald-700 tabular-nums mt-0.5">MOP$ ${saveAmt.toLocaleString()}</div></div>
-<div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-2.5"><div class="text-[10px] text-slate-500">ETF 定投 (15%)</div><div class="text-xs font-extrabold text-indigo-700 tabular-nums mt-0.5">MOP$ ${invAmt.toLocaleString()}</div></div>
-<div class="rounded-2xl bg-[#fff9fb] border border-pink-200 p-2.5"><div class="text-[10px] text-slate-500">本月安心生活預算</div><div class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5">MOP$ ${liveAmt.toLocaleString()}</div></div>
-`;
-};
-document.getElementById('paydaySalaryInput')?.addEventListener('input', () => window.updatePaydayPreview && window.updatePaydayPreview());
-document.getElementById('closePaydayModalBtn')?.addEventListener('click', () => {
-document.getElementById('paydayModal')?.classList.add('hidden');
-});
-document.getElementById('paydayForm')?.addEventListener('submit', (e) => {
-e.preventDefault();
-const sal = Math.max(0, parseFloat(document.getElementById('paydaySalaryInput')?.value || '0') || 0);
-if (sal <= 0) return;
-const { totalLiabilities } = getTotals();
-const debtMop = Math.min(sal, Math.round(convertCurrency(totalLiabilities, state.baseCurrency, 'MOP')));
-const rem = Math.max(0, sal - debtMop);
-const liveAmt = Math.max(0, rem - Math.round(rem * 0.20) - Math.round(rem * 0.15));
-const defAcc = (state.accounts || []).find(a => a.currency === 'MOP') || (state.accounts || [])[0] || null;
-const txId = 'tx_pay_' + Date.now();
-const prevBal = defAcc ? defAcc.balance : null;
-const prevBud = state.monthlyBudgetMOP;
-state.transactions.unshift({
-id: txId, type: 'income', amount: sal, currency: 'MOP',
-category: '薪資收入', note: '本月薪資入帳（已分流）',
-date: getLocalIsoDate(),
-accountId: defAcc ? defAcc.id : null,
-methodLabel: defAcc ? defAcc.name : '澳門日常',
-lockedRates: { ...(state.rates || {}) }
-});
-if (defAcc) defAcc.balance = Number((defAcc.balance + convertCurrency(sal, 'MOP', defAcc.currency)).toFixed(2));
-state.monthlyBudgetMOP = liveAmt;
-document.getElementById('paydayModal')?.classList.add('hidden');
-saveStateToStorage();
-renderApp();
-showToast(`💼 薪資 MOP$ ${sal.toLocaleString()} 已入帳，本月預算設為 MOP$ ${liveAmt.toLocaleString()}`, () => {
-state.transactions = state.transactions.filter(t => t.id !== txId);
-if (defAcc && prevBal !== null) defAcc.balance = prevBal;
-state.monthlyBudgetMOP = prevBud;
-saveStateToStorage();
-renderApp();
-showToast('已復原發薪分流紀錄');
-});
 });
 document.getElementById('closeMacauCpfModalBtn')?.addEventListener('click', () => {
 document.getElementById('macauCpfModal')?.classList.add('hidden');
@@ -13199,16 +12482,8 @@ document.getElementById('unlockErrorMsg').classList.remove('hidden');
 function fillUnifiedApiInputs() {
 const p = document.getElementById('proxyUrlInput'); if (p) p.value = getProxyUrl();
 const g = document.getElementById('geminiKeyInput'); if (g) g.value = getGeminiKey();
-const f = document.getElementById('finnhubKeyInput'); if (f) f.value = getFinnhubKey();
-const t = document.getElementById('twelveKeyInput'); if (t) t.value = getTwelveKey();
 }
 window.openGeminiModal = () => {
-window.openCloudModalFromTab && window.openCloudModalFromTab();
-fillUnifiedApiInputs();
-const det = document.getElementById('cloudApiKeysDetails');
-if (det) det.open = true;
-};
-window.openFinnhubModal = () => {
 window.openCloudModalFromTab && window.openCloudModalFromTab();
 fillUnifiedApiInputs();
 const det = document.getElementById('cloudApiKeysDetails');
@@ -13237,16 +12512,11 @@ window.location.replace(nextUrl.toString());
 };
 document.getElementById('saveAllApiKeysBtn')?.addEventListener('click', () => {
 const g = (document.getElementById('geminiKeyInput')?.value || '').trim();
-const f = (document.getElementById('finnhubKeyInput')?.value || '').trim();
-const t = (document.getElementById('twelveKeyInput')?.value || '').trim();
 try {
 if (g) localStorage.setItem(GEMINI_CFG_KEY, g); else localStorage.removeItem(GEMINI_CFG_KEY);
-if (f) localStorage.setItem(FINNHUB_CFG_KEY, f); else localStorage.removeItem(FINNHUB_CFG_KEY);
-if (t) localStorage.setItem(TWELVE_CFG_KEY, t); else localStorage.removeItem(TWELVE_CFG_KEY);
 } catch (e) {}
 if (typeof window.scheduleCloudAutoSync === 'function') window.scheduleCloudAutoSync();
-showToast(fbCurrentUser ? '🔑 已儲存並同步 API 金鑰至個人雲端' : '🔑 已儲存 API 金鑰設定');
-if (f || t) window.fetchLiveStocks && window.fetchLiveStocks(true);
+showToast(fbCurrentUser ? '🔑 已儲存並同步 Gemini 金鑰至個人雲端' : '🔑 已儲存 Gemini 金鑰設定');
 renderApp();
 });
 document.getElementById('clearAllApiKeysBtn')?.addEventListener('click', () => {
@@ -13628,7 +12898,7 @@ if (state.security && state.security.lockEnabled && /^[0-9]{4}$/.test(state.secu
 showLockScreen();
 }
 document.addEventListener('keydown', e => {
-const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','paydayModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
+const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
 if (e.key === 'Escape') {
 allModals.forEach(id => document.getElementById(id)?.classList.add('hidden'));
 return;
