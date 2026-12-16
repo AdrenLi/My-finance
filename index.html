@@ -2579,6 +2579,11 @@ body.dark-mode .hero-mascot-popover,
 </form>
 </div>
 </div>
+<div id="pwaUpdateBanner" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[65] max-w-[calc(100vw-24px)]">
+<button type="button" id="pwaUpdateActionBtn" class="tap-scale px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-500 text-white text-xs font-extrabold shadow-xl border border-white/25 flex items-center gap-2 whitespace-nowrap">
+<span>✨ Buckme 新版本已就緒，點擊立即更新</span>
+</button>
+</div>
 <div id="appToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] max-w-[calc(100vw-24px)] bg-slate-900/95 backdrop-blur-md border border-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap flex items-center gap-2.5">
 <span id="appToastText" class="truncate"></span>
 <button id="appToastUndoBtn" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white text-[10px] font-extrabold shrink-0 transition">復原</button>
@@ -3486,11 +3491,13 @@ monthlyHistoryMOP: [
 { month: '12月', income: 682, expense: 4675 }
 ],
 marketStocks: CURATED_MARKET_STOCKS_100.map(s => JSON.parse(JSON.stringify(s))),
-monthlySnapshots: []
+monthlySnapshots: [],
+lastBackupAt: 0,
+lastBackupFileName: ''
 };
 const PERSIST_KEYS = [
 'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'liabilities',
-'macauCpf', 'macauPayrollCfg', 'retire48Blueprint', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'monthlySnapshots', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
+'macauCpf', 'financeRules', 'macauPayrollCfg', 'retire48Blueprint', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'monthlySnapshots', 'lastBackupAt', 'lastBackupFileName', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
 ];
 function pickPersistable(src) {
 const out = {};
@@ -3931,7 +3938,42 @@ renderApp();
 });
 if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
 window.addEventListener('load', () => {
-navigator.serviceWorker.register('./sw.js').catch(() => {});
+const hadSwController = !!navigator.serviceWorker.controller;
+let swRefreshing = false;
+let pendingWaitingSw = null;
+const showPwaUpdateBanner = (worker) => {
+if (!worker) return;
+pendingWaitingSw = worker;
+const banner = document.getElementById('pwaUpdateBanner');
+if (banner) banner.classList.remove('hidden');
+};
+window.__triggerPwaUpdatePromptForTest = (worker) => showPwaUpdateBanner(worker || { postMessage: () => {} });
+document.getElementById('pwaUpdateActionBtn')?.addEventListener('click', () => {
+if (pendingWaitingSw && typeof pendingWaitingSw.postMessage === 'function') {
+pendingWaitingSw.postMessage({ type: 'SKIP_WAITING' });
+} else if (typeof window.forceReloadLatestVersion === 'function') {
+window.forceReloadLatestVersion();
+}
+});
+navigator.serviceWorker.addEventListener('controllerchange', () => {
+if (!hadSwController || swRefreshing) return;
+swRefreshing = true;
+window.location.reload();
+});
+navigator.serviceWorker.register('./sw.js').then(reg => {
+if (reg.waiting && navigator.serviceWorker.controller) {
+showPwaUpdateBanner(reg.waiting);
+}
+reg.addEventListener('updatefound', () => {
+const installing = reg.installing;
+if (!installing) return;
+installing.addEventListener('statechange', () => {
+if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+showPwaUpdateBanner(installing);
+}
+});
+});
+}).catch(() => {});
 });
 }
 function idbOpen() {
@@ -4274,11 +4316,13 @@ let categoryChartInstance = null;
 let trendChartInstance = null;
 let allocationChartInstance = null;
 let retire48ChartInstance = null;
+let realNetWorthChartInstance = null;
 function destroyCharts() {
 if (categoryChartInstance) { categoryChartInstance.destroy(); categoryChartInstance = null; }
 if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
 if (allocationChartInstance) { allocationChartInstance.destroy(); allocationChartInstance = null; }
 if (retire48ChartInstance) { retire48ChartInstance.destroy(); retire48ChartInstance = null; }
+if (realNetWorthChartInstance) { realNetWorthChartInstance.destroy(); realNetWorthChartInstance = null; }
 }
 // =========================================================================
 // === Module 1 & 2 Core Engine: Macau Payroll, Holidays, 3-Stage Expenses ===
@@ -4321,16 +4365,25 @@ const DEFAULT_RETIRE48_CFG = {
   qqqiWeightPct: 60,
   qqqiGrossYieldPct: 14,
   usWithholding30: true,
-  schgSell4Pct: false
+  schgSell4Pct: false,
+  realPurchasingPower: false
 };
-function getMacauPayrollCfg() {
-  const cur = (state && state.macauPayrollCfg && typeof state.macauPayrollCfg === 'object') ? state.macauPayrollCfg : {};
+function getFinanceRules() {
+  const legacy = (state && state.macauPayrollCfg && typeof state.macauPayrollCfg === 'object') ? state.macauPayrollCfg : {};
+  const cur = (state && state.financeRules && typeof state.financeRules === 'object') ? state.financeRules : legacy;
   const merged = Object.assign({}, DEFAULT_MACAU_PAYROLL_CFG, cur);
-  merged.postedLog = Object.assign({}, cur.postedLog || {});
-  merged.dismissedLog = Object.assign({}, cur.dismissedLog || {});
-  if (state) state.macauPayrollCfg = merged;
+  merged.postedLog = Object.assign({}, cur.postedLog || legacy.postedLog || {});
+  merged.dismissedLog = Object.assign({}, cur.dismissedLog || legacy.dismissedLog || {});
+  if (state) {
+    state.financeRules = merged;
+    state.macauPayrollCfg = merged;
+  }
   return merged;
 }
+function getMacauPayrollCfg() {
+  return getFinanceRules();
+}
+window.getFinanceRules = getFinanceRules;
 function getRetire48Cfg() {
   const cur = (state && state.retire48Blueprint && typeof state.retire48Blueprint === 'object') ? state.retire48Blueprint : {};
   const merged = Object.assign({}, DEFAULT_RETIRE48_CFG, cur);
@@ -4786,16 +4839,26 @@ function computeRetire48Blueprint() {
   let firstMonthDca = 0;
   let totalExtraInvested = 0;
   const points = [];
+  const realMode = !!bp.realPurchasingPower;
+  const inflRate = 0.025;
+  const nowRef = new Date();
+  const nowMonthsIdx = nowRef.getFullYear() * 12 + nowRef.getMonth();
+  const discountByYm = (val, ymStr) => {
+    if (!realMode) return Math.round(val);
+    const [yy, mm] = String(ymStr || startYm).split('-').map(Number);
+    const elapsedYrs = Math.max(0, ((yy * 12 + ((mm || 1) - 1)) - nowMonthsIdx) / 12);
+    return Math.round(val / Math.pow(1 + inflRate, elapsedYrs));
+  };
   const calcAgeHalf = (yr, mo) => Math.round(((yr - birthYear) + (mo - 12) / 12) * 2) / 2;
   const startAge = calcAgeHalf(sY, sM);
   points.push({
     label: '起跑',
     ageText: `起跑 ${startAge}歲 (${startYm})`,
     ym: startYm,
-    principal: Math.round(principal),
-    totalAssets: Math.round(investBal),
-    cpfBalance: Math.round(cpfBal),
-    monthlyIncome: calcMonthlyIncomeAt(investBal)
+    principal: discountByYm(principal, startYm),
+    totalAssets: discountByYm(investBal, startYm),
+    cpfBalance: discountByYm(cpfBal, startYm),
+    monthlyIncome: discountByYm(calcMonthlyIncomeAt(investBal), startYm)
   });
 
   for (let i = 0; i < totalMonths; i++) {
@@ -4824,23 +4887,23 @@ function computeRetire48Blueprint() {
         label: ageDisp,
         ageText: `${ageDisp} (${ym})`,
         ym,
-        principal: Math.round(principal),
-        totalAssets: Math.round(investBal),
-        cpfBalance: Math.round(cpfBal),
-        monthlyIncome: calcMonthlyIncomeAt(investBal)
+        principal: discountByYm(principal, ym),
+        totalAssets: discountByYm(investBal, ym),
+        cpfBalance: discountByYm(cpfBal, ym),
+        monthlyIncome: discountByYm(calcMonthlyIncomeAt(investBal), ym)
       });
     }
   }
 
-  const finalAssetsMop = Math.round(investBal);
-  const finalPrincipalMop = Math.round(principal);
-  const finalCpfMop = Math.round(cpfBal);
+  const finalAssetsMop = discountByYm(investBal, endYm);
+  const finalPrincipalMop = discountByYm(principal, endYm);
+  const finalCpfMop = discountByYm(cpfBal, endYm);
   const finalNetWithCpfMop = finalAssetsMop + finalCpfMop;
   const compoundGainMop = Math.max(0, finalAssetsMop - finalPrincipalMop);
   const compoundSharePct = finalAssetsMop > 0 ? Math.round((compoundGainMop / finalAssetsMop) * 100) : 0;
-  const monthlyIncomeMop = calcMonthlyIncomeAt(finalAssetsMop);
-  const qqqiMonthlyDivMop = Math.round((finalAssetsMop * qqqiWeight * effectiveQqqiYield) / 12);
-  const schgMonthlySellMop = schgSell4 ? Math.round((finalAssetsMop * schgWeight * 0.04) / 12) : 0;
+  const monthlyIncomeMop = discountByYm(calcMonthlyIncomeAt(investBal), endYm);
+  const qqqiMonthlyDivMop = discountByYm((investBal * qqqiWeight * effectiveQqqiYield) / 12, endYm);
+  const schgMonthlySellMop = schgSell4 ? discountByYm((investBal * schgWeight * 0.04) / 12, endYm) : 0;
 
   const targetAge = calcAgeHalf(eY, eM);
   const targetAgeLabel = `${targetAge} 歲`;
@@ -6978,17 +7041,23 @@ ${(() => {
   return `
   <section id="retire48BlueprintCard" class="mt-5 bm-sys-card rounded-[24px] p-4 sm:p-5 space-y-4">
     <!-- Card Header -->
-    <div class="flex items-start justify-between gap-2">
-      <div class="min-w-0">
+    <div class="flex items-start justify-between gap-2 flex-wrap">
+      <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 flex-wrap">
           <h3 class="text-[15px] font-extrabold tracking-tight ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">🎯 ${bp.targetAgeLabel} SCHG → QQQI 退休藍圖</h3>
           <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isAllIn ? (isDarkP ? 'bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30' : 'bg-purple-50 text-purple-700 border border-purple-200/80') : (isDarkP ? 'bg-pink-500/20 text-pink-200 border border-pink-400/30' : 'bg-pink-50 text-pink-600 border border-pink-200/80')}">${isAllIn ? '極致全投' : '高紀律實戰'}</span>
         </div>
-        <p class="text-[10.5px] tabular-nums mt-0.5 ${isDarkP ? 'text-purple-200/70' : 'text-slate-500'}">${bp.startYm} ～ ${bp.endYm}（共 ${bp.totalMonths} 個月 · 起投 ${formatMoney(bp.firstMonthDca, 'MOP')}/月 · 年化 ${cfg.schgCagr}%）</p>
+        <p class="text-[10.5px] tabular-nums mt-0.5 ${isDarkP ? 'text-purple-200/70' : 'text-slate-500'}">${bp.startYm} ～ ${bp.endYm}（共 ${bp.totalMonths} 個月 · 起投 ${formatMoney(bp.firstMonthDca, 'MOP')}/月 · 年化 ${cfg.schgCagr}%${cfg.realPurchasingPower ? ' · 今日購買力 2.5% 折現' : ''}）</p>
       </div>
-      <button type="button" id="toggleRetire48CfgBtn" class="tap-scale h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition ${openCfg ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-200/80 text-pink-700')}">
-        <span>⚙️</span><span>${openCfg ? '收合藍圖' : '調整藍圖'}</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="inline-flex items-center rounded-full p-0.5 ${isDarkP ? 'bg-white/10 border border-white/15' : 'bg-pink-50/90 border border-pink-200/70'}" role="group" aria-label="名目或購買力切換">
+          <button type="button" data-r48-real-power="0" class="tap-scale px-2 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${!cfg.realPurchasingPower ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'text-purple-200/75 hover:text-white' : 'text-slate-500')}">名目</button>
+          <button type="button" data-r48-real-power="1" class="tap-scale px-2 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${cfg.realPurchasingPower ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'text-purple-200/75 hover:text-white' : 'text-slate-500')}">今日購買力</button>
+        </div>
+        <button type="button" id="toggleRetire48CfgBtn" class="tap-scale h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition ${openCfg ? 'bm-primary-pill text-white shadow-xs' : (isDarkP ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-200/80 text-pink-700')}">
+          <span>⚙️</span><span>${openCfg ? '收合' : '調整藍圖'}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Collapsible 2-Phase Parameter Panel (Default Collapsed) -->
@@ -7153,7 +7222,7 @@ ${(() => {
       </div>
       <div id="retire48NodeDetail" class="rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap ${isDarkP ? 'bg-white/8 border border-white/12' : 'bg-[#fff9fc] border border-pink-200/70'}">
         <div class="min-w-0">
-          <div class="text-[11px] font-extrabold ${isDarkP ? 'text-pink-200' : 'text-pink-700'}">✨ ${selPt.ageText} 預估切片</div>
+          <div class="text-[11px] font-extrabold ${isDarkP ? 'text-pink-200' : 'text-pink-700'}">✨ ${selPt.ageText} ${cfg.realPurchasingPower ? '今日購買力切片' : '預估切片'}</div>
           <div class="text-[10px] tabular-nums mt-0.5 ${isDarkP ? 'text-purple-200/75' : 'text-slate-500'}">
             累計本金 ${formatMoney(selPt.principal, 'MOP')} · 央積金 ${formatMoney(selPt.cpfBalance, 'MOP')}
           </div>
@@ -7163,6 +7232,18 @@ ${(() => {
           <div class="text-[10.5px] font-extrabold tabular-nums ${isDarkP ? 'text-emerald-300' : 'text-emerald-600'}">預估月領息 ${formatMoney(selPt.monthlyIncome, 'MOP')}/月</div>
         </div>
       </div>
+    </div>
+
+    <!-- Real Historical Net Worth Climb Curve (from Monthly Snapshots) -->
+    <div class="pt-3 border-t space-y-2 ${isDarkP ? 'border-white/10' : 'border-pink-200/60'}">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold ${isDarkP ? 'text-white' : 'text-[#2d1b2e]'}">📈 歷史真實淨值爬坡曲線</span>
+        <span class="text-[10px] font-bold tabular-nums ${isDarkP ? 'text-emerald-300/85' : 'text-emerald-700'}">已記錄 ${(state.monthlySnapshots || []).length} 個月快照</span>
+      </div>
+      <div class="relative h-36 w-full">
+        <canvas id="realNetWorthHistoryChart"></canvas>
+      </div>
+      <div class="text-[10px] ${isDarkP ? 'text-purple-200/60' : 'text-slate-400'}">每月開啟 App 自動快照一次，真實記錄從負債歸零到資產累積的每一步</div>
     </div>
   </section>`;
 })()}
@@ -7208,13 +7289,35 @@ const ctxR48 = r48Canvas.getContext('2d');
 const gradFill = ctxR48.createLinearGradient(0, 0, 0, 220);
 gradFill.addColorStop(0, isDarkR48 ? 'rgba(244, 114, 182, 0.34)' : 'rgba(244, 114, 182, 0.28)');
 gradFill.addColorStop(1, isDarkR48 ? 'rgba(167, 139, 250, 0.02)' : 'rgba(167, 139, 250, 0.02)');
+const initActiveIdx = typeof state.retire48SelectedIdx === 'number' && bpChart.points[state.retire48SelectedIdx] ? state.retire48SelectedIdx : (bpChart.points.length - 1);
+const retire48CrosshairPlugin = {
+  id: 'retire48Crosshair',
+  afterDatasetsDraw(chart) {
+    const idx = typeof chart.__activeIdx === 'number' ? chart.__activeIdx : initActiveIdx;
+    const meta = chart.getDatasetMeta(0);
+    const ptEl = meta && meta.data && meta.data[idx];
+    if (!ptEl || !chart.chartArea) return;
+    const { top, bottom } = chart.chartArea;
+    const c = chart.ctx;
+    c.save();
+    c.beginPath();
+    c.setLineDash([4, 4]);
+    c.lineWidth = 1;
+    c.strokeStyle = isDarkR48 ? 'rgba(244, 114, 182, 0.72)' : 'rgba(236, 72, 153, 0.65)';
+    c.moveTo(ptEl.x, top);
+    c.lineTo(ptEl.x, bottom);
+    c.stroke();
+    c.restore();
+  }
+};
 retire48ChartInstance = new Chart(ctxR48, {
 type: 'line',
+plugins: [retire48CrosshairPlugin],
 data: {
 labels: bpChart.points.map(p => p.label),
 datasets: [
 {
-label: '預估總資產 (MOP)',
+label: bpChart.cfg.realPurchasingPower ? '今日購買力資產 (MOP)' : '預估總資產 (MOP)',
 data: bpChart.points.map(p => p.totalAssets),
 borderColor: isDarkR48 ? '#f472b6' : '#ec4899',
 backgroundColor: gradFill,
@@ -7246,10 +7349,17 @@ options: {
 responsive: true,
 maintainAspectRatio: false,
 interaction: { mode: 'index', intersect: false },
+onHover: (evt, elements) => {
+if (!elements || !elements.length) return;
+const idx = elements[0].index;
+if (retire48ChartInstance && retire48ChartInstance.__activeIdx !== idx) {
+  if (window.selectRetire48Node) window.selectRetire48Node(idx, true);
+}
+},
 onClick: (evt, elements) => {
 if (!elements || !elements.length) return;
 const idx = elements[0].index;
-if (window.selectRetire48Node) window.selectRetire48Node(idx);
+if (window.selectRetire48Node) window.selectRetire48Node(idx, true);
 },
 plugins: {
 legend: {
@@ -7263,24 +7373,7 @@ color: isDarkR48 ? '#f3e8ff' : '#475569',
 font: { size: 10.5, weight: '700' }
 }
 },
-tooltip: {
-backgroundColor: isDarkR48 ? 'rgba(20, 14, 38, 0.94)' : 'rgba(45, 27, 46, 0.92)',
-titleColor: '#fbcfe8',
-bodyColor: '#ffffff',
-padding: 10,
-cornerRadius: 12,
-callbacks: {
-title: (items) => {
-const pt = bpChart.points[items[0]?.dataIndex];
-return pt ? pt.ageText : '';
-},
-label: (ctx) => `${ctx.dataset.label}: MOP$ ${Number(ctx.parsed.y || 0).toLocaleString()}`,
-afterBody: (items) => {
-const pt = bpChart.points[items[0]?.dataIndex];
-return pt ? [`預估月領息: MOP$ ${pt.monthlyIncome.toLocaleString()}/月`, `央積金預估: MOP$ ${pt.cpfBalance.toLocaleString()}`] : [];
-}
-}
-}
+tooltip: { enabled: false }
 },
 scales: {
 x: {
@@ -7303,6 +7396,77 @@ const num = Number(v) || 0;
 if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
 if (num >= 1000) return Math.round(num / 1000) + 'k';
 return num;
+}
+}
+}
+}
+}
+});
+retire48ChartInstance.__activeIdx = initActiveIdx;
+retire48ChartInstance.draw();
+}
+const realNwCanvas = document.getElementById('realNetWorthHistoryChart');
+if (realNwCanvas && typeof Chart !== 'undefined') {
+const snaps = (Array.isArray(state.monthlySnapshots) && state.monthlySnapshots.length)
+  ? state.monthlySnapshots
+  : [{ ym: getActiveMonthKey(), netWorth: getTotals().netWorth, totalLiabilities: getTotals().totalLiabilities }];
+const isDarkHist = !!(state.theme && state.theme.darkMode);
+const ctxHist = realNwCanvas.getContext('2d');
+const histGrad = ctxHist.createLinearGradient(0, 0, 0, 140);
+histGrad.addColorStop(0, isDarkHist ? 'rgba(52, 211, 153, 0.28)' : 'rgba(16, 185, 129, 0.22)');
+histGrad.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+realNetWorthChartInstance = new Chart(ctxHist, {
+type: 'line',
+data: {
+labels: snaps.map(s => s.ym),
+datasets: [
+{
+label: '真實淨資產',
+data: snaps.map(s => Math.round(Number(s.netWorth) || 0)),
+borderColor: isDarkHist ? '#34d399' : '#10b981',
+backgroundColor: histGrad,
+borderWidth: 2.2,
+fill: true,
+tension: 0.3,
+pointRadius: 4,
+pointBackgroundColor: isDarkHist ? '#6ee7b7' : '#10b981'
+},
+{
+label: '總負債',
+data: snaps.map(s => Math.round(Number(s.totalLiabilities) || 0)),
+borderColor: isDarkHist ? '#fb7185' : '#f43f5e',
+backgroundColor: 'transparent',
+borderWidth: 1.8,
+borderDash: [4, 4],
+fill: false,
+tension: 0.3,
+pointRadius: 3,
+pointBackgroundColor: isDarkHist ? '#fda4af' : '#f43f5e'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+legend: {
+position: 'top',
+align: 'end',
+labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: isDarkHist ? '#f3e8ff' : '#475569', font: { size: 10, weight: '700' } }
+},
+tooltip: { enabled: false }
+},
+scales: {
+x: { grid: { display: false }, ticks: { color: isDarkHist ? 'rgba(233, 213, 255, 0.7)' : '#64748b', font: { size: 9.5, weight: '700' } } },
+y: {
+grid: { color: isDarkHist ? 'rgba(255,255,255,0.08)' : 'rgba(236,72,153,0.08)' },
+ticks: {
+color: isDarkHist ? 'rgba(233, 213, 255, 0.7)' : '#64748b',
+font: { size: 9.5, weight: '700' },
+callback: (v) => {
+const n = Number(v) || 0;
+if (Math.abs(n) >= 1000) return Math.round(n / 1000) + 'k';
+return n;
 }
 }
 }
@@ -7587,12 +7751,12 @@ const lv = unlocked >= 10 ? `Lv.5 星月自由家 👑` : unlocked >= 7 ? `Lv.4 
 
 const lastBk = Number(state.lastBackupAt) || 0;
 const daysSince = lastBk ? Math.floor((Date.now() - lastBk) / 86400000) : null;
-const needReminder = !isCloudAuto && ((daysSince === null && txCount >= 3) || (daysSince !== null && daysSince >= 14));
-const backupStatusLine = isCloudAuto
-  ? '已開啟雲端同步 · 隨時可下載本機 JSON 備份'
-  : (needReminder
-    ? (daysSince === null ? `還沒下載過本機備份，存一份更安心` : `已有 ${daysSince} 天未備份，建議立即下載`)
-    : (daysSince === 0 ? '今日已完成本機備份，帳本資料安全' : (daysSince !== null ? `上次備份：${daysSince} 天前` : '一鍵下載完整 JSON 備份檔，換機無憂')));
+const needBackup30Dot = (daysSince === null && txCount >= 1) || (daysSince !== null && daysSince >= 30);
+const lastBkTimeStr = lastBk ? new Date(lastBk).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const lastBkFile = state.lastBackupFileName ? String(state.lastBackupFileName) : '';
+const backupStatusLine = lastBk
+  ? `最後備份：${lastBkTimeStr}${lastBkFile ? ` · ${lastBkFile}` : ''}`
+  : '尚未建立備份，建議備份至 Google Drive 或本機 JSON';
 
 const ruleCount = Object.keys(state.merchantCatRules || {}).length;
 const curSpaceTone = (state.theme && state.theme.spaceTone) || 'sakura';
@@ -8117,13 +8281,13 @@ ${settingsSeg}
           </div>
         </button>
 
-        <!-- Row B4: 澳門薪資與 3 階段收支規則 -->
+        <!-- Row B4: 財務規則設定 (Single Source of Truth: financeRules) -->
         <button type="button" id="openPayrollRulesFromSettingsBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
           <div class="flex items-center gap-3 min-w-0">
             <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 text-sm">🇲🇴</span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">澳門薪資與 3 階段收支規則</div>
-              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">底薪加薪、3 工假日、年度額外收入與固定支出</div>
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">財務規則設定</div>
+              <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">底薪加薪、3 階段固定支出、清債基準與年度收入</div>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
@@ -8132,8 +8296,37 @@ ${settingsSeg}
     </div>
   </div>
 
-  <!-- Right Column: 組別 C：雲端同步與系統維護 -->
+  <!-- Right Column: 資料備份 + 雲端同步與系統維護 -->
   <div class="md:col-span-6 space-y-5 min-w-0">
+    <!-- Dedicated 資料備份 Section (Google Drive Cloud Backup + Local JSON Export/Restore + 30-day Gentle Dot) -->
+    <div id="dataBackupSectionCard" class="space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <div class="bm-sys-section-label flex items-center gap-1.5">
+          <span>資料備份</span>
+          ${needBackup30Dot ? `<span id="backup30DayDot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse" title="距離上次備份已超過 30 天"></span>` : ''}
+        </div>
+        ${needBackup30Dot ? `<span class="text-[10px] font-bold ${isDarkSp ? 'text-rose-300' : 'text-rose-500'}">${daysSince === null ? '建議建立首份備份' : `已 ${daysSince} 天未備份`}</span>` : ''}
+      </div>
+      <div class="bm-sys-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-teal-300' : 'text-teal-600'}"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">雲端與本機雙重備份</div>
+              <div id="backupMetaStatusText" class="text-[10px] truncate tabular-nums ${needBackup30Dot ? (isDarkSp ? 'text-rose-300 font-semibold' : 'text-rose-600 font-semibold') : (isDarkSp ? 'text-slate-400' : 'text-slate-500')}">${backupStatusLine}</div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="cloudDriveBackupBtn" class="bm-primary-pill tap-scale w-full py-2.5 px-4 rounded-full text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+          <span>☁️</span><span>立即備份至 Google Drive</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="quickJsonBackupBtn" class="tap-scale py-2 px-3 rounded-full text-[11px] font-bold transition whitespace-nowrap ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-100'}">下載本機 JSON 備份</button>
+          <button type="button" id="quickRestoreDataBtn" class="tap-scale py-2 px-3 rounded-full text-[11px] font-bold transition whitespace-nowrap ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">匯入還原</button>
+        </div>
+      </div>
+    </div>
+
     <div class="space-y-2">
       <div class="bm-sys-section-label">雲端同步與系統維護</div>
       <div class="bm-sys-card overflow-hidden">
@@ -8153,21 +8346,6 @@ ${settingsSeg}
             <i data-lucide="chevron-right" class="w-4 h-4 ${isDarkSp ? 'text-slate-500' : 'text-pink-300'}"></i>
           </div>
         </button>
-
-        <!-- Row C2: 本機 JSON 備份、還原與多帳本管理 -->
-        <div class="bm-sys-divider border-t px-4 py-3.5 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-teal-300' : 'text-teal-600'}"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">本機備份與多帳本管理</div>
-              <div class="text-[10px] truncate ${needReminder ? (isDarkSp ? 'text-amber-300 font-semibold' : 'text-amber-700 font-semibold') : (isDarkSp ? 'text-slate-400' : 'text-slate-500')}">${backupStatusLine}</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="quickRestoreDataBtn" class="tap-scale px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkSp ? 'bg-white/10 hover:bg-white/15 text-purple-100 border border-white/15' : 'bg-pink-50 hover:bg-pink-100 text-pink-600'}">還原／管理</button>
-            <button type="button" id="quickJsonBackupBtn" class="bm-primary-pill tap-scale px-3 py-1.5 rounded-full text-white text-[10px] font-bold whitespace-nowrap transition">一鍵備份</button>
-          </div>
-        </div>
 
         <!-- Row C3: 複製捷徑／背景自動入帳連結 -->
         <button type="button" id="copyShortcutUrlBtn" class="bm-oneui-row bm-sys-divider border-t w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${isDarkSp ? 'hover:bg-white/5' : 'hover:bg-pink-50/40'}">
@@ -9935,7 +10113,7 @@ showToast('✨ 已恢復顯示該提醒');
 });
 });
 // Module 2: Retire 48 SCHG -> QQQI Blueprint Interactive Listeners
-window.selectRetire48Node = (idx) => {
+window.selectRetire48Node = (idx, redrawChart = false) => {
 const pts = window.__lastRetire48Points || computeRetire48Blueprint().points;
 const safeIdx = Math.max(0, Math.min(pts.length - 1, Number(idx) || 0));
 state.retire48SelectedIdx = safeIdx;
@@ -9943,9 +10121,10 @@ const pt = pts[safeIdx];
 const detailEl = document.getElementById('retire48NodeDetail');
 if (pt && detailEl) {
 const isDarkD = !!(state.theme && state.theme.darkMode);
+const isReal = !!getRetire48Cfg().realPurchasingPower;
 detailEl.innerHTML = `
 <div class="min-w-0">
-  <div class="text-[11px] font-extrabold ${isDarkD ? 'text-pink-200' : 'text-pink-700'}">✨ ${pt.ageText} 預估切片</div>
+  <div class="text-[11px] font-extrabold ${isDarkD ? 'text-pink-200' : 'text-pink-700'}">✨ ${pt.ageText} ${isReal ? '今日購買力切片' : '預估切片'}</div>
   <div class="text-[10px] tabular-nums mt-0.5 ${isDarkD ? 'text-purple-200/75' : 'text-slate-500'}">
     累計本金 ${formatMoney(pt.principal, 'MOP')} · 央積金 ${formatMoney(pt.cpfBalance, 'MOP')}
   </div>
@@ -9960,7 +10139,20 @@ const isDarkD = !!(state.theme && state.theme.darkMode);
 const active = Number(b.dataset.r48NodeIdx) === safeIdx;
 b.className = `tap-scale shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold tabular-nums transition ${active ? 'bm-primary-pill text-white shadow-xs' : (isDarkD ? 'bg-white/10 text-purple-200 hover:bg-white/15' : 'bg-pink-50 text-slate-600 border border-pink-100 hover:bg-pink-100/70')}`;
 });
+if (redrawChart && retire48ChartInstance) {
+  retire48ChartInstance.__activeIdx = safeIdx;
+  retire48ChartInstance.draw();
+}
 };
+document.querySelectorAll('[data-r48-real-power]').forEach(btn => {
+btn.addEventListener('click', () => {
+const bpCfg = getRetire48Cfg();
+bpCfg.realPurchasingPower = btn.dataset.r48RealPower === '1';
+saveStateToStorage();
+triggerHaptic(8);
+renderApp();
+});
+});
 document.getElementById('toggleRetire48CfgBtn')?.addEventListener('click', () => {
 state.retire48SettingsOpen = !state.retire48SettingsOpen;
 triggerHaptic(8);
@@ -10074,7 +10266,7 @@ renderApp();
 });
 document.querySelectorAll('[data-r48-node-idx]').forEach(btn => {
 btn.addEventListener('click', () => {
-window.selectRetire48Node && window.selectRetire48Node(Number(btn.dataset.r48NodeIdx));
+window.selectRetire48Node && window.selectRetire48Node(Number(btn.dataset.r48NodeIdx), true);
 });
 });
 document.querySelectorAll('[data-cal-date]').forEach(btn => {
@@ -10233,23 +10425,68 @@ showToast(nextPriv ? '🙈 已開啟隱私模式，隱藏所有金額' : '👁�
 saveStateToStorage();
 renderApp();
 });
+document.getElementById('cloudDriveBackupBtn')?.addEventListener('click', async () => {
+const btn = document.getElementById('cloudDriveBackupBtn');
+if (btn && btn.disabled) return;
+const origHtml = btn ? btn.innerHTML : '';
+if (btn) {
+btn.disabled = true;
+btn.innerHTML = '<span>⏳</span><span>正在備份至 Google Drive...</span>';
+}
+try {
+const rawProxy = typeof getProxyUrl === 'function' ? String(getProxyUrl() || '').trim() : '';
+const workerUrl = typeof getCloudMarketWorkerUrl === 'function'
+  ? getCloudMarketWorkerUrl()
+  : ((rawProxy && /^https?:\/\//i.test(rawProxy)) ? rawProxy : (typeof DEFAULT_PULL_PENDING_URL !== 'undefined' ? DEFAULT_PULL_PENDING_URL : 'https://buckme-ai.honglekjp96.workers.dev/'));
+const resp = await fetch(workerUrl, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+action: 'backup_snapshot',
+secret: 'buckme2026',
+payload: pickPersistable(state)
+})
+});
+const data = await resp.json().catch(() => ({}));
+if (!resp.ok || data.ok === false) {
+throw new Error(data.error || `HTTP ${resp.status}`);
+}
+const fName = data.fileName || data.filename || data.name || `Buckme_Backup_${getLocalIsoDate()}.json`;
+state.lastBackupAt = Date.now();
+state.lastBackupFileName = fName;
+saveStateToStorage();
+triggerHaptic(15);
+renderApp();
+showToast(`☁️ 已備份至 Google Drive：${fName}`);
+} catch (err) {
+showToast(`Google Drive 備份失敗：${err && err.message ? err.message : '網路異常'}`);
+} finally {
+if (btn) {
+btn.disabled = false;
+btn.innerHTML = origHtml;
+}
+}
+});
 document.getElementById('quickJsonBackupBtn')?.addEventListener('click', () => {
 try {
-const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+const fName = `Buckme_Backup_${getLocalIsoDate()}.json`;
+const blob = new Blob([JSON.stringify(pickPersistable(state), null, 2)], { type: 'application/json' });
 const url = URL.createObjectURL(blob);
 const a = document.createElement('a');
 a.href = url;
-a.download = `Buckme_Backup_${getLocalIsoDate()}.json`;
+a.download = fName;
 document.body.appendChild(a);
 a.click();
 a.remove();
 setTimeout(() => URL.revokeObjectURL(url), 1000);
 state.lastBackupAt = Date.now();
+state.lastBackupFileName = fName;
 saveStateToStorage();
+triggerHaptic(15);
 renderApp();
-showToast('🛡️ 已下載完整 JSON 備份檔');
+showToast(`🛡️ 已下載本機備份檔：${fName}`);
 } catch (err) {
-showToast('備份失敗，請到「帳本管理」手動匯出');
+showToast('備份失敗，請到「匯入還原」手動匯出');
 }
 });
 document.getElementById('holdingsSortBtn')?.addEventListener('click', () => {
