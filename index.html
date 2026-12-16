@@ -2444,6 +2444,44 @@ body.dark-mode .hero-mascot-popover,
 </details>
 </div>
 </div>
+<div id="sharedPoolModal" class="bm-sheet-backdrop hidden absolute inset-0 z-30 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
+  <div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto">
+    <div class="bm-sheet-handle"></div>
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 id="sharedPoolModalTitle" class="text-base font-extrabold text-[#1E1B2E]">💳 共享額度池設定與校準</h3>
+        <p class="text-[10.5px] text-[#6B7280] mt-0.5">多張附卡共用銀行總額度，可設定子額度上限與銀行對帳</p>
+      </div>
+      <button id="closeSharedPoolModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <form id="sharedPoolForm" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1" for="sharedPoolNameInput">群組名稱</label>
+        <input id="sharedPoolNameInput" type="text" required placeholder="例如：工銀雙卡共享額度池" class="w-full px-3 py-2 rounded-2xl border border-pink-100 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-300" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1" for="sharedPoolLimitInput">銀行共享總額度 (MOP)</label>
+          <input id="sharedPoolLimitInput" type="number" min="100" step="100" required placeholder="30000" class="w-full px-3 py-2 rounded-2xl border border-pink-100 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1" for="sharedPoolBankUsedInput">銀行顯示已佔用 (MOP, 選填)</label>
+          <input id="sharedPoolBankUsedInput" type="number" min="0" step="0.01" placeholder="留空表示不對帳" class="w-full px-3 py-2 rounded-2xl border border-pink-100 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-pink-300" />
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-600">勾選共用此額度的信用卡（可設子額度上限）</div>
+        <div id="sharedPoolCardsPickList" class="space-y-2"></div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="deleteSharedPoolBtn" type="button" class="hidden tap-scale px-3.5 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold whitespace-nowrap transition">移除群組</button>
+        <button type="submit" class="bm-primary-pill tap-scale flex-1 py-2.5 rounded-full text-white text-sm font-extrabold shadow-sm transition">儲存共享額度設定</button>
+      </div>
+    </form>
+  </div>
+</div>
 <div id="addSubModal" class="bm-sheet-backdrop hidden absolute inset-0 z-20 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
 <div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5">
 <div class="bm-sheet-handle"></div>
@@ -3425,6 +3463,7 @@ accounts: [
 creditCards: [
 { id: 'cc_1', bank: '中銀澳門', name: 'Visa 白金卡', last4: '4829', currency: 'MOP', limit: 35000, used: 3860, dueDay: 5 }
 ],
+sharedCreditPools: [],
 liabilities: [
 { id: 'lib_1', name: '手機免息分期', currency: 'MOP', amount: 4800, monthlyDue: 800 }
 ],
@@ -3519,7 +3558,7 @@ lastBackupAt: 0,
 lastBackupFileName: ''
 };
 const PERSIST_KEYS = [
-'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'liabilities',
+'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'sharedCreditPools', 'liabilities',
 'macauCpf', 'financeRules', 'macauPayrollCfg', 'retire48Blueprint', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'monthlySnapshots', 'lastBackupAt', 'lastBackupFileName', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
 ];
 function pickPersistable(src) {
@@ -6614,52 +6653,6 @@ return `<svg class="w-12 h-14 shrink-0" viewBox="0 0 48 56" fill="none">
 <rect x="8" y="10" width="32" height="36" rx="10" fill="#fff5fa" stroke="#f9a8d4" stroke-width="2"/>
 <g clip-path="url(#jarClip_${idSuffix})">
   <rect x="6" y="${yPos}" width="36" height="${fillH + 4}" fill="url(#jarGrad_${idSuffix})" opacity="0.88"/>
-  <path d="M6 ${yPos} Q 15 ${yPos - 3} 24 ${yPos} T 42 ${yPos} L 42 ${yPos + 6} L 6 ${yPos + 6} Z" fill="#fce7f3" opacity="0.55"/>
-</g>
-<text x="24" y="33" text-anchor="middle" font-size="10" font-weight="800" fill="${p >= 55 ? '#ffffff' : '#be185d'}">${Math.round(pct)}%</text>
-</svg>`;
-}
-function renderGoals(container, prefixHtml = '') {
-const base = state.baseCurrency;
-const totalSavedBase = (state.goals || []).reduce((s, g) => s + convertCurrency(g.current, g.currency, base), 0);
-const totalTargetBase = (state.goals || []).reduce((s, g) => s + convertCurrency(g.target || 0, g.currency, base), 0);
-const overallPct = totalTargetBase > 0 ? Math.min(100, Math.round((totalSavedBase / totalTargetBase) * 100)) : 0;
-const wishlistSavedBase = convertCurrency(state.savedFromWishlistMOP || 0, 'MOP', base);
-const ringR = 26, ringC = 2 * Math.PI * ringR;
-const ringOff = ringC * (1 - Math.max(0.04, overallPct / 100));
-
-const goalsHtml = state.goals.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${state.goals.map((g, idx) => {
-const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
-const convCurrent = convertCurrency(g.current, g.currency, base);
-return `
-<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-3.5 card-soft flex flex-col justify-between gap-2.5">
-<div class="flex items-center gap-3">
-${getSavingsJarSvg(pct, g.id + '_' + idx)}
-<div class="min-w-0 flex-1">
-<div class="text-xs font-extrabold text-slate-900 truncate">${g.title}</div>
-<div class="text-[11px] text-slate-500 tabular-nums mt-0.5">
-<span class="font-extrabold text-pink-600">${formatMoney(g.current, g.currency)}</span>
-<span class="text-[10px]"> / ${formatMoney(g.target, g.currency)}</span>
-</div>
-<div class="text-[10px] text-slate-400 mt-0.5 truncate">
-${g.current >= g.target ? '🎉 存錢罐滿了！恭喜達標' : `還差 ${formatMoney(g.target - g.current, g.currency)}`}
-</div>
-</div>
-</div>
-<div class="flex items-center justify-between gap-1.5 pt-1 border-t border-pink-50">
-<button type="button" data-edit-goal="${g.id}" class="tap-scale px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">編輯</button>
-<button type="button" data-deposit-goal="${g.id}" class="tap-scale px-3 py-1 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white text-[10px] font-bold shadow-xs transition">+ 投幣 1,000 ${g.currency}</button>
-</div>
-</div>
-`;
-}).join('')}</div>` : `
-<div class="text-center py-7 px-4 bg-white/95 rounded-[22px] border border-pink-100/90 card-soft space-y-3">
-<img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" />
-<div class="space-y-1">
-<div class="text-xs font-extrabold text-slate-800">${getMascotName()}心願星願瓶還是空的 ✨</div>
-<div class="text-[11px] text-slate-400">點下方範本立刻放一個專屬存錢罐，看著水位慢慢滿起來</div>
-</div>
-<div class="flex flex-wrap justify-center gap-1.5 pt-0.5">
 <button type="button" data-quick-goal-title="🛡️ 緊急預備金" data-quick-goal-target="30000" class="tap-scale px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition">+ 緊急預備金 MOP$30,000</button>
 <button type="button" data-quick-goal-title="✈️ 日本旅遊基金" data-quick-goal-target="15000" class="tap-scale px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 text-[11px] font-bold transition">+ 旅遊基金 MOP$15,000</button>
 </div>
@@ -8559,6 +8552,61 @@ if (matchedCat && catSel.value !== matchedCat) { catSel.value = matchedCat; popu
 });
 }
 const liabilityModal = document.getElementById('liabilityModal');
+function getEffectiveSharedCreditPools() {
+  const cards = Array.isArray(state.creditCards) ? state.creditCards : [];
+  const cardById = new Map(cards.map(c => [c.id, c]));
+  const rawPools = Array.isArray(state.sharedCreditPools) ? state.sharedCreditPools : [];
+  const validPools = rawPools
+    .map(p => ({
+      ...p,
+      cardIds: (Array.isArray(p.cardIds) ? p.cardIds : []).filter(id => cardById.has(id)),
+      subLimits: (p && typeof p.subLimits === 'object' && p.subLimits) ? p.subLimits : {}
+    }))
+    .filter(p => p.cardIds.length >= 2);
+  if (validPools.length > 0) return validPools;
+  // Auto-detect ICBC dual-card shared pool (..1501 Visa MOP + ..1289 UnionPay CNY)
+  const c1501 = cards.find(c => String(c.last4 || '').trim() === '1501');
+  const c1289 = cards.find(c => String(c.last4 || '').trim() === '1289');
+  if (c1501 && c1289 && c1501.id !== c1289.id) {
+    const inferredLimit = Math.max(
+      convertCurrency(Number(c1501.limit) || 0, c1501.currency || 'MOP', 'MOP'),
+      convertCurrency(Number(c1289.limit) || 0, c1289.currency || 'MOP', 'MOP'),
+      30000
+    );
+    const subLimits = {};
+    if (Number(c1289.limit) > 0) {
+      subLimits[c1289.id] = { limit: Number(c1289.limit), currency: c1289.currency || 'CNY' };
+    }
+    return [{
+      id: 'pool_icbc_shared',
+      name: '工銀雙卡共享額度池',
+      cardIds: [c1501.id, c1289.id],
+      sharedLimitMop: Math.round(inferredLimit),
+      subLimits,
+      bankCalibratedUsedMop: null,
+      calibratedAt: 0,
+      isAutoDetected: true
+    }];
+  }
+  return [];
+}
+window.getEffectiveSharedCreditPools = getEffectiveSharedCreditPools;
+function getNearestDueDayInfo(poolCards) {
+  const now = new Date();
+  const todayDay = now.getDate();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let best = null;
+  (poolCards || []).forEach(c => {
+    const dd = Math.min(31, Math.max(1, parseInt(c.dueDay, 10) || 5));
+    const effectiveDd = Math.min(dd, daysInMonth);
+    let diff = effectiveDd - todayDay;
+    if (diff < 0) diff += daysInMonth;
+    if (!best || diff < best.daysLeft) {
+      best = { dueDay: dd, daysLeft: diff, last4: c.last4 };
+    }
+  });
+  return best || { dueDay: 5, daysLeft: 0, last4: '' };
+}
 function renderLiabilityList() {
 const base = state.baseCurrency || 'MOP';
 const { cashTotal, totalLiabilities } = getTotals();
@@ -8595,17 +8643,114 @@ if (defAcc) repaySel.value = defAcc.id;
 }
 const isDarkLib = !!(state.theme && state.theme.darkMode);
 const listEl = document.getElementById('liabilityModalList');
+const effectivePools = getEffectiveSharedCreditPools();
+const cardPoolMap = {};
+effectivePools.forEach(p => { (p.cardIds || []).forEach(id => { cardPoolMap[id] = p; }); });
+const sharedPoolsHtml = effectivePools.map(pool => {
+  const poolCards = (pool.cardIds || []).map(id => (state.creditCards || []).find(c => c.id === id)).filter(Boolean);
+  if (poolCards.length < 2) return '';
+  const sharedLimitMop = Math.max(1, Number(pool.sharedLimitMop) || 30000);
+  const poolUsedMop = Math.round(poolCards.reduce((s, c) => s + convertCurrency(Number(c.used) || 0, c.currency || 'MOP', 'MOP'), 0) * 100) / 100;
+  const poolAvailMop = Math.max(0, Math.round((sharedLimitMop - poolUsedMop) * 100) / 100);
+  const poolUsagePct = Math.min(100, Math.round((poolUsedMop / sharedLimitMop) * 100));
+  const nearestDue = getNearestDueDayInfo(poolCards);
+  const allDueDaysText = poolCards.map(c => `${c.dueDay || 5}日`).join(' / ');
+  const subBarsHtml = poolCards.map(c => {
+    const subCfg = pool.subLimits && pool.subLimits[c.id];
+    const subLim = subCfg && Number(subCfg.limit) > 0 ? Number(subCfg.limit) : 0;
+    if (!subLim) return '';
+    const subCurr = subCfg.currency || c.currency || 'CNY';
+    const subUsed = convertCurrency(Number(c.used) || 0, c.currency || 'MOP', subCurr);
+    const subAvail = Math.max(0, Math.round((subLim - subUsed) * 100) / 100);
+    const subPct = Math.min(100, Math.round((subUsed / subLim) * 100));
+    return `
+    <div class="space-y-1 pt-1">
+      <div class="flex items-center justify-between gap-2 text-[10px] tabular-nums">
+        <span class="font-bold truncate ${isDarkLib ? 'text-purple-200/85' : 'text-[#6B7280]'}">••${c.last4} ${c.name} 子額度上限 (${subCurr})</span>
+        <span class="font-extrabold shrink-0 ${subPct > 80 ? (isDarkLib ? 'text-rose-300' : 'text-[#F43F5E]') : (isDarkLib ? 'text-emerald-300' : 'text-[#10B981]')}">可用 ${formatMoney(subAvail, subCurr)} · ${subPct}%</span>
+      </div>
+      <div class="h-1 w-full rounded-full overflow-hidden ${isDarkLib ? 'bg-white/10' : 'bg-pink-100/80'}">
+        <div class="h-full rounded-full transition-all duration-300 ${subPct > 80 ? 'bg-rose-400' : 'bg-gradient-to-r from-sky-400 to-purple-400'}" style="width:${subPct}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+  const hasCalib = pool.bankCalibratedUsedMop !== null && pool.bankCalibratedUsedMop !== undefined && pool.bankCalibratedUsedMop !== '' && !isNaN(Number(pool.bankCalibratedUsedMop));
+  const calibUsedMop = hasCalib ? Number(pool.bankCalibratedUsedMop) : 0;
+  const calibDiff = hasCalib ? Math.round((poolUsedMop - calibUsedMop) * 100) / 100 : 0;
+  const calibAlertHtml = hasCalib ? `
+    <div class="rounded-[16px] px-3 py-2 text-[10.5px] font-semibold tabular-nums flex items-start gap-2 ${Math.abs(calibDiff) < 0.01 ? (isDarkLib ? 'bg-emerald-500/12 border border-emerald-400/25 text-emerald-200' : 'bg-emerald-50/80 border border-emerald-200/70 text-emerald-800') : (isDarkLib ? 'bg-amber-500/12 border border-amber-400/25 text-amber-200' : 'bg-[#FAF7FA] border border-pink-200/70 text-[#1E1B2E]')}">
+      <span class="shrink-0">${Math.abs(calibDiff) < 0.01 ? '✨' : '🔍'}</span>
+      <span class="leading-snug">${Math.abs(calibDiff) < 0.01
+        ? `銀行已佔用額度（${formatMoney(calibUsedMop, 'MOP')}）與系統待還完全一致`
+        : (calibDiff > 0
+          ? `系統待還比銀行已佔用多出 <b>${formatMoney(calibDiff, 'MOP')}</b>，應為剛記帳但銀行尚未入帳之消費`
+          : `銀行已佔用比系統待還多出 <b>${formatMoney(Math.abs(calibDiff), 'MOP')}</b>，可能有未補記之刷卡或預授權`)}</span>
+    </div>` : '';
+  return `
+  <div id="sharedCreditPoolDashboard" class="rounded-[24px] p-4 space-y-3 ${isDarkLib ? 'bg-white/6 border border-white/12 border-t-white/20 shadow-lg' : 'bg-white border border-white shadow-[0_8px_24px_rgba(236,72,153,0.06)]'}">
+    <div class="flex items-start justify-between gap-2 flex-wrap">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold tracking-tight ${isDarkLib ? 'text-white' : 'text-[#1E1B2E]'}">💳 ${pool.name}（${poolCards.map(c => c.last4).join(' + ')} 共用）</div>
+        <div class="text-[10px] mt-0.5 ${isDarkLib ? 'text-purple-200/65' : 'text-[#6B7280]'}">多卡共用總授信額度 · 實時精算扣除</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" data-edit-shared-pool="${pool.id}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${isDarkLib ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-purple-100' : 'bg-[#FAF7FA] hover:bg-pink-50 border border-pink-100 text-[#1E1B2E]'}">校準額度 / 設定</button>
+        <button type="button" data-repay-shared-pool="${pool.id}" class="bm-primary-pill tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold text-white whitespace-nowrap transition">信用卡還款</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <div class="rounded-[16px] px-3 py-2.5 ${isDarkLib ? 'bg-white/5 border border-white/10' : 'bg-[#FAF7FA] border border-white'}">
+        <div class="text-[9.5px] font-bold ${isDarkLib ? 'text-purple-200/70' : 'text-[#6B7280]'}">共享總額度</div>
+        <div class="text-sm font-black tabular-nums mt-0.5 ${isDarkLib ? 'text-white' : 'text-[#1E1B2E]'}">${formatMoneyRich(sharedLimitMop, 'MOP')}</div>
+      </div>
+      <div class="rounded-[16px] px-3 py-2.5 ${isDarkLib ? 'bg-white/5 border border-white/10' : 'bg-[#FAF7FA] border border-white'}">
+        <div class="text-[9.5px] font-bold ${isDarkLib ? 'text-purple-200/70' : 'text-[#6B7280]'}">實時可用額度</div>
+        <div class="text-sm font-black tabular-nums mt-0.5 ${isDarkLib ? 'text-emerald-300' : 'text-[#10B981]'}">${formatMoneyRich(poolAvailMop, 'MOP')}</div>
+      </div>
+      <div class="rounded-[16px] px-3 py-2.5 ${isDarkLib ? 'bg-white/5 border border-white/10' : 'bg-[#FAF7FA] border border-white'}">
+        <div class="text-[9.5px] font-bold ${isDarkLib ? 'text-purple-200/70' : 'text-[#6B7280]'}">${poolCards.length === 2 ? '雙卡待還總負債' : '多卡待還總負債'}</div>
+        <div class="text-sm font-black tabular-nums mt-0.5 ${poolUsedMop > 0 ? (isDarkLib ? 'text-rose-300' : 'text-[#F43F5E]') : (isDarkLib ? 'text-emerald-300' : 'text-[#10B981]')}">${poolUsedMop > 0 ? '-' : ''}${formatMoneyRich(poolUsedMop, 'MOP')}</div>
+      </div>
+      <div class="rounded-[16px] px-3 py-2.5 ${isDarkLib ? 'bg-white/5 border border-white/10' : 'bg-[#FAF7FA] border border-white'}">
+        <div class="text-[9.5px] font-bold ${isDarkLib ? 'text-purple-200/70' : 'text-[#6B7280]'}">近期還款日 (${allDueDaysText})</div>
+        <div class="text-xs font-black tabular-nums mt-1 ${isDarkLib ? 'text-pink-200' : 'text-[#1E1B2E]'}">每月 ${nearestDue.dueDay} 日 · ${nearestDue.daysLeft === 0 ? '今日到期' : `${nearestDue.daysLeft} 天後`}</div>
+      </div>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2 text-[10.5px] tabular-nums">
+        <span class="font-bold ${isDarkLib ? 'text-purple-100' : 'text-[#1E1B2E]'}">總共用額度使用率 <b class="${poolUsagePct > 80 ? (isDarkLib ? 'text-rose-300' : 'text-[#F43F5E]') : (isDarkLib ? 'text-pink-300' : 'text-pink-600')}">${poolUsagePct}%</b></span>
+        <span class="text-[10px] ${isDarkLib ? 'text-purple-200/70' : 'text-[#6B7280]'}">已佔用 ${formatMoney(poolUsedMop, 'MOP')} / ${formatMoney(sharedLimitMop, 'MOP')}</span>
+      </div>
+      <div class="h-2 w-full rounded-full overflow-hidden ${isDarkLib ? 'bg-white/10' : 'bg-pink-100/80'}">
+        <div class="h-full rounded-full transition-all duration-300 ${poolUsagePct > 80 ? 'bg-rose-500' : 'bg-gradient-to-r from-pink-400 to-purple-500'}" style="width:${poolUsagePct}%"></div>
+      </div>
+      ${subBarsHtml}
+    </div>
+
+    ${calibAlertHtml}
+  </div>`;
+}).join('');
+
 const cardsSection = `
-<div class="space-y-2">
+<div class="space-y-2.5">
 <div class="flex items-center justify-between gap-2">
-<span class="text-xs font-bold ${isDarkLib ? 'text-white' : 'text-slate-800'}">💳 已綁定信用卡 (${(state.creditCards || []).length})</span>
+<span class="text-xs font-bold ${isDarkLib ? 'text-white' : 'text-[#1E1B2E]'}">💳 已綁定信用卡 (${(state.creditCards || []).length})</span>
+<div class="flex items-center gap-1.5">
+${(state.creditCards || []).length >= 2 && !effectivePools.length ? `<button type="button" data-create-shared-pool="1" class="tap-scale px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${isDarkLib ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-purple-200' : 'bg-[#FAF7FA] hover:bg-pink-50 text-[#6B7280] border border-pink-100'}">+ 共享額度池</button>` : ''}
 <button type="button" data-lib-add-cc="1" class="tap-scale px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${isDarkLib ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-pink-200' : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-100'}">+ 綁定信用卡</button>
 </div>
+</div>
+${sharedPoolsHtml}
+<div id="libSharedPoolCardsAnchor" class="space-y-2">
 ${(state.creditCards || []).length ? state.creditCards.map(c => {
 const pct = c.limit > 0 ? Math.min(100, Math.round((c.used / c.limit) * 100)) : 0;
 const sp = getCardCycleSplit(c);
+const isSharedCard = !!cardPoolMap[c.id];
+const usedMopEquiv = c.currency !== 'MOP' && Number(c.used) > 0 ? convertCurrency(c.used, c.currency, 'MOP') : 0;
 return `
-<div class="rounded-[20px] p-3.5 space-y-2.5 ${isDarkLib ? 'bg-white/5 border border-white/10' : 'bg-gradient-to-br from-[#fff5fa] via-white to-[#f6f0ff] border border-pink-100/90 card-soft'}">
+<div class="rounded-[24px] p-3.5 space-y-2.5 ${isDarkLib ? 'bg-white/5 border border-white/10' : 'bg-white border border-white shadow-[0_8px_24px_rgba(236,72,153,0.06)]'}">
 <div class="flex items-start justify-between gap-2">
 <div class="flex items-center gap-2.5 min-w-0">
 <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isDarkLib ? 'bg-purple-500/20 text-purple-200 border border-purple-400/25' : 'bg-purple-100/70 text-purple-600'}">
@@ -8613,30 +8758,35 @@ return `
 </span>
 <div class="min-w-0">
 <div class="flex items-center gap-1.5">
-<span class="text-xs font-extrabold truncate ${isDarkLib ? 'text-white' : 'text-slate-900'}">${c.bank} ${c.name}</span>
-<span class="text-[10px] font-mono shrink-0 ${isDarkLib ? 'text-slate-400' : 'text-slate-400'}">••${c.last4}</span>
+<span class="text-xs font-extrabold truncate ${isDarkLib ? 'text-white' : 'text-[#1E1B2E]'}">${c.bank} ${c.name}</span>
+<span class="text-[10px] font-mono shrink-0 ${isDarkLib ? 'text-slate-400' : 'text-[#6B7280]'}">••${c.last4}</span>
 </div>
-<div class="text-[10px] mt-0.5 tabular-nums ${isDarkLib ? 'text-slate-400' : 'text-slate-400'}">本期 ${formatMoney(sp.billed, c.currency)}${sp.unbilled > 0 ? ` · 未出帳 ${formatMoney(sp.unbilled, c.currency)}` : ''} · ${c.dueDay || 5}日還款</div>
+<div class="text-[10px] mt-0.5 tabular-nums ${isDarkLib ? 'text-slate-400' : 'text-[#6B7280]'}">本期 ${formatMoney(sp.billed, c.currency)}${sp.unbilled > 0 ? ` · 未出帳 ${formatMoney(sp.unbilled, c.currency)}` : ''} · 每月 ${c.dueDay || 5} 日還款</div>
 </div>
 </div>
 <div class="text-right shrink-0">
-<div class="text-sm font-extrabold tabular-nums ${c.used > 0 ? (isDarkLib ? 'text-rose-300' : 'text-rose-600') : (isDarkLib ? 'text-emerald-300' : 'text-emerald-600')}">
-${c.used > 0 ? '-' + formatMoney(c.used, c.currency) : '已繳清 ✨'}
+<div class="text-sm font-extrabold tabular-nums ${c.used > 0 ? (isDarkLib ? 'text-rose-300' : 'text-[#F43F5E]') : (isDarkLib ? 'text-emerald-300' : 'text-[#10B981]')}">
+${c.used > 0 ? '-' + formatMoneyRich(c.used, c.currency) : '已繳清 ✨'}
 </div>
-<div class="text-[9px] tabular-nums ${isDarkLib ? 'text-slate-400' : 'text-slate-400'}">額度用 ${pct}%</div>
+${usedMopEquiv > 0 ? `<div class="text-[9px] tabular-nums ${isDarkLib ? 'text-purple-200/70' : 'text-[#6B7280]'}">≈ ${formatMoney(usedMopEquiv, 'MOP')}</div>` : ''}
+${isSharedCard
+  ? `<div class="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${isDarkLib ? 'bg-purple-500/20 text-purple-200 border border-purple-400/25' : 'bg-pink-50 text-pink-600 border border-pink-100'}">共用額度中</div>`
+  : `<div class="text-[9px] tabular-nums ${isDarkLib ? 'text-slate-400' : 'text-[#6B7280]'}">額度用 ${pct}%</div>`}
 </div>
 </div>
+${isSharedCard ? '' : `
 <div class="h-1.5 w-full rounded-full overflow-hidden ${isDarkLib ? 'bg-white/10' : 'bg-pink-100/80'}">
 <div class="h-full rounded-full ${pct > 80 ? 'bg-rose-500' : 'bg-gradient-to-r from-pink-400 to-purple-500'}" style="width:${pct}%"></div>
-</div>
+</div>`}
 <div class="grid grid-cols-3 gap-1.5">
 <button type="button" data-lib-charge-cc="${c.id}" class="tap-scale px-1.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap truncate transition ${isDarkLib ? 'bg-pink-500/15 border border-pink-400/25 hover:bg-pink-500/25 text-pink-200' : 'bg-pink-50 border border-pink-200 hover:bg-pink-100 text-pink-600'}">刷卡記帳</button>
-<button type="button" data-lib-edit-cc="${c.id}" class="tap-scale px-1.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap truncate transition ${isDarkLib ? 'bg-white/10 border border-white/15 hover:bg-white/15 text-slate-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}">編輯調額</button>
-<button type="button" data-lib-pay-cc="${c.id}" ${c.used <= 0 ? 'disabled' : ''} class="tap-scale px-1.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap truncate transition ${c.used > 0 ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xs' : (isDarkLib ? 'bg-white/5 text-slate-500 opacity-60' : 'bg-slate-100 text-slate-400 opacity-60')}">一鍵繳清</button>
+<button type="button" data-lib-edit-cc="${c.id}" class="tap-scale px-1.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap truncate transition ${isDarkLib ? 'bg-white/10 border border-white/15 hover:bg-white/15 text-slate-200' : 'bg-[#FAF7FA] hover:bg-slate-200 text-[#6B7280]'}">編輯調額</button>
+<button type="button" data-lib-pay-cc="${c.id}" ${c.used <= 0 ? 'disabled' : ''} class="tap-scale px-1.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap truncate transition ${c.used > 0 ? 'bg-[#10B981] hover:opacity-90 text-white shadow-xs' : (isDarkLib ? 'bg-white/5 text-slate-500 opacity-60' : 'bg-slate-100 text-slate-400 opacity-60')}">一鍵繳清</button>
 </div>
 </div>
 `;
 }).join('') : `<div class="text-center py-4 text-xs rounded-2xl ${isDarkLib ? 'text-slate-400 bg-white/5 border border-white/10' : 'text-slate-400 bg-[#fff9fb] border border-pink-100'}">尚未綁定信用卡，點上方「+ 綁定信用卡」新增 ✨</div>`}
+</div>
 </div>
 `;
 const libsSection = `
@@ -8664,6 +8814,34 @@ ${lb.monthlyDue > 0 ? `<button type="button" data-pay-installment="${lb.id}" cla
 </div>
 `;
 listEl.innerHTML = cardsSection + libsSection;
+listEl.querySelectorAll('[data-edit-shared-pool]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    window.openSharedPoolModal && window.openSharedPoolModal(btn.dataset.editSharedPool);
+  });
+});
+listEl.querySelectorAll('[data-create-shared-pool]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    window.openSharedPoolModal && window.openSharedPoolModal(null);
+  });
+});
+listEl.querySelectorAll('[data-repay-shared-pool]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const pool = getEffectiveSharedCreditPools().find(p => p.id === btn.dataset.repaySharedPool);
+    const poolCards = pool ? (pool.cardIds || []).map(id => (state.creditCards || []).find(c => c.id === id)).filter(Boolean) : [];
+    const totalUsedMop = poolCards.reduce((s, c) => s + convertCurrency(Number(c.used) || 0, c.currency || 'MOP', 'MOP'), 0);
+    if (totalUsedMop <= 0) {
+      showToast('✨ 共享額度雙卡目前皆已繳清，無待還負債');
+      return;
+    }
+    const anchor = document.getElementById('libSharedPoolCardsAnchor');
+    if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (repaySel) {
+      repaySel.classList.add('ring-2', 'ring-pink-400');
+      setTimeout(() => repaySel.classList.remove('ring-2', 'ring-pink-400'), 1400);
+    }
+    showToast('請確認「還款扣款帳戶」後，點選下方附卡的「一鍵繳清」');
+  });
+});
 listEl.querySelectorAll('[data-lib-add-cc]').forEach(btn => {
   btn.addEventListener('click', () => {
     liabilityModal.classList.add('hidden');
@@ -8765,6 +8943,7 @@ renderApp();
 });
 });
 }
+window.renderLiabilityList = renderLiabilityList;
 window.openLiabilityModal = () => {
 renderLiabilityList();
 liabilityModal.classList.remove('hidden');
@@ -9044,7 +9223,7 @@ catBudgetModal.classList.add('hidden');
 showToast(`已更新「${editingCatBudgetName}」預算為 MOP$ ${val}`);
 renderApp();
 });
-['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'fixedExpConfirmModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
+['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'fixedExpConfirmModal', 'catBudgetModal', 'bindCardModal', 'sharedPoolModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
 const el = document.getElementById(mid);
 if (el) {
 el.addEventListener('click', ev => {
@@ -11089,6 +11268,104 @@ editingCardId = null;
 document.getElementById('bindCardForm').reset();
 document.getElementById('bindCardModal').classList.add('hidden');
 renderApp();
+});
+let editingSharedPoolId = null;
+window.openSharedPoolModal = (poolId) => {
+  const effectivePools = typeof window.getEffectiveSharedCreditPools === 'function' ? window.getEffectiveSharedCreditPools() : [];
+  const pool = poolId ? effectivePools.find(p => p.id === poolId) : null;
+  editingSharedPoolId = pool ? pool.id : null;
+  const isDarkM = !!(state.theme && state.theme.darkMode);
+  const titleEl = document.getElementById('sharedPoolModalTitle');
+  if (titleEl) titleEl.textContent = pool ? '💳 編輯與校準共享額度池' : '💳 建立共享額度池';
+  const nameIn = document.getElementById('sharedPoolNameInput');
+  const limitIn = document.getElementById('sharedPoolLimitInput');
+  const bankUsedIn = document.getElementById('sharedPoolBankUsedInput');
+  const pickList = document.getElementById('sharedPoolCardsPickList');
+  const delBtn = document.getElementById('deleteSharedPoolBtn');
+  if (nameIn) nameIn.value = pool ? pool.name : '工銀雙卡共享額度池';
+  if (limitIn) limitIn.value = pool ? (pool.sharedLimitMop || 30000) : 30000;
+  if (bankUsedIn) bankUsedIn.value = (pool && pool.bankCalibratedUsedMop !== null && pool.bankCalibratedUsedMop !== undefined && pool.bankCalibratedUsedMop !== '') ? pool.bankCalibratedUsedMop : '';
+  const selectedIds = new Set(pool ? (pool.cardIds || []) : (state.creditCards || []).slice(0, 2).map(c => c.id));
+  const subLimits = (pool && pool.subLimits) ? pool.subLimits : {};
+  if (pickList) {
+    pickList.innerHTML = (state.creditCards || []).map(c => {
+      const checked = selectedIds.has(c.id);
+      const subVal = subLimits[c.id] && Number(subLimits[c.id].limit) > 0 ? subLimits[c.id].limit : '';
+      return `
+      <div class="rounded-[16px] p-2.5 space-y-1.5 ${isDarkM ? 'bg-white/5 border border-white/10' : 'bg-[#FAF7FA] border border-pink-100/80'}">
+        <label class="flex items-center justify-between gap-2 cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <input type="checkbox" data-pool-card-chk="${c.id}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-pink-500 shrink-0" />
+            <span class="text-xs font-extrabold truncate ${isDarkM ? 'text-white' : 'text-[#1E1B2E]'}">${c.bank} ${c.name} · ••${c.last4}</span>
+          </span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${isDarkM ? 'bg-white/10 text-purple-200' : 'bg-white text-[#6B7280] border border-pink-100'}">${c.currency}</span>
+        </label>
+        <div class="flex items-center gap-2 pl-6">
+          <span class="text-[10px] shrink-0 ${isDarkM ? 'text-purple-200/70' : 'text-[#6B7280]'}">子額度上限 (${c.currency}, 選填)</span>
+          <input type="number" min="0" step="100" data-pool-sublimit="${c.id}" data-pool-subcurr="${c.currency}" value="${subVal}" placeholder="無獨立上限" class="flex-1 min-w-0 px-2.5 py-1 rounded-xl border border-pink-100 text-xs font-bold tabular-nums" />
+        </div>
+      </div>`;
+    }).join('');
+  }
+  if (delBtn) delBtn.classList.toggle('hidden', !pool || !!pool.isAutoDetected);
+  document.getElementById('sharedPoolModal')?.classList.remove('hidden');
+  if (window.lucide) window.lucide.createIcons();
+};
+document.getElementById('closeSharedPoolModalBtn')?.addEventListener('click', () => {
+  document.getElementById('sharedPoolModal')?.classList.add('hidden');
+});
+document.getElementById('deleteSharedPoolBtn')?.addEventListener('click', () => {
+  if (!editingSharedPoolId) return;
+  state.sharedCreditPools = (state.sharedCreditPools || []).filter(p => p.id !== editingSharedPoolId);
+  editingSharedPoolId = null;
+  document.getElementById('sharedPoolModal')?.classList.add('hidden');
+  saveStateToStorage();
+  if (typeof window.renderLiabilityList === 'function') window.renderLiabilityList();
+  renderApp();
+  showToast('已移除共享額度群組');
+});
+document.getElementById('sharedPoolForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = (document.getElementById('sharedPoolNameInput')?.value || '').trim() || '共享額度池';
+  const sharedLimitMop = Math.max(100, parseFloat(document.getElementById('sharedPoolLimitInput')?.value) || 30000);
+  const rawBankUsed = (document.getElementById('sharedPoolBankUsedInput')?.value || '').trim();
+  const bankCalibratedUsedMop = rawBankUsed === '' ? null : Math.max(0, parseFloat(rawBankUsed) || 0);
+  const cardIds = [];
+  document.querySelectorAll('[data-pool-card-chk]:checked').forEach(chk => {
+    if (chk.dataset.poolCardChk) cardIds.push(chk.dataset.poolCardChk);
+  });
+  if (cardIds.length < 2) {
+    showToast('請至少勾選 2 張信用卡組成共享額度池');
+    return;
+  }
+  const subLimits = {};
+  cardIds.forEach(cid => {
+    const inp = document.querySelector(`[data-pool-sublimit="${cid}"]`);
+    const val = inp ? parseFloat(inp.value) : 0;
+    if (val > 0) {
+      subLimits[cid] = { limit: val, currency: inp.dataset.poolSubcurr || 'MOP' };
+    }
+  });
+  if (!Array.isArray(state.sharedCreditPools)) state.sharedCreditPools = [];
+  const nextObj = {
+    id: editingSharedPoolId || ('pool_' + Date.now()),
+    name,
+    cardIds,
+    sharedLimitMop,
+    subLimits,
+    bankCalibratedUsedMop,
+    calibratedAt: bankCalibratedUsedMop !== null ? Date.now() : 0
+  };
+  const existIdx = state.sharedCreditPools.findIndex(p => p.id === nextObj.id);
+  if (existIdx >= 0) state.sharedCreditPools[existIdx] = nextObj;
+  else state.sharedCreditPools.push(nextObj);
+  editingSharedPoolId = null;
+  document.getElementById('sharedPoolModal')?.classList.add('hidden');
+  saveStateToStorage();
+  triggerHaptic(12);
+  if (typeof window.renderLiabilityList === 'function') window.renderLiabilityList();
+  renderApp();
+  showToast(`💳 已儲存「${name}」共享額度設定`);
 });
 const dataModal = document.getElementById('dataModal');
 window.openDataModalFromTab = () => {
@@ -13488,7 +13765,7 @@ if (state.security && state.security.lockEnabled && /^[0-9]{4}$/.test(state.secu
 showLockScreen();
 }
 document.addEventListener('keydown', e => {
-const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','fixedExpConfirmModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
+const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','fixedExpConfirmModal','catBudgetModal','bindCardModal','sharedPoolModal','liabilityModal','addSubModal','editPresetsModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
 if (e.key === 'Escape') {
 allModals.forEach(id => document.getElementById(id)?.classList.add('hidden'));
 return;
