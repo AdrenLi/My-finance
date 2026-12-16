@@ -1971,6 +1971,10 @@ body.dark-mode .hero-mascot-popover,
     <span class="text-[10px] opacity-60 shrink-0">▾</span>
     <select id="txMethod" aria-label="付款或入帳帳戶" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"></select>
   </div>
+  <div id="qaRepayHint" class="hidden w-full rounded-2xl px-3 py-1.5 text-[10.5px] font-bold bg-indigo-50/90 border border-indigo-200/80 text-indigo-700 flex items-center justify-between gap-2">
+    <span class="truncate">💳 此為還款轉帳，不重複計入支出</span>
+    <button type="button" id="qaSwitchToTransferBtn" class="tap-scale px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold shrink-0 whitespace-nowrap">轉帳還款 ⇄</button>
+  </div>
 </div>
 
 <!-- 3. Single-Row Horizontal Smooth Scroll Categories (No 4+1 Wrap) -->
@@ -2575,9 +2579,9 @@ body.dark-mode .hero-mascot-popover,
 </form>
 </div>
 </div>
-<div id="appToast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg whitespace-nowrap flex items-center gap-2">
-<span id="appToastText"></span>
-<button id="appToastUndoBtn" type="button" class="hidden px-2 py-0.5 rounded-full bg-pink-500 hover:bg-pink-400 text-white text-[10px] font-bold transition">復原</button>
+<div id="appToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] max-w-[calc(100vw-24px)] bg-slate-900/95 backdrop-blur-md border border-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap flex items-center gap-2.5">
+<span id="appToastText" class="truncate"></span>
+<button id="appToastUndoBtn" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white text-[10px] font-extrabold shrink-0 transition">復原</button>
 </div>
 </div>
 </main>
@@ -2796,6 +2800,10 @@ body.dark-mode .hero-mascot-popover,
 <label class="block text-[10px] font-bold text-slate-500 mb-1" for="prCpfEmpPct">央積金僱員供款 (%)</label>
 <input id="prCpfEmpPct" type="number" step="0.5" min="0" max="20" class="w-full px-3 py-1.5 rounded-xl border border-pink-200/80 bg-white text-xs font-bold tabular-nums" />
 </div>
+<div class="col-span-2">
+<label class="block text-[10px] font-bold text-slate-500 mb-1" for="prDebtBaselineMop">清債破關初始總負債基準（預設 33,496.60）</label>
+<input id="prDebtBaselineMop" type="number" step="0.01" min="0" class="w-full px-3 py-1.5 rounded-xl border border-pink-200/80 bg-white text-xs font-bold tabular-nums" />
+</div>
 </div>
 </div>
 
@@ -2903,6 +2911,37 @@ body.dark-mode .hero-mascot-popover,
 <select id="extraConfirmAccount" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold"></select>
 </div>
 <button type="submit" class="bm-primary-pill tap-scale w-full py-2.5 rounded-full text-white text-sm font-bold shadow-sm">確認寫入帳戶 ✨</button>
+</form>
+</div>
+</div>
+
+<div id="fixedExpConfirmModal" class="bm-sheet-backdrop hidden fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:justify-center md:p-4">
+<div class="bm-sheet-panel w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] p-5 space-y-3.5 max-h-[90dvh] flex flex-col">
+<div class="bm-sheet-handle shrink-0"></div>
+<div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-xl leading-none">📋</span>
+<div class="min-w-0">
+<h3 id="fixedExpConfirmTitle" class="text-base font-bold text-slate-900 truncate">確認本月固定與分期支出</h3>
+<p id="fixedExpConfirmSub" class="text-[10px] text-slate-400 tabular-nums"></p>
+</div>
+</div>
+<button id="closeFixedExpConfirmBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-500 shrink-0">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<form id="fixedExpConfirmForm" class="flex-1 overflow-y-auto no-scrollbar space-y-3 pr-0.5">
+<input id="fixedExpConfirmYm" type="hidden" />
+<div id="fixedExpConfirmItemsList" class="space-y-2"></div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" for="fixedExpConfirmAccount">扣款帳戶</label>
+<select id="fixedExpConfirmAccount" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold"></select>
+</div>
+<div class="flex items-center justify-between px-1 pt-1 border-t border-slate-100 text-xs font-extrabold tabular-nums">
+<span class="text-slate-500">合計支出金額</span>
+<span id="fixedExpConfirmTotalPreview" class="text-rose-600 text-sm">MOP$ 0</span>
+</div>
+<button type="submit" id="fixedExpConfirmSubmitBtn" class="bm-primary-pill tap-scale w-full py-2.5 rounded-full text-white text-sm font-bold shadow-sm">確認記帳</button>
 </form>
 </div>
 </div>
@@ -3446,11 +3485,12 @@ monthlyHistoryMOP: [
 { month: '11月', income: 25900, expense: 12950 },
 { month: '12月', income: 682, expense: 4675 }
 ],
-marketStocks: CURATED_MARKET_STOCKS_100.map(s => JSON.parse(JSON.stringify(s)))
+marketStocks: CURATED_MARKET_STOCKS_100.map(s => JSON.parse(JSON.stringify(s))),
+monthlySnapshots: []
 };
 const PERSIST_KEYS = [
 'baseCurrency', 'language', 'rates', 'rateMeta', 'monthlyBudgetMOP', 'categoryBudgetsMOP', 'customExpenseCats', 'customIncomeCats', 'accounts', 'creditCards', 'liabilities',
-'macauCpf', 'macauPayrollCfg', 'retire48Blueprint', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
+'macauCpf', 'macauPayrollCfg', 'retire48Blueprint', 'customQuickPresets', 'security', 'theme', 'transactions', 'savedFromWishlistMOP', 'wishlist', 'goals', 'dcaPlans', 'holdings', 'marketStocks', 'subscriptions', 'merchantCatRules', 'monthlySnapshots', 'hkdParityMode', 'longTermYears', 'longTermReturn', 'longTermExtraMonthly'
 ];
 function pickPersistable(src) {
 const out = {};
@@ -4265,6 +4305,7 @@ const DEFAULT_MACAU_PAYROLL_CFG = {
   cashShareMop: 10000,
   disabilityEnabled: true,
   disabilityMop: 10000,
+  debtClearBaselineMop: 33496.60,
   postedLog: {},
   dismissedLog: {}
 };
@@ -4567,6 +4608,57 @@ function isRulePromptDismissed(postKey) {
   const cfg = getMacauPayrollCfg();
   return !!(cfg.dismissedLog && cfg.dismissedLog[postKey]);
 }
+function ensureMonthlySnapshot(refDateIso) {
+  if (!state) return null;
+  if (!Array.isArray(state.monthlySnapshots)) state.monthlySnapshots = [];
+  const todayIso = refDateIso || getLocalIsoDate();
+  const curYm = todayIso.slice(0, 7);
+  const existing = state.monthlySnapshots.find(s => s && s.ym === curYm);
+  if (existing) return existing;
+  const { cashTotal, overdraftDebt, portfolioTotal, totalAssets, totalLiabilities, netWorth } = getTotals();
+  const cpfInfo = getMacauCpfData();
+  const snap = {
+    ym: curYm,
+    date: todayIso,
+    currency: state.baseCurrency || 'MOP',
+    cashTotal,
+    overdraftDebt,
+    portfolioTotal,
+    totalAssets,
+    totalLiabilities,
+    netWorth,
+    cpfMop: Number(cpfInfo.totalMop) || 0,
+    createdAt: Date.now()
+  };
+  state.monthlySnapshots.push(snap);
+  state.monthlySnapshots.sort((a, b) => String(a.ym || '').localeCompare(String(b.ym || '')));
+  saveStateToStorage();
+  return snap;
+}
+window.ensureMonthlySnapshot = ensureMonthlySnapshot;
+window.getMonthlySnapshots = () => Array.isArray(state?.monthlySnapshots) ? state.monthlySnapshots : [];
+function getSafeToSpendStats(refDateIso) {
+  const base = state.baseCurrency || 'MOP';
+  const todayIso = refDateIso || getLocalIsoDate();
+  const curYm = todayIso.slice(0, 7);
+  const { cashTotal, overdraftDebt } = getTotals();
+  const pr = getMacauMonthlyPayroll(curYm);
+  const exp = getMonthlyExpenses(curYm);
+  const salaryPosted = isRuleAlreadyPosted(`salary_${curYm}`);
+  const expPosted = isRuleAlreadyPosted(`exp_${curYm}`);
+  const pendingSalaryBase = salaryPosted ? 0 : convertCurrency(pr.netSalary, 'MOP', base);
+  const pendingExpBase = (exp.total > 0 && !expPosted) ? convertCurrency(exp.total, 'MOP', base) : 0;
+  const safeToSpend = Number((cashTotal + pendingSalaryBase - pendingExpBase - overdraftDebt).toFixed(2));
+  return {
+    ym: curYm,
+    posCashBase: cashTotal,
+    pendingSalaryBase: Number(pendingSalaryBase.toFixed(2)),
+    pendingExpBase: Number(pendingExpBase.toFixed(2)),
+    overdraftBase: overdraftDebt,
+    safeToSpend
+  };
+}
+window.getSafeToSpendStats = getSafeToSpendStats;
 function getPreferredMopAccount() {
   const accs = Array.isArray(state && state.accounts) ? state.accounts : [];
   return accs.find(a => a.currency === 'MOP' && /出糧|出粮|中銀|中银|現金|现金/i.test(`${a.name || ''} ${a.bank || ''}`))
@@ -5225,6 +5317,16 @@ const grossBalanceScale = Math.max(0, totalAssets) + Math.max(0, totalLiabilitie
 const cashRatioPct = grossBalanceScale > 0 ? Math.max(0, Math.round((cashTotal / grossBalanceScale) * 100)) : 0;
 const debtRatioPct = grossBalanceScale > 0 ? Math.max(0, Math.round((totalLiabilities / grossBalanceScale) * 100)) : 0;
 const quickPresets = getQuickPresets();
+const safeStats = getSafeToSpendStats(todayStr);
+const isDarkHome = !!(state.theme && state.theme.darkMode);
+const payrollCfgHome = getMacauPayrollCfg();
+const debtBaselineMop = Math.max(0.01, Number(payrollCfgHome.debtClearBaselineMop) || 33496.60);
+const debtBaselineBase = convertCurrency(debtBaselineMop, 'MOP', base);
+const debtClearedBase = Math.max(0, debtBaselineBase - totalLiabilities);
+const debtClearPct = debtBaselineBase > 0 ? Math.min(100, Math.max(0, Math.round((debtClearedBase / debtBaselineBase) * 100))) : 0;
+const debtFreeTargetDate = new Date(2027, 5, 1);
+const daysToDebtFree2706 = Math.max(0, Math.ceil((debtFreeTargetDate.getTime() - homeTodayMid) / 86400000));
+const showDebtClearBar = totalLiabilities > 0 && todayStr < '2027-06-01';
 
 const heroMode = Number(window.__heroViewMode) || 0;
 const heroModes = [
@@ -5306,8 +5408,65 @@ ${homeTopHeaderHtml}
       <span class="truncate">${curHeroView.subHtml}</span>
       ${curHeroView.showBudgetLink ? `<button type="button" id="heroSetBudgetLink" class="hero-budget-link tap-scale shrink-0 text-[10px] font-extrabold underline-offset-2 hover:underline transition whitespace-nowrap">${curHeroView.budgetLinkText}</button>` : ''}
     </div>
+
+    <!-- Layer 4: Safe-to-Spend Capsule -->
+    <div class="pt-0.5">
+      <div id="heroSafeToSpendPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-bold tabular-nums max-w-full ${isDarkHome ? 'bg-white/10 border border-white/15 text-purple-100' : 'bg-white/80 border border-pink-200/80 text-[#3b2035] shadow-2xs'}">
+        <span class="shrink-0">🪄 本月自由可動用</span>
+        <span class="font-black ${safeStats.safeToSpend >= 0 ? (isDarkHome ? 'text-emerald-300' : 'text-emerald-600') : (isDarkHome ? 'text-rose-300' : 'text-rose-600')}">${formatMoney(safeStats.safeToSpend, base)}</span>
+      </div>
+    </div>
+
+    <!-- Layer 5: Streamlined 3-Tile Summary Strip (Available Cash / Portfolio / Total Liabilities) -->
+    <div class="grid grid-cols-3 gap-2 pt-1.5 border-t ${isDarkHome ? 'border-white/12' : 'border-pink-200/60'}">
+      <button type="button" id="nwCashCardBtn" class="tap-scale min-w-0 text-left rounded-2xl px-2.5 py-2 transition ${isDarkHome ? 'bg-white/6 hover:bg-white/10 border border-white/10' : 'bg-white/75 hover:bg-white border border-pink-100/90'}">
+        <div class="flex items-center justify-between gap-1 text-[9.5px] font-bold ${isDarkHome ? 'text-purple-200/75' : 'text-slate-500'}">
+          <span class="truncate">可用現金</span>
+          <span class="tabular-nums shrink-0 ${isDarkHome ? 'text-emerald-300' : 'text-emerald-600'}">${cashRatioPct}%</span>
+        </div>
+        <div class="asset-tile-amount text-[13px] font-black tabular-nums truncate mt-0.5 ${isDarkHome ? 'text-white' : 'text-[#2d1b2e]'}">${formatMoney(cashTotal, base)}</div>
+      </button>
+      <button type="button" id="nwStockCardBtn" class="tap-scale min-w-0 text-left rounded-2xl px-2.5 py-2 transition ${isDarkHome ? 'bg-white/6 hover:bg-white/10 border border-white/10' : 'bg-white/75 hover:bg-white border border-pink-100/90'}">
+        <div class="flex items-center justify-between gap-1 text-[9.5px] font-bold ${isDarkHome ? 'text-purple-200/75' : 'text-slate-500'}">
+          <span class="truncate">投資持倉</span>
+          ${(() => {
+            const costBase = portfolioTotal - portfolioPnL;
+            const pctVal = costBase > 0 ? Math.round((portfolioPnL / costBase) * 1000) / 10 : 0;
+            return `<span class="tabular-nums shrink-0 ${pctVal >= 0 ? (isDarkHome ? 'text-emerald-300' : 'text-emerald-600') : (isDarkHome ? 'text-rose-300' : 'text-rose-500')}">${pctVal >= 0 ? '+' : ''}${pctVal}%</span>`;
+          })()}
+        </div>
+        <div class="asset-tile-amount text-[13px] font-black tabular-nums truncate mt-0.5 ${isDarkHome ? 'text-white' : 'text-[#2d1b2e]'}">${formatMoney(portfolioTotal, base)}</div>
+      </button>
+      <button type="button" id="openLiabilityHeroBtn" class="tap-scale min-w-0 text-left rounded-2xl px-2.5 py-2 transition ${isDarkHome ? 'bg-white/6 hover:bg-white/10 border border-white/10' : 'bg-white/75 hover:bg-white border border-pink-100/90'}">
+        <div class="flex items-center justify-between gap-1 text-[9.5px] font-bold ${isDarkHome ? 'text-purple-200/75' : 'text-slate-500'}">
+          <span class="truncate">總負債</span>
+          <span class="tabular-nums shrink-0 ${totalLiabilities > 0 ? (isDarkHome ? 'text-rose-300' : 'text-rose-500') : (isDarkHome ? 'text-emerald-300' : 'text-emerald-600')}">${totalLiabilities > 0 ? `${debtRatioPct}%` : '零負債'}</span>
+        </div>
+        <div class="asset-tile-amount text-[13px] font-black tabular-nums truncate mt-0.5 ${totalLiabilities > 0 ? (isDarkHome ? 'text-rose-300' : 'text-rose-600') : (isDarkHome ? 'text-emerald-300' : 'text-emerald-600')}">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
+        ${overdraftDebt > 0 ? `<div class="text-[8.5px] font-semibold tabular-nums truncate ${isDarkHome ? 'text-rose-200/70' : 'text-rose-500/80'}">含透支 ${formatMoney(overdraftDebt, base)}</div>` : ''}
+      </button>
+    </div>
   </div>
 </div>
+
+${showDebtClearBar ? `
+<!-- Debt Clear Progress Bar (Positive Momentum during Pre-2027-06 Debt Payoff Phase) -->
+<button type="button" id="debtClearProgressBtn" class="bm-sys-card tap-scale w-full text-left rounded-[20px] px-4 py-3 space-y-2 transition">
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <span class="text-sm leading-none">🎯</span>
+      <span class="text-[11.5px] font-extrabold truncate ${isDarkHome ? 'text-white' : 'text-[#2d1b2e]'}">清債破關進度</span>
+    </div>
+    <span class="text-[10.5px] font-extrabold tabular-nums shrink-0 ${isDarkHome ? 'text-pink-200' : 'text-pink-600'}">已清償 ${debtClearPct}% · 距 2027-06 無債起跑倒數 ${daysToDebtFree2706} 天</span>
+  </div>
+  <div class="h-2 rounded-full overflow-hidden ${isDarkHome ? 'bg-white/10' : 'bg-pink-100/80'}">
+    <div class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-emerald-400 transition-all duration-500" style="width:${Math.max(4, debtClearPct)}%"></div>
+  </div>
+  <div class="flex items-center justify-between gap-2 text-[9.5px] tabular-nums ${isDarkHome ? 'text-purple-200/65' : 'text-slate-400'}">
+    <span>基準負債 ${formatMoney(debtBaselineBase, base)}</span>
+    <span>目前剩餘 ${formatMoney(totalLiabilities, base)}（點此管理還款 ›）</span>
+  </div>
+</button>` : ''}
 
 <!-- Block 3: Pure Single Quick-Log Capsule (Presets Reveal on Focus) -->
 <div>
@@ -5328,51 +5487,6 @@ ${homeTopHeaderHtml}
     </button>
     `).join('')}
     <button type="button" id="openEditPresetsBtn" title="自訂快記按鈕" class="quicklog-preset-chip tap-scale shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] transition">✎</button>
-  </div>
-</div>
-
-<!-- Block 4: 2x2 Asset Overview Cards -->
-<div class="space-y-2.5">
-  <div class="flex items-center justify-between px-1">
-    <span class="text-[11px] font-bold text-slate-400 tracking-wider">資產概覽</span>
-  </div>
-  <div class="grid grid-cols-2 gap-3">
-    <button type="button" id="nwCashCardBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
-      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>現金帳戶</span>
-        <span class="text-[10px] font-semibold text-emerald-400/90 tabular-nums shrink-0">${cashRatioPct}%</span>
-      </div>
-      <div class="asset-tile-amount font-black text-slate-900 tabular-nums text-left">${formatMoney(cashTotal, base)}</div>
-    </button>
-    <button type="button" id="nwStockCardBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
-      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>投資持倉</span>
-        ${(() => {
-          const costBase = portfolioTotal - portfolioPnL;
-          const pctVal = costBase > 0 ? Math.round((portfolioPnL / costBase) * 1000) / 10 : 0;
-          const pctStr = `${pctVal >= 0 ? '+' : ''}${pctVal}%`;
-          return `<span class="text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0 ${pctVal >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pctStr}</span>`;
-        })()}
-      </div>
-      <div class="asset-tile-amount font-black text-slate-900 tabular-nums text-left">${formatMoney(portfolioTotal, base)}</div>
-    </button>
-    <button type="button" id="nwGoalCardBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
-      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>儲蓄目標</span>
-        <span class="text-[10px] font-semibold text-amber-400/90 tabular-nums shrink-0">${goalsAvgPct}%</span>
-      </div>
-      <div class="asset-tile-amount font-black text-slate-900 tabular-nums text-left">${formatMoney(goalsSavedTotal, base)}</div>
-    </button>
-    <button type="button" id="openLiabilityHeroBtn" class="asset-capsule-tile tap-scale min-w-0 text-left rounded-[22px] px-3.5 py-4 space-y-2.5 relative overflow-hidden">
-      <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-400">
-        <span class="flex items-center gap-1.5 whitespace-nowrap shrink-0"><span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>總負債</span>
-        <span class="text-[10px] font-semibold tabular-nums whitespace-nowrap shrink-0 ${totalLiabilities > 0 ? 'text-rose-400' : 'text-emerald-400'}">${totalLiabilities > 0 ? `${debtRatioPct}%` : '零負債'}</span>
-      </div>
-      <div class="space-y-0.5">
-        <div class="asset-tile-amount font-black ${totalLiabilities > 0 ? 'text-rose-500' : 'text-emerald-500'} tabular-nums text-left">${totalLiabilities > 0 ? '-' : ''}${formatMoney(totalLiabilities, base)}</div>
-        ${overdraftDebt > 0 ? `<div class="text-[9.5px] font-semibold tabular-nums truncate ${state.theme?.darkMode ? 'text-rose-300/75' : 'text-rose-500/80'}">含帳戶透支/卡數 ${formatMoney(overdraftDebt, base)}</div>` : ''}
-      </div>
-    </button>
   </div>
 </div>
 </div>
@@ -8710,7 +8824,7 @@ catBudgetModal.classList.add('hidden');
 showToast(`已更新「${editingCatBudgetName}」預算為 MOP$ ${val}`);
 renderApp();
 });
-['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
+['transferModal', 'accountDetailModal', 'bankAccountModal', 'quickAddModal', 'addGoalModal', 'addHoldingModal', 'categoriesModal', 'merchantRulesModal', 'payrollRulesModal', 'extraIncomeConfirmModal', 'fixedExpConfirmModal', 'catBudgetModal', 'bindCardModal', 'liabilityModal', 'addSubModal', 'editPresetsModal', 'macauCpfModal', 'posterModal', 'dataModal', 'themeModal', 'securityModal', 'cloudModal'].forEach(mid => {
 const el = document.getElementById(mid);
 if (el) {
 el.addEventListener('click', ev => {
@@ -9099,21 +9213,32 @@ if (idx === -1) return;
 const removed = state.transactions[idx];
 state.transactions.splice(idx, 1);
 const acc = removed.accountId ? (state.accounts || []).find(a => a.id === removed.accountId) : null;
+const toAcc = removed.toAccountId ? (state.accounts || []).find(a => a.id === removed.toAccountId) : null;
 const prevBal = acc ? acc.balance : null;
+const prevToBal = toAcc ? toAcc.balance : null;
 if (acc) {
 if (removed.isCalibration && typeof removed.calibrationDelta === 'number') {
 acc.balance = Number((acc.balance - removed.calibrationDelta).toFixed(2));
+} else if (removed.type === 'transfer') {
+const deltaOut = convertCurrency(removed.amount, removed.currency, acc.currency);
+acc.balance = Number((acc.balance + deltaOut).toFixed(2));
+if (toAcc) {
+const inAmt = Number(removed.toAmount) > 0 ? Number(removed.toAmount) : convertCurrency(removed.amount, removed.currency, toAcc.currency);
+toAcc.balance = Number((toAcc.balance - inAmt).toFixed(2));
+}
 } else {
 const delta = convertCurrency(removed.amount, removed.currency, acc.currency);
 if (removed.type === 'expense') acc.balance = Number((acc.balance + delta).toFixed(2));
 else if (removed.type === 'income') acc.balance = Number((acc.balance - delta).toFixed(2));
 }
 }
+triggerHaptic(15);
 saveStateToStorage();
 renderApp();
 showToast(`已刪除「${removed.note || removed.category}」`, () => {
 state.transactions.splice(idx, 0, removed);
 if (acc && prevBal !== null) acc.balance = prevBal;
+if (toAcc && prevToBal !== null) toAcc.balance = prevToBal;
 saveStateToStorage();
 renderApp();
 showToast('✨ 已復原該筆紀錄與帳戶餘額');
@@ -9196,7 +9321,7 @@ state.activeTab = 'portfolio';
 state.portfolioSubTab = 'goals';
 renderApp();
 });
-['openLiabilityHeroBtn', 'openLiabilityLinkBtn'].forEach(bid => {
+['openLiabilityHeroBtn', 'openLiabilityLinkBtn', 'debtClearProgressBtn'].forEach(bid => {
 const el = document.getElementById(bid);
 if (el) el.addEventListener('click', () => window.openLiabilityModal && window.openLiabilityModal());
 });
@@ -9757,7 +9882,7 @@ acc.balance = Number((acc.balance + delta).toFixed(2));
 }
 const cfg = getMacauPayrollCfg();
 cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: txId };
-triggerHaptic(12);
+triggerHaptic(15);
 if (typeof launchSparkleBurst === 'function') launchSparkleBurst(e.clientX, e.clientY);
 saveStateToStorage();
 renderApp();
@@ -9775,54 +9900,7 @@ document.querySelectorAll('[data-post-rule-expenses]').forEach(btn => {
 btn.addEventListener('click', () => {
 const ym = btn.dataset.postRuleExpenses;
 if (!ym) return;
-const postKey = `exp_${ym}`;
-if (isRuleAlreadyPosted(postKey)) {
-showToast('本月固定與分期支出已記帳，不重複寫入');
-return;
-}
-const expInfo = getMonthlyExpenses(ym);
-if (!expInfo.items.length || expInfo.total <= 0) return;
-const acc = getPreferredMopAccount();
-const prevBal = acc ? acc.balance : null;
-const todayIso = getLocalIsoDate();
-const txDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
-const nowBase = Date.now();
-const createdIds = [];
-expInfo.items.forEach((item, idx) => {
-const txId = `tx_fexp_${nowBase}_${idx}`;
-createdIds.push(txId);
-state.transactions.unshift({
-id: txId,
-type: 'expense',
-amount: item.amount,
-currency: 'MOP',
-category: item.category || '居住帳單',
-note: `${ym} ${item.name}（固定／分期）`,
-date: txDate,
-accountId: acc ? acc.id : null,
-methodLabel: acc ? acc.name : '澳門出糧戶口',
-rulePostKey: postKey,
-lockedRates: { ...(state.rates || {}) }
-});
-});
-if (acc) {
-const delta = convertCurrency(expInfo.total, 'MOP', acc.currency);
-acc.balance = Number((acc.balance - delta).toFixed(2));
-}
-const cfg = getMacauPayrollCfg();
-cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: createdIds[0] };
-triggerHaptic(12);
-saveStateToStorage();
-renderApp();
-showToast(`📋 已一鍵記帳 ${ym} 固定支出 ${expInfo.items.length} 筆（共 ${formatMoney(expInfo.total, 'MOP')}）`, () => {
-const idSet = new Set(createdIds);
-state.transactions = state.transactions.filter(t => !idSet.has(t.id));
-if (acc && prevBal !== null) acc.balance = prevBal;
-if (cfg.postedLog) delete cfg.postedLog[postKey];
-saveStateToStorage();
-renderApp();
-showToast('已復原本月固定支出入帳');
-});
+if (window.openFixedExpConfirmModal) window.openFixedExpConfirmModal(ym);
 });
 });
 document.querySelectorAll('[data-open-extra-confirm]').forEach(btn => {
@@ -10398,7 +10476,27 @@ document.getElementById('quickAddModal').classList.add('hidden');
 }
 document.addEventListener('DOMContentLoaded', () => {
 loadStateFromStorage();
-document.getElementById('txMethod')?.addEventListener('change', syncQaMethodPillLabel);
+const syncQaRepayHint = () => {
+  const hintBox = document.getElementById('qaRepayHint');
+  const mSel = document.getElementById('txMethod');
+  if (!hintBox || !mSel) return;
+  const val = mSel.value || '';
+  const acc = val.startsWith('acc:') ? (state.accounts || []).find(a => a.id === val.slice(4)) : null;
+  const noteTxt = (document.getElementById('txNote')?.value || '').trim();
+  const catTxt = (document.getElementById('txCategory')?.value || '').trim();
+  const isNegTarget = !!(acc && Number(acc.balance) < 0);
+  const isRepayIntent = quickAddType === 'income' || /還款|卡數|清卡|還債/i.test(`${noteTxt} ${catTxt}`);
+  hintBox.classList.toggle('hidden', !(isNegTarget && isRepayIntent));
+};
+document.getElementById('txMethod')?.addEventListener('change', () => { syncQaMethodPillLabel(); syncQaRepayHint(); });
+document.getElementById('txNote')?.addEventListener('input', syncQaRepayHint);
+document.getElementById('txCategory')?.addEventListener('change', syncQaRepayHint);
+document.getElementById('qaSwitchToTransferBtn')?.addEventListener('click', () => {
+  const val = document.getElementById('txMethod')?.value || '';
+  const toAccId = val.startsWith('acc:') ? val.slice(4) : '';
+  closeQuickAddModal();
+  window.openTransferModal && window.openTransferModal({ toAccId });
+});
 document.getElementById('toggleQaMoreBtn').addEventListener('click', () => {
 const sec = document.getElementById('qaMoreSection');
 const lbl = document.getElementById('toggleQaMoreLabel');
@@ -10437,72 +10535,114 @@ const amount = safeEvalAmount(document.getElementById('txAmount').value);
 if (!amount || amount <= 0) return;
 const currency = document.getElementById('txCurrency').value;
 const category = document.getElementById('txCategory').value;
-const date = document.getElementById('txDate').value || '2026-12-03';
+const date = document.getElementById('txDate').value || getLocalIsoDate();
 const note = document.getElementById('txNote').value.trim();
 const methodVal = document.getElementById('txMethod').value || '';
 let methodLabel = pendingPayMethodLabel || '';
 pendingPayMethodLabel = '';
+let targetCc = null;
+let targetAcc = null;
+let prevCcUsed = null;
+let prevAccBal = null;
+let finalTxType = quickAddType;
+let finalCategory = category;
 if (methodVal.startsWith('cc:') && quickAddType === 'expense') {
 const ccId = methodVal.slice(3);
-const cc = state.creditCards.find(c => c.id === ccId);
-if (cc) {
-cc.used += convertCurrency(amount, currency, cc.currency);
-methodLabel = `Visa •••• ${cc.last4}`;
+targetCc = state.creditCards.find(c => c.id === ccId) || null;
+if (targetCc) {
+prevCcUsed = targetCc.used;
+targetCc.used += convertCurrency(amount, currency, targetCc.currency);
+methodLabel = `Visa •••• ${targetCc.last4}`;
 }
 } else {
-const acc = methodVal.startsWith('acc:')
+targetAcc = (methodVal.startsWith('acc:')
 ? state.accounts.find(a => a.id === methodVal.slice(4))
-: state.accounts.find(a => a.currency === currency);
-if (acc) {
-const delta = convertCurrency(amount, currency, acc.currency);
-acc.balance += quickAddType === 'income' ? delta : -delta;
-if (!methodLabel) methodLabel = acc.name;
+: state.accounts.find(a => a.currency === currency)) || null;
+if (targetAcc) {
+prevAccBal = targetAcc.balance;
+const isNegTarget = Number(targetAcc.balance) < 0;
+const isRepayIntent = /還款|卡數|清卡|還債/i.test(`${note} ${category}`);
+if (isNegTarget && isRepayIntent) {
+finalTxType = 'transfer';
+finalCategory = '還款轉帳';
+const repayAmt = convertCurrency(amount, currency, targetAcc.currency);
+targetAcc.balance = Number((targetAcc.balance + repayAmt).toFixed(2));
+} else {
+const delta = convertCurrency(amount, currency, targetAcc.currency);
+targetAcc.balance = Number((targetAcc.balance + (quickAddType === 'income' ? delta : -delta)).toFixed(2));
 }
-var selectedAccId = acc ? acc.id : '';
+if (!methodLabel) methodLabel = targetAcc.name;
 }
+}
+const selectedAccId = targetAcc ? targetAcc.id : '';
 let learnedRule = false;
+let undoFn = null;
 if (editingTxId) {
 const idx = state.transactions.findIndex(t => t.id === editingTxId);
 if (idx !== -1) {
-const prevCat = state.transactions[idx].category;
+const prevSnap = { ...state.transactions[idx] };
+const prevCat = prevSnap.category;
 state.transactions[idx] = {
-...state.transactions[idx],
-type: quickAddType,
+...prevSnap,
+type: finalTxType,
 amount,
 currency,
-category,
+category: finalCategory,
 date,
-note: note || category
+note: note || finalCategory
 };
-if (note && (prevCat !== category || normalizeMerchantKey(note))) {
-learnedRule = rememberMerchantCategory(note, category, quickAddType);
+if (note && (prevCat !== finalCategory || normalizeMerchantKey(note))) {
+learnedRule = rememberMerchantCategory(note, finalCategory, finalTxType);
 }
+undoFn = () => {
+state.transactions[idx] = prevSnap;
+if (targetCc && prevCcUsed !== null) targetCc.used = prevCcUsed;
+if (targetAcc && prevAccBal !== null) targetAcc.balance = prevAccBal;
+saveStateToStorage();
+renderApp();
+showToast('✨ 已復原該筆修改');
+};
 }
 editingTxId = null;
 } else {
 const rebateInputVal = Math.max(0, parseFloat(document.getElementById('txRebate')?.value || '0') || 0);
-const finalTxAmount = (quickAddType === 'expense' && rebateInputVal > 0) ? Math.max(0.1, Number((amount - rebateInputVal).toFixed(2))) : amount;
+const finalTxAmount = (finalTxType === 'expense' && rebateInputVal > 0) ? Math.max(0.1, Number((amount - rebateInputVal).toFixed(2))) : amount;
+const newTxId = 't_' + Date.now();
 state.transactions.unshift({
-id: 't_' + Date.now(),
-type: quickAddType,
+id: newTxId,
+type: finalTxType,
 amount: finalTxAmount,
 rebate: rebateInputVal,
 currency,
-category,
+category: finalCategory,
 date,
-note: note || category,
+note: note || finalCategory,
 moodTag: pendingMoodTag,
-accountId: typeof selectedAccId !== 'undefined' ? selectedAccId : '',
+accountId: selectedAccId,
 methodLabel
 });
 if (note) {
-learnedRule = rememberMerchantCategory(note, category, quickAddType);
+learnedRule = rememberMerchantCategory(note, finalCategory, finalTxType);
 }
+undoFn = () => {
+state.transactions = state.transactions.filter(t => t.id !== newTxId);
+if (targetCc && prevCcUsed !== null) targetCc.used = prevCcUsed;
+if (targetAcc && prevAccBal !== null) targetAcc.balance = prevAccBal;
+saveStateToStorage();
+renderApp();
+showToast('✨ 已復原該筆紀錄與餘額');
+};
 }
 document.getElementById('quickAddForm').reset();
 closeQuickAddModal();
-triggerHaptic(12);
-showToast(learnedRule ? `已儲存並記住「${note.slice(0, 12)}」→ ${category} ✨` : `已新增 ${formatMoney(amount, currency)}`);
+triggerHaptic(15);
+saveStateToStorage();
+showToast(
+  finalTxType === 'transfer'
+    ? `💳 已記錄還款轉帳 ${formatMoney(amount, currency)}（不計入支出）`
+    : (learnedRule ? `已記帳並記住「${note.slice(0, 12)}」→ ${finalCategory} ✨` : `已記帳 ${formatMoney(amount, currency)}`),
+  undoFn
+);
 renderApp();
 if (learnedRule && typeof pushToFirestoreNow === 'function' && fbCurrentUser && fbDb) {
 pushToFirestoreNow(true);
@@ -11285,6 +11425,7 @@ function startFirestoreRealtimeSync(user) {
           idbSaveState(localPayload);
         } catch (e) {}
         if (typeof fillUnifiedApiInputs === 'function') fillUnifiedApiInputs();
+        ensureMonthlySnapshot();
         renderApp();
         isPullingCloud = false;
         updateFirebaseAuthUI();
@@ -11300,6 +11441,7 @@ function startFirestoreRealtimeSync(user) {
       window.__fbLastSyncTime = fbLastSyncTime;
       if (keysUpdated) {
         if (typeof fillUnifiedApiInputs === 'function') fillUnifiedApiInputs();
+        ensureMonthlySnapshot();
         renderApp();
       }
       updateFirebaseAuthUI();
@@ -11307,6 +11449,7 @@ function startFirestoreRealtimeSync(user) {
     }
     if (firstSnap) {
       firstSnap = false;
+      ensureMonthlySnapshot();
       pullCloudPendingReceipts('firebase_ready');
     }
   }, err => {
@@ -11957,17 +12100,24 @@ if (!fromAcc || !toAcc || !hintEl || !amtEl || !toAmtEl) return;
 const amt = parseFloat(amtEl.value) || 0;
 let toVal = 0;
 if (fromAcc.currency === toAcc.currency) {
-hintEl.textContent = `同幣別互轉 (${fromAcc.currency}) 1:1 免匯差 · 內部調撥不計消費`;
+hintEl.textContent = toAcc.balance < 0
+  ? `💳 此為還款轉帳，不重複計入支出（同時減少現金與「${toAcc.name}」透支負債）`
+  : `同幣別互轉 (${fromAcc.currency}) 1:1 免匯差 · 內部調撥不計消費`;
 toVal = amt > 0 ? Number(amt.toFixed(2)) : 0;
 if (amt > 0) toAmtEl.value = toVal;
 else toAmtEl.value = '';
 } else {
 const unitRate = convertCurrency(1, fromAcc.currency, toAcc.currency);
-hintEl.textContent = `即時參考匯率：1 ${fromAcc.currency} ≈ ${unitRate.toFixed(4)} ${toAcc.currency}`;
+hintEl.textContent = toAcc.balance < 0
+  ? `💳 跨幣別還款轉帳（1 ${fromAcc.currency} ≈ ${unitRate.toFixed(4)} ${toAcc.currency}），不重複計入支出`
+  : `即時參考匯率：1 ${fromAcc.currency} ≈ ${unitRate.toFixed(4)} ${toAcc.currency}`;
 toVal = amt > 0 ? Number(convertCurrency(amt, fromAcc.currency, toAcc.currency).toFixed(2)) : 0;
 if (amt > 0) toAmtEl.value = toVal;
 else toAmtEl.value = '';
 }
+hintEl.className = toAcc.balance < 0
+  ? 'text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200/80 rounded-2xl px-3 py-2 font-bold'
+  : 'text-[11px] text-slate-600 bg-slate-50 rounded-2xl px-3 py-2 font-semibold';
 if (prevEl) {
 const afterFrom = Number((fromAcc.balance - amt).toFixed(2));
 const afterTo = Number((toAcc.balance + toVal).toFixed(2));
@@ -11984,7 +12134,7 @@ prevEl.innerHTML = `
 `;
 }
 }
-window.openTransferModal = () => {
+window.openTransferModal = (opts = {}) => {
 const accs = state.accounts || [];
 if (accs.length < 2) {
 showToast('請先點首頁「+ 銀行帳戶」新增第 2 個帳戶（如 MPay 或儲蓄戶口）即可互轉 ✨');
@@ -11995,8 +12145,16 @@ const toSel = document.getElementById('transferToAcc');
 const optsHtml = accs.map(a => `<option value="${a.id}">${a.name}（餘 ${formatMoney(a.balance, a.currency)}）</option>`).join('');
 fromSel.innerHTML = optsHtml;
 toSel.innerHTML = optsHtml;
-fromSel.selectedIndex = 0;
-toSel.selectedIndex = accs.length > 1 ? 1 : 0;
+const posIdx = accs.findIndex(a => a.balance > 0);
+const negIdx = accs.findIndex(a => a.balance < 0);
+if (opts && opts.toAccId && accs.some(a => a.id === opts.toAccId)) {
+toSel.value = opts.toAccId;
+const altFrom = accs.find(a => a.id !== opts.toAccId && a.balance > 0) || accs.find(a => a.id !== opts.toAccId);
+if (altFrom) fromSel.value = altFrom.id;
+} else {
+fromSel.selectedIndex = posIdx !== -1 ? posIdx : 0;
+toSel.selectedIndex = (negIdx !== -1 && negIdx !== fromSel.selectedIndex) ? negIdx : (fromSel.selectedIndex === 0 ? 1 : 0);
+}
 const routesBox = document.getElementById('transferQuickRoutes');
 if (routesBox) {
 const pairs = [];
@@ -12066,35 +12224,44 @@ const toAmt = parseFloat(document.getElementById('transferToAmount').value);
 if (!fromAcc || !toAcc || !fromAmt || fromAmt <= 0 || !toAmt || toAmt <= 0) return;
 const prevFrom = fromAcc.balance;
 const prevTo = toAcc.balance;
+const isRepayTransfer = prevTo < 0;
 fromAcc.balance = Number((fromAcc.balance - fromAmt).toFixed(2));
 toAcc.balance = Number((toAcc.balance + toAmt).toFixed(2));
-const note = document.getElementById('transferNote').value.trim() || `${fromAcc.name} → ${toAcc.name}`;
+const note = document.getElementById('transferNote').value.trim() || (isRepayTransfer ? `還款轉帳：${fromAcc.name} → ${toAcc.name}` : `${fromAcc.name} → ${toAcc.name}`);
 const trfId = 'trf_' + Date.now();
 state.transactions.unshift({
 id: trfId,
 type: 'transfer',
 amount: fromAmt,
 currency: fromAcc.currency,
-category: '帳戶轉帳',
+category: isRepayTransfer ? '還款轉帳' : '帳戶轉帳',
 date: getLocalIsoDate(),
 note: fromAcc.currency === toAcc.currency ? note : `${note} (換匯 +${formatMoney(toAmt, toAcc.currency)})`,
 accountId: fromAcc.id,
+toAccountId: toAcc.id,
+toAmount: toAmt,
+isRepaymentTransfer: isRepayTransfer,
 methodLabel: `${fromAcc.name} → ${toAcc.name}`,
 lockedRates: { ...(state.rates || {}), hkdParity: !!state.hkdParityMode }
 });
 document.getElementById('transferModal').classList.add('hidden');
 launchSparkleBurst();
-triggerHaptic(12);
+triggerHaptic(15);
 saveStateToStorage();
 renderApp();
-showToast(`⇄ 已互轉 ${formatMoney(fromAmt, fromAcc.currency)} 至「${toAcc.name}」`, () => {
-state.transactions = state.transactions.filter(t => t.id !== trfId);
-fromAcc.balance = prevFrom;
-toAcc.balance = prevTo;
-saveStateToStorage();
-renderApp();
-showToast('✨ 已復原該筆戶口互轉');
-});
+showToast(
+  isRepayTransfer
+    ? `💳 已還款轉帳 ${formatMoney(fromAmt, fromAcc.currency)} →「${toAcc.name}」（不計支出）`
+    : `⇄ 已互轉 ${formatMoney(fromAmt, fromAcc.currency)} 至「${toAcc.name}」`,
+  () => {
+    state.transactions = state.transactions.filter(t => t.id !== trfId);
+    fromAcc.balance = prevFrom;
+    toAcc.balance = prevTo;
+    saveStateToStorage();
+    renderApp();
+    showToast('✨ 已復原該筆轉帳與帳戶餘額');
+  }
+);
 });
 document.getElementById('sidebarQuickAddBtn')?.addEventListener('click', () => {
 triggerHaptic(12);
@@ -12300,6 +12467,7 @@ setV('prBase2026', cfg.baseSalary2026);
 setV('prAnnualRaise', cfg.annualRaiseMop);
 setV('prFssFixed', cfg.fssFixedMop);
 setV('prCpfEmpPct', Math.round((Number(cfg.cpfEmpRate ?? 0.05) * 100) * 10) / 10);
+setV('prDebtBaselineMop', Number(cfg.debtClearBaselineMop ?? 33496.60));
 setV('prExpFamPre', cfg.expFamilyPre);
 setV('prExpFamPost', cfg.expFamilyPost);
 setV('prExpFoodPost', cfg.expFoodPost);
@@ -12353,6 +12521,7 @@ cfg.baseSalary2026 = num('prBase2026', 11700);
 cfg.annualRaiseMop = num('prAnnualRaise', 500);
 cfg.fssFixedMop = num('prFssFixed', 30);
 cfg.cpfEmpRate = Math.min(20, num('prCpfEmpPct', 5)) / 100;
+cfg.debtClearBaselineMop = num('prDebtBaselineMop', 33496.60);
 cfg.expFamilyPre = num('prExpFamPre', 2000);
 cfg.expFamilyPost = num('prExpFamPost', 3000);
 cfg.expFoodPost = num('prExpFoodPost', 600);
@@ -12446,7 +12615,7 @@ acc.balance = Number((acc.balance + delta).toFixed(2));
 const cfg = getMacauPayrollCfg();
 if (postKey) cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: txId };
 document.getElementById('extraIncomeConfirmModal')?.classList.add('hidden');
-triggerHaptic(12);
+triggerHaptic(15);
 if (typeof launchSparkleBurst === 'function') launchSparkleBurst();
 saveStateToStorage();
 renderApp();
@@ -12457,6 +12626,135 @@ if (postKey && cfg.postedLog) delete cfg.postedLog[postKey];
 saveStateToStorage();
 renderApp();
 showToast('已復原該筆額外收入入帳');
+});
+});
+window.openFixedExpConfirmModal = (ym) => {
+const targetYm = String(ym || getActiveMonthKey()).slice(0, 7);
+const postKey = `exp_${targetYm}`;
+if (isRuleAlreadyPosted(postKey)) {
+showToast('本月固定與分期支出已記帳，不重複寫入');
+return;
+}
+const expInfo = getMonthlyExpenses(targetYm);
+if (!expInfo.items.length || expInfo.total <= 0) {
+showToast('此月份無固定支出項目');
+return;
+}
+const ymEl = document.getElementById('fixedExpConfirmYm');
+const titleEl = document.getElementById('fixedExpConfirmTitle');
+const subEl = document.getElementById('fixedExpConfirmSub');
+const listEl = document.getElementById('fixedExpConfirmItemsList');
+const accSel = document.getElementById('fixedExpConfirmAccount');
+if (ymEl) ymEl.value = targetYm;
+if (titleEl) titleEl.textContent = `${targetYm} 固定與分期支出確認`;
+if (subEl) subEl.textContent = expInfo.stageLabel;
+const updateFixedExpTotal = () => {
+let sum = 0;
+document.querySelectorAll('.fixed-exp-item-input').forEach(inp => {
+const v = parseFloat(inp.value);
+if (Number.isFinite(v) && v > 0) sum += v;
+});
+const totalEl = document.getElementById('fixedExpConfirmTotalPreview');
+const btnEl = document.getElementById('fixedExpConfirmSubmitBtn');
+if (totalEl) totalEl.textContent = formatMoney(sum, 'MOP');
+if (btnEl) btnEl.textContent = `確認記帳共 ${formatMoney(sum, 'MOP')}`;
+};
+if (listEl) {
+listEl.innerHTML = expInfo.items.map((item, idx) => `
+<div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 bg-purple-50/60 border border-purple-100">
+  <div class="min-w-0">
+    <div class="text-xs font-extrabold text-slate-800 truncate">${item.name}</div>
+    <div class="text-[10px] text-slate-400">${item.category || '居住帳單'}</div>
+  </div>
+  <div class="flex items-center gap-1 shrink-0">
+    <span class="text-[10px] font-bold text-slate-400">MOP$</span>
+    <input type="number" step="0.01" min="0" value="${item.amount}" data-fexp-name="${item.name.replace(/"/g, '&quot;')}" data-fexp-cat="${(item.category || '居住帳單').replace(/"/g, '&quot;')}" class="fixed-exp-item-input w-24 px-2 py-1 rounded-xl border border-purple-200 bg-white text-xs font-extrabold text-right tabular-nums" />
+  </div>
+</div>`).join('');
+listEl.querySelectorAll('.fixed-exp-item-input').forEach(inp => inp.addEventListener('input', updateFixedExpTotal));
+}
+if (accSel) {
+const accs = Array.isArray(state.accounts) ? state.accounts : [];
+const pref = getPreferredMopAccount();
+const ordered = [...accs].sort((a, b) => (b.currency === 'MOP' ? 1 : 0) - (a.currency === 'MOP' ? 1 : 0));
+accSel.innerHTML = ordered.length
+? ordered.map(a => `<option value="${a.id}" ${pref && a.id === pref.id ? 'selected' : ''}>${a.name} (${a.currency}) · 餘額 ${formatMoney(a.balance, a.currency)}</option>`).join('')
+: '<option value="">澳門出糧戶口 (MOP)</option>';
+}
+updateFixedExpTotal();
+document.getElementById('fixedExpConfirmModal')?.classList.remove('hidden');
+if (window.lucide) window.lucide.createIcons();
+};
+document.getElementById('closeFixedExpConfirmBtn')?.addEventListener('click', () => {
+document.getElementById('fixedExpConfirmModal')?.classList.add('hidden');
+});
+document.getElementById('fixedExpConfirmForm')?.addEventListener('submit', e => {
+e.preventDefault();
+const ym = (document.getElementById('fixedExpConfirmYm')?.value || getActiveMonthKey()).slice(0, 7);
+const postKey = `exp_${ym}`;
+if (isRuleAlreadyPosted(postKey)) {
+document.getElementById('fixedExpConfirmModal')?.classList.add('hidden');
+showToast('本月固定與分期支出已記帳，不重複寫入');
+return;
+}
+const itemsToPost = [];
+document.querySelectorAll('.fixed-exp-item-input').forEach(inp => {
+const amt = Math.round((parseFloat(inp.value) || 0) * 100) / 100;
+if (amt > 0) {
+itemsToPost.push({
+name: inp.dataset.fexpName || '固定支出',
+category: inp.dataset.fexpCat || '居住帳單',
+amount: amt
+});
+}
+});
+if (!itemsToPost.length) {
+showToast('請至少保留一筆大於 0 的項目');
+return;
+}
+const totalMop = Number(itemsToPost.reduce((s, x) => s + x.amount, 0).toFixed(2));
+const accId = document.getElementById('fixedExpConfirmAccount')?.value || '';
+const acc = (state.accounts || []).find(a => a.id === accId) || getPreferredMopAccount();
+const prevBal = acc ? acc.balance : null;
+const todayIso = getLocalIsoDate();
+const txDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
+const nowBase = Date.now();
+const createdIds = [];
+itemsToPost.forEach((item, idx) => {
+const txId = `tx_fexp_${nowBase}_${idx}`;
+createdIds.push(txId);
+state.transactions.unshift({
+id: txId,
+type: 'expense',
+amount: item.amount,
+currency: 'MOP',
+category: item.category,
+note: `${ym} ${item.name}（固定／分期）`,
+date: txDate,
+accountId: acc ? acc.id : null,
+methodLabel: acc ? acc.name : '澳門出糧戶口',
+rulePostKey: postKey,
+lockedRates: { ...(state.rates || {}) }
+});
+});
+if (acc) {
+const delta = convertCurrency(totalMop, 'MOP', acc.currency);
+acc.balance = Number((acc.balance - delta).toFixed(2));
+}
+const cfg = getMacauPayrollCfg();
+cfg.postedLog = { ...(cfg.postedLog || {}), [postKey]: createdIds[0] };
+document.getElementById('fixedExpConfirmModal')?.classList.add('hidden');
+triggerHaptic(15);
+saveStateToStorage();
+renderApp();
+showToast(`📋 已記帳 ${ym} 固定支出 ${itemsToPost.length} 筆（共 ${formatMoney(totalMop, 'MOP')}）`, () => {
+const idSet = new Set(createdIds);
+state.transactions = state.transactions.filter(t => !idSet.has(t.id));
+if (acc && prevBal !== null) acc.balance = prevBal;
+if (cfg.postedLog) delete cfg.postedLog[postKey];
+saveStateToStorage();
+renderApp();
+showToast('✨ 已復原本月固定支出與帳戶餘額');
 });
 });
 document.getElementById('unlockFaceIdBtn')?.addEventListener('click', verifyFaceIdUnlock);
@@ -12895,6 +13193,7 @@ window.fetchLiveRates(false);
 window.fetchLiveStocks(false);
 }, 350);
 initFirebaseBackend();
+ensureMonthlySnapshot();
 try {
 if (!localStorage.getItem(STORAGE_KEY)) {
 idbLoadState().then(saved => {
@@ -12910,7 +13209,7 @@ if (state.security && state.security.lockEnabled && /^[0-9]{4}$/.test(state.secu
 showLockScreen();
 }
 document.addEventListener('keydown', e => {
-const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
+const allModals = ['quickAddModal','addGoalModal','addHoldingModal','categoriesModal','merchantRulesModal','payrollRulesModal','extraIncomeConfirmModal','fixedExpConfirmModal','catBudgetModal','bindCardModal','liabilityModal','addSubModal','editPresetsModal','macauCpfModal','dataModal','themeModal','securityModal','cloudModal','posterModal','accountDetailModal','bankAccountModal','transferModal'];
 if (e.key === 'Escape') {
 allModals.forEach(id => document.getElementById(id)?.classList.add('hidden'));
 return;
