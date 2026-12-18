@@ -4253,13 +4253,20 @@ return (typeof val === 'number' && isFinite(val) && val > 0) ? Number(val.toFixe
 } catch (e) { return NaN; }
 }
 function convertCurrency(amount, fromCurr, toCurr) {
-if (fromCurr === toCurr) return amount;
+const numAmt = Number(amount);
+if (!Number.isFinite(numAmt)) return 0;
+if (fromCurr === toCurr) return numAmt;
 if (state && state.hkdParityMode && ((fromCurr === 'HKD' && toCurr === 'MOP') || (fromCurr === 'MOP' && toCurr === 'HKD'))) {
-return amount;
+return numAmt;
 }
 const r = (state && state.rates) ? state.rates : RATES_TO_USD;
-const inUsd = amount / (r[fromCurr] || RATES_TO_USD[fromCurr]);
-return inUsd * (r[toCurr] || RATES_TO_USD[toCurr]);
+const rawFrom = Number((r && r[fromCurr]) || RATES_TO_USD[fromCurr]);
+const rawTo = Number((r && r[toCurr]) || RATES_TO_USD[toCurr]);
+const fromRate = (Number.isFinite(rawFrom) && rawFrom > 0) ? rawFrom : 1;
+const toRate = (Number.isFinite(rawTo) && rawTo > 0) ? rawTo : 1;
+const inUsd = numAmt / fromRate;
+const res = inUsd * toRate;
+return Number.isFinite(res) ? res : 0;
 }
 function convertTxAmount(tx, toCurr) {
 if (!tx) return 0;
@@ -4867,12 +4874,16 @@ function computeRetire48Blueprint() {
   const [eY, eM] = endYm.split('-').map(Number);
   const totalMonths = Math.max(1, (eY - sY) * 12 + (eM - sM) + 1);
   const birthYear = parseInt(bp.birthYear, 10) || 1996;
-  const schgCagr = Math.min(18, Math.max(0, Number(bp.schgCagr ?? 10)));
+  const schgCagrRaw = Number(bp.schgCagr ?? 10);
+  const schgCagr = Math.min(18, Math.max(0, Number.isFinite(schgCagrRaw) ? schgCagrRaw : 10));
   const monthlyRet = Math.pow(1 + schgCagr / 100, 1 / 12) - 1;
-  const cpfAnnualRate = Math.max(0, Number(bp.cpfAnnualRate ?? 3.5));
+  const cpfAnnualRaw = Number(bp.cpfAnnualRate ?? 3.5);
+  const cpfAnnualRate = Math.max(0, Number.isFinite(cpfAnnualRaw) ? cpfAnnualRaw : 3.5);
   const cpfMonthlyRet = Math.pow(1 + cpfAnnualRate / 100, 1 / 12) - 1;
-  const flexBuffer = bp.mode === 'allin' ? 0 : Math.max(0, Number(bp.flexBufferMop ?? 784));
-  const extraRatio = bp.mode === 'allin' ? 1 : Math.min(1, Math.max(0, Number(bp.extraInvestRatio ?? 0.8)));
+  const flexRaw = Number(bp.flexBufferMop ?? 784);
+  const flexBuffer = bp.mode === 'allin' ? 0 : Math.max(0, Number.isFinite(flexRaw) ? flexRaw : 784);
+  const extraRaw = Number(bp.extraInvestRatio ?? 0.8);
+  const extraRatio = bp.mode === 'allin' ? 1 : Math.min(1, Math.max(0, Number.isFinite(extraRaw) ? extraRaw : 0.8));
 
   const openingMop = getCurrentUsSchgHoldingsMop();
   const cpfInitMop = Math.max(0, Number(getMacauCpfData().totalMop) || 0);
@@ -4880,9 +4891,11 @@ function computeRetire48Blueprint() {
   let principal = openingMop;
   let cpfBal = cpfInitMop;
 
-  const qqqiWeight = Math.min(100, Math.max(0, Number(bp.qqqiWeightPct ?? 60))) / 100;
+  const qqqiWeightRaw = Number(bp.qqqiWeightPct ?? 60);
+  const qqqiWeight = Math.min(100, Math.max(0, Number.isFinite(qqqiWeightRaw) ? qqqiWeightRaw : 60)) / 100;
   const schgWeight = 1 - qqqiWeight;
-  const qqqiGrossYield = Math.max(0, Number(bp.qqqiGrossYieldPct ?? 14)) / 100;
+  const qqqiYieldRaw = Number(bp.qqqiGrossYieldPct ?? 14);
+  const qqqiGrossYield = Math.max(0, Number.isFinite(qqqiYieldRaw) ? qqqiYieldRaw : 14) / 100;
   const effectiveQqqiYield = qqqiGrossYield * (bp.usWithholding30 !== false ? 0.70 : 1.0);
   const schgSell4 = !!bp.schgSell4Pct;
 
@@ -4910,10 +4923,14 @@ function computeRetire48Blueprint() {
   const nowRef = new Date();
   const nowMonthsIdx = nowRef.getFullYear() * 12 + nowRef.getMonth();
   const discountByYm = (val, ymStr) => {
-    if (!realMode) return Math.round(val);
+    const safeVal = Number.isFinite(Number(val)) ? Number(val) : 0;
+    if (!realMode) return Math.round(safeVal);
     const [yy, mm] = String(ymStr || startYm).split('-').map(Number);
-    const elapsedYrs = Math.max(0, ((yy * 12 + ((mm || 1) - 1)) - nowMonthsIdx) / 12);
-    return Math.round(val / Math.pow(1 + inflRate, elapsedYrs));
+    const safeY = Number.isFinite(yy) ? yy : sY;
+    const safeM = Number.isFinite(mm) && mm >= 1 && mm <= 12 ? mm : 1;
+    const elapsedYrs = Math.max(0, ((safeY * 12 + (safeM - 1)) - nowMonthsIdx) / 12);
+    const disc = safeVal / Math.pow(1 + inflRate, elapsedYrs);
+    return Number.isFinite(disc) ? Math.round(disc) : Math.round(safeVal);
   };
   const calcAgeHalf = (yr, mo) => Math.round(((yr - birthYear) + (mo - 12) / 12) * 2) / 2;
   const startAge = calcAgeHalf(sY, sM);
@@ -5240,34 +5257,37 @@ const def = [
 return (Array.isArray(state.customQuickPresets) && state.customQuickPresets.length === 4) ? state.customQuickPresets : def;
 }
 function getTotals() {
-const base = state.baseCurrency;
+const base = (state && state.baseCurrency) || 'MOP';
 let cashTotal = 0;
 let overdraftDebt = 0;
-(state.accounts || []).forEach(acc => {
-  const val = convertCurrency(acc.balance, acc.currency, base);
+(Array.isArray(state?.accounts) ? state.accounts : []).forEach(acc => {
+  if (!acc) return;
+  const val = convertCurrency(acc.balance, acc.currency || base, base);
   if (val >= 0) cashTotal += val;
   else overdraftDebt += Math.abs(val);
 });
 cashTotal = Number(cashTotal.toFixed(2));
 overdraftDebt = Number(overdraftDebt.toFixed(2));
-const portfolioTotal = state.holdings.reduce((sum, h) => sum + convertCurrency(h.value, h.currency, base), 0);
-const portfolioCost = state.holdings.reduce((sum, h) => sum + convertCurrency(h.cost, h.currency, base), 0);
+const holds = Array.isArray(state?.holdings) ? state.holdings : [];
+const portfolioTotal = holds.reduce((sum, h) => sum + (h ? convertCurrency(h.value, h.currency || base, base) : 0), 0);
+const portfolioCost = holds.reduce((sum, h) => sum + (h ? convertCurrency(h.cost, h.currency || base, base) : 0), 0);
 const cpfInfo = getMacauCpfData();
 const cpfTotal = cpfInfo.includeInNetWorth ? convertCurrency(cpfInfo.totalMop, 'MOP', base) : 0;
 const totalAssets = Number(Math.max(0, cashTotal + portfolioTotal + cpfTotal).toFixed(2));
-const cardDebtTotal = (state.creditCards || []).reduce((sum, cc) => sum + convertCurrency(cc.used, cc.currency, base), 0);
-const customDebtTotal = (state.liabilities || []).reduce((sum, lb) => sum + convertCurrency(lb.amount, lb.currency, base), 0);
+const cardDebtTotal = (Array.isArray(state?.creditCards) ? state.creditCards : []).reduce((sum, cc) => sum + (cc ? Math.max(0, convertCurrency(cc.used, cc.currency || base, base)) : 0), 0);
+const customDebtTotal = (Array.isArray(state?.liabilities) ? state.liabilities : []).reduce((sum, lb) => sum + (lb ? Math.max(0, convertCurrency(lb.amount, lb.currency || base, base)) : 0), 0);
 const totalLiabilities = Number(Math.max(0, cardDebtTotal + customDebtTotal + overdraftDebt).toFixed(2));
 const netWorth = Number((totalAssets - totalLiabilities).toFixed(2));
 const portfolioPnL = portfolioTotal - portfolioCost;
-const currentMonthTx = state.transactions.filter(t => (t.date || '').startsWith(getActiveMonthKey()));
+const txList = Array.isArray(state?.transactions) ? state.transactions : [];
+const currentMonthTx = txList.filter(t => t && (t.date || '').startsWith(getActiveMonthKey()));
 const monthExpense = currentMonthTx
 .filter(t => t.type === 'expense')
 .reduce((sum, t) => sum + convertTxAmount(t, base), 0);
 const monthIncome = currentMonthTx
 .filter(t => t.type === 'income')
 .reduce((sum, t) => sum + convertTxAmount(t, base), 0);
-const budgetLimit = convertCurrency(state.monthlyBudgetMOP, 'MOP', base);
+const budgetLimit = convertCurrency(Number(state?.monthlyBudgetMOP) || 0, 'MOP', base);
 return { cashTotal, overdraftDebt, portfolioTotal, portfolioCost, portfolioPnL, totalAssets, totalLiabilities, netWorth, monthExpense, monthIncome, budgetLimit };
 }
 function getBespokeCatIcon(cat, type) {
@@ -6638,6 +6658,55 @@ return `<svg class="w-12 h-14 shrink-0" viewBox="0 0 48 56" fill="none">
 <rect x="8" y="10" width="32" height="36" rx="10" fill="#fff5fa" stroke="#f9a8d4" stroke-width="2"/>
 <g clip-path="url(#jarClip_${idSuffix})">
   <rect x="6" y="${yPos}" width="36" height="${fillH + 4}" fill="url(#jarGrad_${idSuffix})" opacity="0.88"/>
+  <path d="M6 ${yPos} Q 15 ${yPos - 3} 24 ${yPos} T 42 ${yPos} L 42 ${yPos + 6} L 6 ${yPos + 6} Z" fill="#fce7f3" opacity="0.55"/>
+</g>
+<text x="24" y="33" text-anchor="middle" font-size="10" font-weight="800" fill="${p >= 55 ? '#ffffff' : '#be185d'}">${Math.round(Number(pct) || 0)}%</text>
+</svg>`;
+}
+function renderGoals(container, prefixHtml = '') {
+const base = (state && state.baseCurrency) || 'MOP';
+const goalsList = Array.isArray(state?.goals) ? state.goals : [];
+const totalSavedBase = goalsList.reduce((s, g) => s + (g ? convertCurrency(g.current, g.currency || base, base) : 0), 0);
+const totalTargetBase = goalsList.reduce((s, g) => s + (g ? convertCurrency(g.target || 0, g.currency || base, base) : 0), 0);
+const overallPct = totalTargetBase > 0 ? Math.min(100, Math.max(0, Math.round((totalSavedBase / totalTargetBase) * 100))) : 0;
+const wishlistSavedBase = convertCurrency(Number(state?.savedFromWishlistMOP) || 0, 'MOP', base);
+const ringR = 26, ringC = 2 * Math.PI * ringR;
+const ringOff = ringC * (1 - Math.max(0.04, overallPct / 100));
+
+const goalsHtml = goalsList.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${goalsList.map((g, idx) => {
+const gCur = Number(g.current) || 0;
+const gTar = Number(g.target) || 0;
+const gCurrCode = g.currency || base;
+const pct = gTar > 0 ? Math.min(100, Math.max(0, Math.round((gCur / gTar) * 100))) : 0;
+return `
+<div class="bg-white/95 rounded-[22px] border border-pink-100/90 p-3.5 card-soft flex flex-col justify-between gap-2.5">
+<div class="flex items-center gap-3">
+${getSavingsJarSvg(pct, (g.id || 'goal') + '_' + idx)}
+<div class="min-w-0 flex-1">
+<div class="text-xs font-extrabold text-slate-900 truncate">${g.title || '儲蓄目標'}</div>
+<div class="text-[11px] text-slate-500 tabular-nums mt-0.5">
+<span class="font-extrabold text-pink-600">${formatMoney(gCur, gCurrCode)}</span>
+<span class="text-[10px]"> / ${formatMoney(gTar, gCurrCode)}</span>
+</div>
+<div class="text-[10px] text-slate-400 mt-0.5 truncate">
+${gCur >= gTar ? '🎉 存錢罐滿了！恭喜達標' : `還差 ${formatMoney(Math.max(0, gTar - gCur), gCurrCode)}`}
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between gap-1.5 pt-1 border-t border-pink-50">
+<button type="button" data-edit-goal="${g.id}" class="tap-scale px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">編輯</button>
+<button type="button" data-deposit-goal="${g.id}" class="tap-scale px-3 py-1 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white text-[10px] font-bold shadow-xs transition">+ 投幣 1,000 ${gCurrCode}</button>
+</div>
+</div>
+`;
+}).join('')}</div>` : `
+<div class="text-center py-7 px-4 bg-white/95 rounded-[22px] border border-pink-100/90 card-soft space-y-3">
+<img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" />
+<div class="space-y-1">
+<div class="text-xs font-extrabold text-slate-800">${getMascotName()}心願星願瓶還是空的 ✨</div>
+<div class="text-[11px] text-slate-400">點下方範本立刻放一個專屬存錢罐，看著水位慢慢滿起來</div>
+</div>
+<div class="flex flex-wrap justify-center gap-1.5 pt-0.5">
 <button type="button" data-quick-goal-title="🛡️ 緊急預備金" data-quick-goal-target="30000" class="tap-scale px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition">+ 緊急預備金 MOP$30,000</button>
 <button type="button" data-quick-goal-title="✈️ 日本旅遊基金" data-quick-goal-target="15000" class="tap-scale px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 text-[11px] font-bold transition">+ 旅遊基金 MOP$15,000</button>
 </div>
@@ -6854,16 +6923,18 @@ function buildAiStockCardsHtml(ranked, starredSet, rawQ, base) {
 }
 function renderPortfolio(container) {
 const { portfolioTotal, portfolioCost, totalLiabilities } = getTotals();
-const base = state.baseCurrency;
+const base = (state && state.baseCurrency) || 'MOP';
+const holdings = Array.isArray(state?.holdings) ? state.holdings : [];
 const isDarkP = !!(state.theme && state.theme.darkMode);
 const gain = portfolioTotal - portfolioCost;
 const gainPct = portfolioCost > 0 ? ((gain / portfolioCost) * 100).toFixed(1) : '0.0';
-const healthMsg = state.holdings.length === 0
+const healthMsg = holdings.length === 0
 ? `尚未建立投資持倉，點下方「+ 新增」或到「AI 診斷」挑一檔核心 ETF 開始複利 ✨`
 : (gain >= 0
 ? `組合穩健獲利中 ✨（總報酬 +${gainPct}%，持續保持定期定額節奏）`
 : `短期市場微幅回檔（${gainPct}%），維持紀律定投可平滑成本`);
 if (state.portfolioSubTab === 'fire') state.portfolioSubTab = 'holdings';
+if (!['holdings', 'goals', 'ai'].includes(state.portfolioSubTab)) state.portfolioSubTab = 'holdings';
 const subTabsHtml = `
 <div class="v6-seg-bar mb-[14px] grid grid-cols-3 gap-1 bg-pink-50/90 p-1 rounded-2xl border border-pink-100">
 <button type="button" data-port-subtab="holdings" class="py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap ${state.portfolioSubTab === 'holdings' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-600'}">持倉</button>
@@ -6882,34 +6953,43 @@ return;
 }
 if (state.portfolioSubTab === 'holdings') {
 const sortBy = state.holdingsSort || 'value';
-const sortedHoldings = [...state.holdings].sort((a, b) => {
+const sortedHoldings = [...holdings].filter(Boolean).sort((a, b) => {
+const aVal = Number(a.value) || 0;
+const aCost = Number(a.cost) || 0;
+const bVal = Number(b.value) || 0;
+const bCost = Number(b.cost) || 0;
 if (sortBy === 'return') {
-const ra = a.cost > 0 ? (a.value - a.cost) / a.cost : 0;
-const rb = b.cost > 0 ? (b.value - b.cost) / b.cost : 0;
+const ra = aCost > 0 ? (aVal - aCost) / aCost : 0;
+const rb = bCost > 0 ? (bVal - bCost) / bCost : 0;
 return rb - ra;
 }
-return convertCurrency(b.value, b.currency, base) - convertCurrency(a.value, a.currency, base);
+return convertCurrency(bVal, b.currency || base, base) - convertCurrency(aVal, a.currency || base, base);
 });
 let estAnnualDivBase = 0;
 let maxHoldSym = '', maxHoldVal = 0;
-state.holdings.forEach(h => {
-const vb = convertCurrency(h.value, h.currency, base);
-if (vb > maxHoldVal) { maxHoldVal = vb; maxHoldSym = h.symbol; }
+holdings.forEach(h => {
+if (!h) return;
+const vb = convertCurrency(h.value, h.currency || base, base);
+if (vb > maxHoldVal) { maxHoldVal = vb; maxHoldSym = h.symbol || ''; }
 const matched = (state.marketStocks || []).find(m => m.symbol === h.symbol);
 const yPct = matched ? (Number(matched.divYield) || 0) : (h.assetClass && h.assetClass.includes('ETF') ? 1.8 : 1.0);
 estAnnualDivBase += vb * (yPct / 100);
 });
-const maxHoldPct = portfolioTotal > 0 ? Math.round((maxHoldVal / portfolioTotal) * 100) : 0;
+const maxHoldPct = portfolioTotal > 0 ? Math.min(100, Math.max(0, Math.round((maxHoldVal / portfolioTotal) * 100))) : 0;
 
 const holdingsHtml = sortedHoldings.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2.5">${sortedHoldings.map(h => {
-const valBase = convertCurrency(h.value, h.currency, base);
-const weightPct = portfolioTotal > 0 ? Math.round((valBase / portfolioTotal) * 100) : 0;
-const hGainAmt = h.value - h.cost;
-const hGainPct = h.cost > 0 ? ((hGainAmt / h.cost) * 100).toFixed(1) : '0.0';
+const hVal = Number(h.value) || 0;
+const hCost = Number(h.cost) || 0;
+const hCurr = h.currency || base;
+const valBase = convertCurrency(hVal, hCurr, base);
+const weightPct = portfolioTotal > 0 ? Math.min(100, Math.max(0, Math.round((valBase / portfolioTotal) * 100))) : 0;
+const hGainAmt = hVal - hCost;
+const hGainPct = hCost > 0 ? ((hGainAmt / hCost) * 100).toFixed(1) : '0.0';
 const positive = hGainAmt >= 0;
 const matchedQuote = (state.marketStocks || []).find(m => String(m.symbol || '').toUpperCase() === String(h.symbol || '').toUpperCase());
 const liveUnitPrice = Number(h.livePrice) || (matchedQuote && matchedQuote.isLiveQuote ? Number(matchedQuote.price) : 0);
-const liveDayPct = typeof h.dayChangePct === 'number' ? h.dayChangePct : (matchedQuote && matchedQuote.isLiveQuote && typeof matchedQuote.changePct === 'number' ? matchedQuote.changePct : null);
+const rawDayPct = typeof h.dayChangePct === 'number' ? h.dayChangePct : (matchedQuote && matchedQuote.isLiveQuote && typeof matchedQuote.changePct === 'number' ? matchedQuote.changePct : null);
+const liveDayPct = (rawDayPct !== null && Number.isFinite(rawDayPct)) ? rawDayPct : null;
 return `
 <div class="wealth-stock-card rounded-[22px] p-4 space-y-3">
 <div class="flex items-start justify-between gap-2">
@@ -6917,11 +6997,11 @@ return `
 ${getBespokeHoldingIcon(h)}
 <div class="min-w-0">
 <div class="flex items-center gap-1.5 flex-nowrap">
-<span class="text-sm font-black text-slate-900 tracking-tight truncate">${h.symbol}</span>
-<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white border border-pink-100 text-slate-500 font-bold whitespace-nowrap shrink-0">${h.assetClass}</span>
+<span class="text-sm font-black text-slate-900 tracking-tight truncate">${h.symbol || ''}</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white border border-pink-100 text-slate-500 font-bold whitespace-nowrap shrink-0">${h.assetClass || '投資'}</span>
 </div>
-<div class="text-[11px] text-slate-500 truncate mt-0.5">${h.name}</div>
-${liveUnitPrice > 0 ? `<div class="text-[10px] tabular-nums mt-0.5 flex items-center gap-1.5"><span class="text-slate-400">現價 ${formatMoney(liveUnitPrice, h.currency, true)}</span>${liveDayPct !== null ? `<span class="font-bold ${liveDayPct >= 0 ? 'text-emerald-600' : 'text-rose-500'}">今日 ${liveDayPct >= 0 ? '+' : ''}${liveDayPct.toFixed(2)}%</span>` : ''}</div>` : ''}
+<div class="text-[11px] text-slate-500 truncate mt-0.5">${h.name || h.symbol || ''}</div>
+${liveUnitPrice > 0 ? `<div class="text-[10px] tabular-nums mt-0.5 flex items-center gap-1.5"><span class="text-slate-400">現價 ${formatMoney(liveUnitPrice, hCurr, true)}</span>${liveDayPct !== null ? `<span class="font-bold ${liveDayPct >= 0 ? 'text-emerald-600' : 'text-rose-500'}">今日 ${liveDayPct >= 0 ? '+' : ''}${liveDayPct.toFixed(2)}%</span>` : ''}</div>` : ''}
 </div>
 </button>
 ${getMiniSparklineSvg(positive)}
@@ -6929,8 +7009,8 @@ ${getMiniSparklineSvg(positive)}
 
 <div class="flex items-end justify-between gap-2">
 <div>
-<div class="text-lg font-black text-slate-900 tabular-nums tracking-tight">${formatMoney(h.value, h.currency)}</div>
-${h.currency !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(valBase, base)}</div>` : ''}
+<div class="text-lg font-black text-slate-900 tabular-nums tracking-tight">${formatMoney(hVal, hCurr)}</div>
+${hCurr !== base ? `<div class="text-[10px] text-slate-400 tabular-nums">≈ ${formatMoney(valBase, base)}</div>` : ''}
 </div>
 <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tabular-nums ${positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">
 ${positive ? '▲ +' : '▼ '}${hGainPct}%
@@ -6953,7 +7033,7 @@ ${positive ? '▲ +' : '▼ '}${hGainPct}%
 `;
 }).join('')}</div>` : `<div class="py-8 text-center space-y-2.5"><img src="${getMascotAvatarUrl()}" alt="布可兔" class="w-14 h-14 rounded-full mx-auto object-cover ring-2 ring-pink-100 shadow-xs" /><div class="text-xs font-semibold text-slate-500">目前尚無持倉，點右上角「+ 新增」或到 AI 選股加入標的</div></div>`;
 
-const radarHtml = state.holdings.length ? `
+const radarHtml = holdings.length ? `
 <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] ${maxHoldPct >= 45 ? 'text-amber-700' : 'text-emerald-700'}">
 <span>${maxHoldPct >= 45 ? `⚠️ 集中度提醒：<b>${maxHoldSym}</b> 佔比 ${maxHoldPct}%，可適度分散至大盤 ETF` : `🛡️ 配置健康：最高單一標的 <b>${maxHoldSym}</b> 佔 ${maxHoldPct}%，分散度良好 ✨`}</span>
 </div>` : '';
@@ -6984,7 +7064,7 @@ ${subTabsHtml}
 <div class="rounded-[16px] bg-white/10 backdrop-blur border border-white/15 px-2.5 py-2">
 <div class="text-[10px] text-emerald-200/80">投入成本</div>
 <div class="text-xs font-extrabold tabular-nums mt-0.5 truncate text-white">${formatMoney(portfolioCost, base)}</div>
-<div class="text-[9px] text-emerald-200/70 mt-0.5">共 ${state.holdings.length} 檔標的</div>
+<div class="text-[9px] text-emerald-200/70 mt-0.5">共 ${holdings.length} 檔標的</div>
 </div>
 <div class="rounded-[16px] bg-white/10 backdrop-blur border border-white/15 px-2.5 py-2">
 <div class="text-[10px] text-emerald-200/80">預估年領息</div>
@@ -7009,11 +7089,11 @@ ${subTabsHtml}
 </div>
 </button>
 
-${state.holdings.length ? `
+${holdings.length ? `
 <div class="bg-white/95 rounded-[20px] border border-pink-100/80 p-4 card-soft">
 <div class="flex items-center justify-between mb-2">
 <h3 class="text-xs font-extrabold text-slate-800">資產配置比例（${base}）</h3>
-<span class="text-[10px] font-semibold text-slate-400">共 ${state.holdings.length} 檔標的</span>
+<span class="text-[10px] font-semibold text-slate-400">共 ${holdings.length} 檔標的</span>
 </div>
 <div class="relative h-44">
 <canvas id="allocationChart"></canvas>
@@ -7269,9 +7349,11 @@ ${(() => {
 })()}
 `;
 const alloc = {};
-state.holdings.forEach(h => {
-const val = convertCurrency(h.value, h.currency, base);
-alloc[h.assetClass] = (alloc[h.assetClass] || 0) + val;
+holdings.forEach(h => {
+if (!h) return;
+const val = convertCurrency(h.value, h.currency || base, base);
+const cls = h.assetClass || '其他';
+alloc[cls] = (alloc[cls] || 0) + val;
 });
 const allocCanvas = document.getElementById('allocationChart');
 if (allocCanvas && typeof Chart !== 'undefined') {
@@ -8594,11 +8676,12 @@ splitEl.innerHTML = `
 }
 const repaySel = document.getElementById('libRepayAccountSelect');
 if (repaySel) {
+const accs = Array.isArray(state?.accounts) ? state.accounts : [];
 const prevVal = repaySel.value;
-repaySel.innerHTML = state.accounts.map(a => `<option value="${a.id}" class="text-slate-900">${a.name} (${a.currency} · ${formatMoney(a.balance, a.currency)})</option>`).join('');
-if (prevVal && state.accounts.some(a => a.id === prevVal)) repaySel.value = prevVal;
+repaySel.innerHTML = accs.map(a => `<option value="${a.id}" class="text-slate-900">${a.name || '帳戶'} (${a.currency || base} · ${formatMoney(a.balance, a.currency || base)})</option>`).join('');
+if (prevVal && accs.some(a => a.id === prevVal)) repaySel.value = prevVal;
 else {
-const defAcc = state.accounts.find(a => a.currency === base) || state.accounts[0];
+const defAcc = accs.find(a => a.currency === base) || accs[0];
 if (defAcc) repaySel.value = defAcc.id;
 }
 }
@@ -8611,9 +8694,9 @@ const sharedPoolsHtml = effectivePools.map(pool => {
   const poolCards = (pool.cardIds || []).map(id => (state.creditCards || []).find(c => c.id === id)).filter(Boolean);
   if (poolCards.length < 2) return '';
   const sharedLimitMop = Math.max(1, Number(pool.sharedLimitMop) || 30000);
-  const poolUsedMop = Math.round(poolCards.reduce((s, c) => s + convertCurrency(Number(c.used) || 0, c.currency || 'MOP', 'MOP'), 0) * 100) / 100;
+  const poolUsedMop = Math.max(0, Math.round(poolCards.reduce((s, c) => s + Math.max(0, convertCurrency(Number(c.used) || 0, c.currency || 'MOP', 'MOP')), 0) * 100) / 100);
   const poolAvailMop = Math.max(0, Math.round((sharedLimitMop - poolUsedMop) * 100) / 100);
-  const poolUsagePct = Math.min(100, Math.round((poolUsedMop / sharedLimitMop) * 100));
+  const poolUsagePct = Math.max(0, Math.min(100, Math.round((poolUsedMop / sharedLimitMop) * 100)));
   const nearestDue = getNearestDueDayInfo(poolCards);
   const allDueDaysText = poolCards.map(c => `${c.dueDay || 5}日`).join(' / ');
   const subBarsHtml = poolCards.map(c => {
@@ -8621,9 +8704,9 @@ const sharedPoolsHtml = effectivePools.map(pool => {
     const subLim = subCfg && Number(subCfg.limit) > 0 ? Number(subCfg.limit) : 0;
     if (!subLim) return '';
     const subCurr = subCfg.currency || c.currency || 'CNY';
-    const subUsed = convertCurrency(Number(c.used) || 0, c.currency || 'MOP', subCurr);
+    const subUsed = Math.max(0, convertCurrency(Number(c.used) || 0, c.currency || 'MOP', subCurr));
     const subAvail = Math.max(0, Math.round((subLim - subUsed) * 100) / 100);
-    const subPct = Math.min(100, Math.round((subUsed / subLim) * 100));
+    const subPct = Math.max(0, Math.min(100, Math.round((subUsed / subLim) * 100)));
     return `
     <div class="space-y-1 pt-1">
       <div class="flex items-center justify-between gap-2 text-[10px] tabular-nums">
@@ -9222,7 +9305,25 @@ else if (state.activeTab === 'portfolio') renderPortfolio(body);
 else if (state.activeTab === 'settings') renderSettings(body);
 } catch (renderErr) {
 console.error('Buckme render error:', renderErr);
-body.innerHTML = `<div class="rounded-3xl bg-white/95 border border-rose-200 p-6 text-center space-y-2 mt-6"><div class="text-sm font-extrabold text-rose-600">畫面載入遇到小狀況</div><div class="text-xs text-slate-500">已自動保護你的帳本資料，點下方按鈕即可返回首頁</div><button type="button" onclick="state.activeTab='overview';renderApp();" class="mt-2 px-4 py-2 rounded-full bg-pink-500 text-white text-xs font-bold">返回首頁</button></div>`;
+const errMsg = String((renderErr && renderErr.message) || renderErr || 'Unknown error');
+const errStack3 = String((renderErr && renderErr.stack) || '').split('\n').slice(0, 3).join('\n');
+const errCopyText = errStack3 ? `${errMsg}\n${errStack3}` : errMsg;
+const escErrHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+window.__lastRenderErrText = errCopyText;
+body.innerHTML = `<div class="rounded-3xl bg-white/95 border border-rose-200 p-6 text-center space-y-2.5 mt-6">
+  <div class="text-sm font-extrabold text-rose-600">畫面載入遇到小狀況</div>
+  <div class="text-xs text-slate-500">已自動保護你的帳本資料，點下方按鈕即可返回首頁</div>
+  <button type="button" onclick="state.activeTab='overview';renderApp();" class="mt-2 px-4 py-2 rounded-full bg-pink-500 text-white text-xs font-bold">返回首頁</button>
+  <details class="mt-3 pt-2.5 border-t border-rose-100/80 text-left">
+    <summary class="cursor-pointer list-none text-[11px] font-semibold text-slate-400 hover:text-slate-600 text-center select-none">查看技術錯誤訊息 ▾</summary>
+    <div class="mt-2 rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
+      <pre class="text-[10px] leading-relaxed text-rose-700 font-mono whitespace-pre-wrap break-all max-h-36 overflow-y-auto">${escErrHtml(errCopyText)}</pre>
+      <div class="flex justify-end">
+        <button type="button" onclick="(function(){var t=window.__lastRenderErrText||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){if(typeof showToast==='function')showToast('已複製技術錯誤訊息');}).catch(function(){});}else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');if(typeof showToast==='function')showToast('已複製技術錯誤訊息');}catch(_){}document.body.removeChild(ta);}})()" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition">複製錯誤</button>
+      </div>
+    </div>
+  </details>
+</div>`;
 }
 attachScreenListeners();
 if (window.lucide) window.lucide.createIcons();
