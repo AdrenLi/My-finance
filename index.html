@@ -16,6 +16,30 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = { darkMode: 'class' };
+(function() {
+  try {
+    var pref = localStorage.getItem('buckme_theme_pref_v1');
+    if (!pref) {
+      var raw = localStorage.getItem('buckme_wealth_state_v1');
+      if (raw) {
+        var st = JSON.parse(raw);
+        if (st && st.theme) {
+          if (st.theme.appearanceMode) pref = st.theme.appearanceMode;
+          else if (st.theme.darkMode) pref = 'dark';
+        }
+      }
+    }
+    var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', !!isDark);
+    var bg = isDark ? '#13111C' : '#FAF7FA';
+    document.documentElement.style.backgroundColor = bg;
+    var meta = document.getElementById('dynamicThemeColor');
+    if (meta) meta.setAttribute('content', bg);
+  } catch (e) {}
+})();
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -52,27 +76,27 @@
 }
 body.dark-mode,
 .phone-dark {
-  /* 星月夜間：深邃夜空紫黑 + 星月液態玻璃 */
-  --bm-bg-canvas: linear-gradient(165deg, #090612 0%, #100b1e 52%, #160f29 100%);
-  --bm-surface-porcelain: linear-gradient(160deg, rgba(255, 255, 255, 0.062) 0%, rgba(255, 255, 255, 0.032) 100%);
-  --bm-surface-cream: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --bm-surface-soft: rgba(255, 255, 255, 0.055);
-  --bm-glass-bg: rgba(14, 10, 26, 0.8);
-  --bm-border-subtle: rgba(255, 255, 255, 0.105);
-  --bm-border-top-moon: rgba(255, 255, 255, 0.16);
+  /* 深色櫻花夜空：Sakura Night Glass (#13111C) */
+  --bm-bg-canvas: radial-gradient(circle at 18% 12%, rgba(244, 114, 182, 0.14) 0%, transparent 48%), radial-gradient(circle at 86% 24%, rgba(167, 139, 250, 0.12) 0%, transparent 46%), #13111C;
+  --bm-surface-porcelain: rgba(30, 27, 43, 0.75);
+  --bm-surface-cream: rgba(40, 36, 56, 0.70);
+  --bm-surface-soft: rgba(40, 36, 56, 0.70);
+  --bm-glass-bg: rgba(27, 24, 38, 0.85);
+  --bm-border-subtle: rgba(255, 255, 255, 0.10);
+  --bm-border-top-moon: rgba(255, 255, 255, 0.12);
   --bm-border-glow: rgba(244, 114, 182, 0.24);
   --bm-inner-rim: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --bm-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px -14px rgba(2, 1, 8, 0.8), 0 0 24px -14px rgba(236, 72, 153, 0.2);
-  --bm-shadow-elevated: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 22px 46px -14px rgba(2, 1, 8, 0.86), 0 0 30px -14px rgba(192, 132, 252, 0.28);
+  --bm-shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+  --bm-shadow-elevated: 0 18px 40px -10px rgba(0, 0, 0, 0.55), 0 0 28px -12px rgba(244, 114, 182, 0.22);
   --bm-accent-sakura: #f472b6;
-  --bm-accent-lavender: #c084fc;
-  --bm-accent-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --bm-text-primary: #f8fafc;
-  --bm-text-secondary: #d8c7f5;
-  --bm-text-muted: #988db9;
-  --bm-positive: #6ee7b7;
-  --bm-negative: #fda4af;
-  --bm-blur: 22px;
+  --bm-accent-lavender: #a78bfa;
+  --bm-accent-grad: linear-gradient(135deg, rgba(244, 114, 182, 0.22) 0%, rgba(167, 139, 250, 0.18) 100%);
+  --bm-text-primary: #F8F5FF;
+  --bm-text-secondary: #A89EC9;
+  --bm-text-muted: #A89EC9;
+  --bm-positive: #34D399;
+  --bm-negative: #FB7185;
+  --bm-blur: 24px;
 }
 html,
 body,
@@ -395,8 +419,10 @@ opacity: 0;
 pointer-events: none;
 }
 .phone-dark .app-bottomnav {
-background: rgba(34, 24, 54, 0.74) !important;
-border-color: rgba(244, 114, 182, 0.28) !important;
+background: rgba(27, 24, 38, 0.85) !important;
+backdrop-filter: blur(28px) !important;
+-webkit-backdrop-filter: blur(28px) !important;
+border-color: rgba(255, 255, 255, 0.12) !important;
 box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.48) !important;
 }
 .phone-dark header {
@@ -418,16 +444,11 @@ display: none;
 scrollbar-width: none;
 }
 .phone-dark {
-background-color: #090612 !important;
+background-color: #13111C !important;
 background-image:
-  radial-gradient(circle at 84% 10%, rgba(244, 114, 182, 0.06) 0%, transparent 36%),
-  radial-gradient(circle at 16% 24%, rgba(167, 139, 250, 0.06) 0%, transparent 40%),
-  radial-gradient(1.2px 1.2px at 22% 14%, rgba(255,255,255,0.45) 50%, transparent 100%),
-  radial-gradient(1.2px 1.2px at 78% 11%, rgba(253,230,138,0.45) 50%, transparent 100%),
-  radial-gradient(1px 1px at 48% 22%, rgba(255,255,255,0.35) 50%, transparent 100%),
-  radial-gradient(1.2px 1.2px at 88% 36%, rgba(253,230,138,0.35) 50%, transparent 100%),
-  linear-gradient(165deg, #090612 0%, #100b1e 52%, #160f29 100%) !important;
-color: #f8fafc !important;
+  radial-gradient(circle at 18% 12%, rgba(244, 114, 182, 0.14) 0%, transparent 48%),
+  radial-gradient(circle at 86% 24%, rgba(167, 139, 250, 0.12) 0%, transparent 46%) !important;
+color: #F8F5FF !important;
 border-color: rgba(255, 255, 255, 0.1) !important;
 }
 .phone-dark .bg-white,
@@ -1319,9 +1340,11 @@ body.dark-mode .wealth-stock-card,
   }
   body.dark-mode .app-bottomnav,
   .phone-dark .app-bottomnav {
-    background: linear-gradient(180deg, rgba(46, 25, 76, 0.82) 0%, rgba(22, 12, 42, 0.9) 100%) !important;
-    border: 1px solid rgba(216, 180, 254, 0.26) !important;
-    box-shadow: inset 0 1px 0 rgba(243, 232, 255, 0.3), inset 0 -1px 0 rgba(167, 139, 250, 0.14), 0 20px 44px -8px rgba(6, 2, 16, 0.82) !important;
+    background: rgba(27, 24, 38, 0.85) !important;
+    backdrop-filter: blur(28px) !important;
+    -webkit-backdrop-filter: blur(28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.55) !important;
   }
   body.dark-mode .app-bottomnav::before,
   .phone-dark .app-bottomnav::before {
@@ -2630,7 +2653,7 @@ body.dark-mode .hero-mascot-popover,
 <span>✨ Buckme 新版本已就緒，點擊立即更新</span>
 </button>
 </div>
-<div id="appToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] max-w-[calc(100vw-24px)] bg-slate-900/95 backdrop-blur-md border border-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap flex items-center gap-2.5">
+<div id="appToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] max-w-[calc(100vw-24px)] bg-[#1E1B2B]/90 dark:bg-[#1E1B2B]/95 backdrop-blur-xl border border-white/15 text-[#F8F5FF] text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap flex items-center gap-2.5">
 <span id="appToastText" class="truncate"></span>
 <button id="appToastUndoBtn" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white text-[10px] font-extrabold shrink-0 transition">復原</button>
 </div>
@@ -3879,15 +3902,60 @@ const s = Number.isFinite(Number(startHour)) ? Number(startHour) : 19;
 const e = Number.isFinite(Number(endHour)) ? Number(endHour) : 7;
 return s > e ? (h >= s || h < e) : (h >= s && h < e);
 }
+function getAppearanceMode() {
+  const m = state && state.theme && state.theme.appearanceMode;
+  if (m === 'light' || m === 'dark' || m === 'system') return m;
+  return (state && state.theme && state.theme.darkMode) ? 'dark' : 'light';
+}
+function resolveIsDarkFromMode(mode) {
+  if (mode === 'dark') return true;
+  if (mode === 'system') return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  return false;
+}
+function setAppearanceMode(mode, toastMsg) {
+  const validMode = (mode === 'dark' || mode === 'system') ? mode : 'light';
+  state.theme = state.theme || {};
+  state.theme.appearanceMode = validMode;
+  state.theme.autoNightMode = false;
+  state.theme.darkMode = resolveIsDarkFromMode(validMode);
+  try { localStorage.setItem('buckme_theme_pref_v1', validMode); } catch (e) {}
+  if (toastMsg) showToast(toastMsg);
+  renderApp();
+}
+if (!window.__bmSystemThemeBound && window.matchMedia) {
+  window.__bmSystemThemeBound = true;
+  try {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSysChange = () => {
+      if (typeof state !== 'undefined' && getAppearanceMode() === 'system') {
+        state.theme.darkMode = !!mq.matches;
+        renderApp();
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSysChange);
+    else if (mq.addListener) mq.addListener(onSysChange);
+  } catch (e) {}
+}
 function syncAutoNightMode(silent = true) {
-if (!state.theme || !state.theme.autoNightMode) return false;
+if (!state.theme) return false;
+const mode = getAppearanceMode();
+if (mode === 'system') {
+  const sysDark = resolveIsDarkFromMode('system');
+  if (!!state.theme.darkMode !== sysDark) {
+    state.theme.darkMode = sysDark;
+    if (!silent) renderApp();
+    return true;
+  }
+  return false;
+}
+if (!state.theme.autoNightMode) return false;
 const startH = Number(state.theme.nightStartHour ?? 19);
 const endH = Number(state.theme.nightEndHour ?? 7);
 const shouldBeDark = computeShouldBeNight(startH, endH);
 if (!!state.theme.darkMode !== shouldBeDark) {
 state.theme.darkMode = shouldBeDark;
 if (!silent) {
-showToast(shouldBeDark ? '🌙 已依時段自動切換星月夜間模式' : '☀️ 已依時段自動切換櫻花日間模式');
+showToast(shouldBeDark ? '🌙 已依時段自動切換深色櫻花夜空模式' : '☀️ 已依時段自動切換淺色櫻花粉模式');
 renderApp();
 }
 return true;
@@ -5439,7 +5507,7 @@ const homeTopHeaderHtml = `
         <button type="button" id="homeCompanionPillBtn" class="home-companion-pill tap-scale inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold leading-none max-w-full truncate transition">${companionText}</button>
       </div>
     </div>
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center gap-1.5 shrink-0">
       ${(() => {
         const bound = !!window.__fbCurrentUser;
         const label = bound ? '已同步' : '未同步';
@@ -5447,6 +5515,7 @@ const homeTopHeaderHtml = `
         return `<button type="button" id="heroCloudSyncBtn" title="${bound ? '點擊立即同步最新帳本' : '點擊設定雲端同步'}" class="home-sync-pill tap-scale h-8 inline-flex items-center gap-1.5 px-3 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap transition"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${label}</span></button>`;
       })()}
       <button type="button" id="heroPrivacyBtn" title="${isPrivacy ? '顯示金額' : '隱藏金額'}" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center transition">${isPrivacy ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>
+      <button type="button" id="heroThemeToggleBtn" title="${(state.theme && state.theme.darkMode) ? '切換淺色櫻花粉模式' : '切換深色櫻花夜空模式'}" aria-label="切換深淺色主題" class="home-header-chip tap-scale w-8 h-8 rounded-full flex items-center justify-center text-xs transition">${(state.theme && state.theme.darkMode) ? '☀️' : '🌙'}</button>
     </div>
   </div>
   <!-- On-demand Mascot Quote Popover Bubble (hidden by default) -->
@@ -7471,17 +7540,26 @@ labels: {
 boxWidth: 10,
 boxHeight: 10,
 usePointStyle: true,
-color: isDarkR48 ? '#f3e8ff' : '#475569',
+color: isDarkR48 ? '#F8F5FF' : '#475569',
 font: { size: 10.5, weight: '700' }
 }
 },
-tooltip: { enabled: false }
+tooltip: {
+enabled: true,
+backgroundColor: isDarkR48 ? 'rgba(30, 27, 43, 0.92)' : 'rgba(255, 255, 255, 0.96)',
+titleColor: isDarkR48 ? '#F8F5FF' : '#1E1B2E',
+bodyColor: isDarkR48 ? '#A89EC9' : '#475569',
+borderColor: isDarkR48 ? 'rgba(255, 255, 255, 0.12)' : 'rgba(236, 72, 153, 0.18)',
+borderWidth: 1,
+padding: 10,
+cornerRadius: 12
+}
 },
 scales: {
 x: {
 grid: { display: false },
 ticks: {
-color: isDarkR48 ? 'rgba(233, 213, 255, 0.72)' : '#64748b',
+color: isDarkR48 ? '#A89EC9' : '#64748b',
 font: { size: 10, weight: '700', family: "'Plus Jakarta Sans', sans-serif" },
 maxRotation: 0,
 autoSkip: true,
@@ -7489,9 +7567,10 @@ maxTicksLimit: 8
 }
 },
 y: {
-grid: { color: isDarkR48 ? 'rgba(255, 255, 255, 0.08)' : 'rgba(236, 72, 153, 0.08)' },
+border: { dash: [4, 4] },
+grid: { color: isDarkR48 ? 'rgba(255, 255, 255, 0.10)' : 'rgba(236, 72, 153, 0.08)' },
 ticks: {
-color: isDarkR48 ? 'rgba(233, 213, 255, 0.72)' : '#64748b',
+color: isDarkR48 ? '#A89EC9' : '#64748b',
 font: { size: 10, weight: '700', family: "'Plus Jakarta Sans', sans-serif" },
 callback: (v) => {
 const num = Number(v) || 0;
@@ -7554,16 +7633,26 @@ plugins: {
 legend: {
 position: 'top',
 align: 'end',
-labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: isDarkHist ? '#f3e8ff' : '#475569', font: { size: 10, weight: '700' } }
+labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: isDarkHist ? '#F8F5FF' : '#475569', font: { size: 10, weight: '700' } }
 },
-tooltip: { enabled: false }
+tooltip: {
+enabled: true,
+backgroundColor: isDarkHist ? 'rgba(30, 27, 43, 0.92)' : 'rgba(255, 255, 255, 0.96)',
+titleColor: isDarkHist ? '#F8F5FF' : '#1E1B2E',
+bodyColor: isDarkHist ? '#A89EC9' : '#475569',
+borderColor: isDarkHist ? 'rgba(255, 255, 255, 0.12)' : 'rgba(236, 72, 153, 0.18)',
+borderWidth: 1,
+padding: 8,
+cornerRadius: 10
+}
 },
 scales: {
-x: { grid: { display: false }, ticks: { color: isDarkHist ? 'rgba(233, 213, 255, 0.7)' : '#64748b', font: { size: 9.5, weight: '700' } } },
+x: { grid: { display: false }, ticks: { color: isDarkHist ? '#A89EC9' : '#64748b', font: { size: 9.5, weight: '700' } } },
 y: {
-grid: { color: isDarkHist ? 'rgba(255,255,255,0.08)' : 'rgba(236,72,153,0.08)' },
+border: { dash: [4, 4] },
+grid: { color: isDarkHist ? 'rgba(255, 255, 255, 0.10)' : 'rgba(236,72,153,0.08)' },
 ticks: {
-color: isDarkHist ? 'rgba(233, 213, 255, 0.7)' : '#64748b',
+color: isDarkHist ? '#A89EC9' : '#64748b',
 font: { size: 9.5, weight: '700' },
 callback: (v) => {
 const n = Number(v) || 0;
@@ -8223,16 +8312,19 @@ ${settingsSeg}
             <div class="flex items-center gap-3 min-w-0">
               <span class="bm-sys-icon w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isDarkSp ? 'text-purple-300' : 'text-purple-600'}"><i data-lucide="moon-star" class="w-4 h-4"></i></span>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold ${isDarkSp ? 'text-white' : 'text-[#2d1b2e]'}">外觀模式</div>
-                <div class="text-[10px] truncate ${isDarkSp ? 'text-slate-400' : 'text-slate-500'}">${state.theme?.autoNightMode ? `自動夜間 ${String(state.theme?.nightStartHour ?? 19).padStart(2, '0')}:00–${String(state.theme?.nightEndHour ?? 7).padStart(2, '0')}:00` : (state.theme?.darkMode ? '星月夜間模式' : '櫻花日間模式')}</div>
+                <div class="text-xs font-extrabold ${isDarkSp ? 'text-[#F8F5FF]' : 'text-[#2d1b2e]'}">外觀模式</div>
+                <div class="text-[10px] truncate ${isDarkSp ? 'text-[#A89EC9]' : 'text-slate-500'}">${getAppearanceMode() === 'system' ? '跟隨系統外觀設定' : (state.theme?.darkMode ? '深色櫻花夜空模式' : '淺色櫻花粉模式')}</div>
               </div>
             </div>
-            <div class="inline-flex items-center rounded-full p-0.5 shrink-0 ${isDarkSp ? 'bg-white/10 border border-white/15' : 'bg-pink-50/90 border border-pink-100'}">
-              ${[
-                ['day', '日間', !state.theme?.autoNightMode && !state.theme?.darkMode],
-                ['night', '夜間', !state.theme?.autoNightMode && !!state.theme?.darkMode],
-                ['auto', '自動', !!state.theme?.autoNightMode]
-              ].map(([mode, label, active]) => `<button type="button" data-appearance-mode="${mode}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition whitespace-nowrap ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : (isDarkSp ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-slate-800')}">${label}</button>`).join('')}
+            <div class="inline-flex items-center rounded-full p-0.5 shrink-0 ${isDarkSp ? 'bg-white/10 border border-white/10' : 'bg-pink-50/90 border border-pink-100'}">
+              ${(() => {
+                const curMode = getAppearanceMode();
+                return [
+                  ['light', '淺色', curMode === 'light'],
+                  ['dark', '深色', curMode === 'dark'],
+                  ['system', '跟隨系統', curMode === 'system']
+                ].map(([mode, label, active]) => `<button type="button" data-appearance-mode="${mode}" class="tap-scale px-2.5 py-1 rounded-full text-[10px] font-bold transition whitespace-nowrap ${active ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-xs' : (isDarkSp ? 'text-[#A89EC9] hover:text-[#F8F5FF]' : 'text-slate-500 hover:text-slate-800')}">${label}</button>`).join('');
+              })()}
             </div>
           </div>
           ${state.theme?.autoNightMode ? `
@@ -8479,18 +8571,22 @@ saveStateToStorage();
 destroyCharts();
 const phoneEl = document.querySelector('.phone-frame');
 if (phoneEl && state.theme) {
-const isDarkNow = !!state.theme.darkMode;
+const curPrefMode = getAppearanceMode();
+const isDarkNow = curPrefMode === 'system' ? resolveIsDarkFromMode('system') : !!state.theme.darkMode;
+state.theme.darkMode = isDarkNow;
+try { localStorage.setItem('buckme_theme_pref_v1', curPrefMode); } catch (e) {}
+document.documentElement.classList.toggle('dark', isDarkNow);
 phoneEl.classList.toggle('phone-dark', isDarkNow);
 document.body.classList.toggle('dark-mode', isDarkNow);
 document.documentElement.setAttribute('data-space-tone', 'sakura');
-const statusBg = isDarkNow ? '#0e0b1a' : '#FAF7FA';
+const statusBg = isDarkNow ? '#13111C' : '#FAF7FA';
 const metaTheme = document.getElementById('dynamicThemeColor');
 if (metaTheme) metaTheme.setAttribute('content', statusBg);
 document.documentElement.style.backgroundColor = statusBg;
 const mainWrap = document.querySelector('main');
-if (mainWrap) mainWrap.style.backgroundColor = isDarkNow ? '#0e0b1a' : '';
+if (mainWrap) mainWrap.style.backgroundColor = isDarkNow ? '#13111C' : '';
 document.body.style.background = isDarkNow
-  ? 'linear-gradient(165deg, #0a0812 0%, #0f0b1b 52%, #140f24 100%)'
+  ? 'radial-gradient(circle at 18% 12%, rgba(244, 114, 182, 0.14) 0%, transparent 48%), radial-gradient(circle at 86% 24%, rgba(167, 139, 250, 0.12) 0%, transparent 46%), #13111C'
   : 'linear-gradient(160deg, #fff5f9 0%, #fffafd 50%, #f9f5ff 100%)';
 try {
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
@@ -9310,16 +9406,16 @@ const errStack3 = String((renderErr && renderErr.stack) || '').split('\n').slice
 const errCopyText = errStack3 ? `${errMsg}\n${errStack3}` : errMsg;
 const escErrHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 window.__lastRenderErrText = errCopyText;
-body.innerHTML = `<div class="rounded-3xl bg-white/95 border border-rose-200 p-6 text-center space-y-2.5 mt-6">
-  <div class="text-sm font-extrabold text-rose-600">畫面載入遇到小狀況</div>
-  <div class="text-xs text-slate-500">已自動保護你的帳本資料，點下方按鈕即可返回首頁</div>
-  <button type="button" onclick="state.activeTab='overview';renderApp();" class="mt-2 px-4 py-2 rounded-full bg-pink-500 text-white text-xs font-bold">返回首頁</button>
-  <details class="mt-3 pt-2.5 border-t border-rose-100/80 text-left">
-    <summary class="cursor-pointer list-none text-[11px] font-semibold text-slate-400 hover:text-slate-600 text-center select-none">查看技術錯誤訊息 ▾</summary>
-    <div class="mt-2 rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
-      <pre class="text-[10px] leading-relaxed text-rose-700 font-mono whitespace-pre-wrap break-all max-h-36 overflow-y-auto">${escErrHtml(errCopyText)}</pre>
+body.innerHTML = `<div class="rounded-3xl bg-white/95 dark:bg-[#1E1B2B]/85 dark:backdrop-blur-xl border border-rose-200 dark:border-white/10 p-6 text-center space-y-2.5 mt-6">
+  <div class="text-sm font-extrabold text-rose-600 dark:text-[#FB7185]">畫面載入遇到小狀況</div>
+  <div class="text-xs text-slate-500 dark:text-[#A89EC9]">已自動保護你的帳本資料，點下方按鈕即可返回首頁</div>
+  <button type="button" onclick="state.activeTab='overview';renderApp();" class="mt-2 px-4 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-bold shadow-sm">返回首頁</button>
+  <details class="mt-3 pt-2.5 border-t border-rose-100/80 dark:border-white/10 text-left">
+    <summary class="cursor-pointer list-none text-[11px] font-semibold text-slate-400 dark:text-[#A89EC9] hover:text-slate-600 dark:hover:text-[#F8F5FF] text-center select-none">查看技術錯誤訊息 ▾</summary>
+    <div class="mt-2 rounded-2xl bg-slate-50 dark:bg-[#282438]/75 border border-slate-200/80 dark:border-white/10 p-3 space-y-2">
+      <pre class="text-[10px] leading-relaxed text-rose-700 dark:text-[#FB7185] font-mono whitespace-pre-wrap break-all max-h-36 overflow-y-auto">${escErrHtml(errCopyText)}</pre>
       <div class="flex justify-end">
-        <button type="button" onclick="(function(){var t=window.__lastRenderErrText||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){if(typeof showToast==='function')showToast('已複製技術錯誤訊息');}).catch(function(){});}else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');if(typeof showToast==='function')showToast('已複製技術錯誤訊息');}catch(_){}document.body.removeChild(ta);}})()" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition">複製錯誤</button>
+        <button type="button" onclick="(function(){var t=window.__lastRenderErrText||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){if(typeof showToast==='function')showToast('已複製技術錯誤訊息');}).catch(function(){});}else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');if(typeof showToast==='function')showToast('已複製技術錯誤訊息');}catch(_){}document.body.removeChild(ta);}})()" class="px-2.5 py-1 rounded-full bg-white dark:bg-[#1E1B2B] border border-slate-200 dark:border-white/15 text-[10px] font-bold text-slate-600 dark:text-[#F8F5FF] hover:bg-slate-100 dark:hover:bg-white/10 transition">複製錯誤</button>
       </div>
     </div>
   </details>
@@ -10166,24 +10262,20 @@ if (sTheme) sTheme.addEventListener('click', () => window.openThemeModalFromTab 
 document.querySelectorAll('[data-appearance-mode]').forEach(btn => {
 btn.addEventListener('click', () => {
 const mode = btn.dataset.appearanceMode;
-state.theme = state.theme || {};
-if (mode === 'day') {
-state.theme.autoNightMode = false;
-state.theme.darkMode = false;
-showToast('☀️ 已切換櫻花日間模式');
-} else if (mode === 'night') {
-state.theme.autoNightMode = false;
-state.theme.darkMode = true;
-showToast('🌙 已切換星月夜間模式');
-} else if (mode === 'auto') {
-state.theme.autoNightMode = true;
-if (state.theme.nightStartHour == null) state.theme.nightStartHour = 19;
-if (state.theme.nightEndHour == null) state.theme.nightEndHour = 7;
-state.theme.darkMode = computeShouldBeNight(state.theme.nightStartHour, state.theme.nightEndHour);
-showToast(`🕒 已開啟自動時段（${String(state.theme.nightStartHour).padStart(2,'0')}:00–${String(state.theme.nightEndHour).padStart(2,'0')}:00）`);
+triggerHaptic(10);
+if (mode === 'light' || mode === 'day') {
+  setAppearanceMode('light', '☀️ 已切換淺色櫻花粉模式');
+} else if (mode === 'dark' || mode === 'night') {
+  setAppearanceMode('dark', '🌙 已切換深色櫻花夜空模式');
+} else {
+  setAppearanceMode('system', '📱 已設定跟隨系統外觀');
 }
-renderApp();
 });
+});
+document.getElementById('heroThemeToggleBtn')?.addEventListener('click', () => {
+triggerHaptic(10);
+const nextDark = !(state.theme && state.theme.darkMode);
+setAppearanceMode(nextDark ? 'dark' : 'light', nextDark ? '🌙 已切換深色櫻花夜空模式' : '☀️ 已切換淺色櫻花粉模式');
 });
 document.querySelectorAll('[data-night-start-delta]').forEach(btn => {
 btn.addEventListener('click', () => {
