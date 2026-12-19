@@ -417,12 +417,12 @@ right: 14px;
 bottom: max(12px, env(safe-area-inset-bottom));
 z-index: 18;
 border-radius: var(--bm-radius-pill);
-background: rgba(255, 255, 255, 0.82);
-backdrop-filter: blur(18px) saturate(180%);
--webkit-backdrop-filter: blur(18px) saturate(180%);
-border: 1px solid #FFFFFF;
-box-shadow: 0 8px 24px rgba(236, 72, 153, 0.08), 0 2px 10px rgba(30, 27, 46, 0.05);
-padding: 6px 10px;
+background: var(--bm-glass-bg);
+backdrop-filter: blur(28px) saturate(195%);
+-webkit-backdrop-filter: blur(28px) saturate(195%);
+border: 1px solid rgba(255, 255, 255, 0.90);
+box-shadow: 0 10px 30px rgba(236, 72, 153, 0.14);
+padding: 5px 6px;
 will-change: transform, opacity;
 transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
@@ -431,12 +431,11 @@ transform: translateY(calc(100% + 32px));
 opacity: 0;
 pointer-events: none;
 }
+body.dark-mode .app-bottomnav,
 .phone-dark .app-bottomnav {
 background: rgba(27, 24, 38, 0.85) !important;
-backdrop-filter: blur(28px) !important;
--webkit-backdrop-filter: blur(28px) !important;
 border-color: rgba(255, 255, 255, 0.12) !important;
-box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.48) !important;
+box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.55) !important;
 }
 .phone-dark header {
 background-color: #1e293b !important;
@@ -5663,14 +5662,14 @@ ${homeTopHeaderHtml}
     <!-- Layer 5: Streamlined 3-Tile Summary Strip (Available Cash / Portfolio / Total Liabilities) -->
     <div class="grid grid-cols-3 gap-2.5 pt-2 border-t ${isDarkHome ? 'border-white/12' : 'border-pink-100/70'}">
       <button type="button" id="nwCashCardBtn" class="tap-scale min-w-0 min-h-[68px] flex flex-col justify-between text-left rounded-[20px] p-3 transition ${isDarkHome ? 'bg-[#282438]/70 hover:bg-[#282438]/90 border border-white/10' : 'bg-[#FAF7FA]/90 hover:bg-pink-50/50 border border-white/85 shadow-2xs'}">
-        <div class="flex items-center justify-between gap-1 text-[10px] font-bold ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">
+        <div class="flex items-center justify-between gap-1 text-[11px] font-bold ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">
           <span class="truncate">可用現金</span>
           <span class="tabular-nums shrink-0 ${isDarkHome ? 'text-[#34D399]' : 'text-[#10B981]'}">${cashRatioPct}%</span>
         </div>
         <div class="asset-tile-amount bm-amount-transition text-[14px] font-black tabular-nums tracking-tight truncate mt-1.5 ${isDarkHome ? 'text-[#F8F5FF]' : 'text-[#1E1B2E]'}">${formatMoneyRich(cashTotal, base)}</div>
       </button>
       <button type="button" id="nwStockCardBtn" class="tap-scale min-w-0 min-h-[68px] flex flex-col justify-between text-left rounded-[20px] p-3 transition ${isDarkHome ? 'bg-[#282438]/70 hover:bg-[#282438]/90 border border-white/10' : 'bg-[#FAF7FA]/90 hover:bg-pink-50/50 border border-white/85 shadow-2xs'}">
-        <div class="flex items-center justify-between gap-1 text-[10px] font-bold ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">
+        <div class="flex items-center justify-between gap-1 text-[11px] font-bold ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">
           <span class="truncate">投資持倉</span>
           ${(() => {
             const costBase = portfolioTotal - portfolioPnL;
@@ -5681,37 +5680,34 @@ ${homeTopHeaderHtml}
         <div class="asset-tile-amount bm-amount-transition text-[14px] font-black tabular-nums tracking-tight truncate mt-1.5 ${isDarkHome ? 'text-[#F8F5FF]' : 'text-[#1E1B2E]'}">${formatMoneyRich(portfolioTotal, base)}</div>
       </button>
       <button type="button" id="openLiabilityHeroBtn" class="tap-scale min-w-0 min-h-[68px] flex flex-col justify-between text-left rounded-[20px] p-3 transition ${isDarkHome ? 'bg-[#282438]/70 hover:bg-[#282438]/90 border border-white/10' : 'bg-[#FAF7FA]/90 hover:bg-pink-50/50 border border-white/85 shadow-2xs'}">
-        <div class="flex items-center justify-between gap-1 text-[10px] font-bold ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">
+        <div class="flex items-center justify-between gap-1 text-[11px] font-bold ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">
           <span class="truncate">總負債</span>
           <span class="tabular-nums shrink-0 ${totalLiabilities > 0 ? (isDarkHome ? 'text-[#FB7185]' : 'text-[#F43F5E]') : (isDarkHome ? 'text-[#34D399]' : 'text-[#10B981]')}">${totalLiabilities > 0 ? `${debtRatioPct}%` : '零負債'}</span>
         </div>
         <div class="asset-tile-amount bm-amount-transition text-[14px] font-black tabular-nums tracking-tight truncate mt-1.5 ${totalLiabilities > 0 ? (isDarkHome ? 'text-[#FB7185]' : 'text-[#F43F5E]') : (isDarkHome ? 'text-[#34D399]' : 'text-[#10B981]')}">${totalLiabilities > 0 ? '-' : ''}${formatMoneyRich(totalLiabilities, base)}</div>
       </button>
     </div>
+
+    ${showDebtClearBar ? `
+    <!-- Layer 6: Integrated Debt Clear Progress Bar inside Hero Card -->
+    <button type="button" id="debtClearProgressBtn" class="tap-scale w-full text-left pt-2.5 mt-1 border-t space-y-2 transition ${isDarkHome ? 'border-white/10' : 'border-pink-100/70'}">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold ${isDarkHome ? 'text-[#F8F5FF]' : 'text-[#1E1B2E]'}">🎯 清債破關進度</span>
+        <span class="text-[11px] font-bold tabular-nums shrink-0 ${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">剩餘 ${formatMoney(totalLiabilities, base)} ›</span>
+      </div>
+      <div class="relative h-[10px] rounded-full overflow-hidden ${isDarkHome ? 'bg-white/10' : 'bg-pink-100/80'}">
+        <div class="bm-debt-shimmer relative h-full rounded-full overflow-hidden bg-gradient-to-r from-pink-400 via-fuchsia-400 to-emerald-400 transition-all duration-500" style="width:${Math.max(4, debtClearPct)}%"></div>
+        <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/75" style="left:25%"></span>
+        <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/75" style="left:50%"></span>
+        <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/75" style="left:75%"></span>
+      </div>
+      <div class="flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
+        <span class="${isDarkHome ? 'text-pink-300' : 'text-pink-600'}">已還 ${debtClearPct}%</span>
+        <span class="${isDarkHome ? 'text-[#A89EC9]' : 'text-[#6B7280]'}">距 2027-06 無債起跑倒數 ${daysToDebtFree2706} 天</span>
+      </div>
+    </button>` : ''}
   </div>
 </div>
-
-${showDebtClearBar ? `
-<!-- Debt Clear Progress Bar (Positive Momentum during Pre-2027-06 Debt Payoff Phase) -->
-<button type="button" id="debtClearProgressBtn" class="bm-sys-card tap-scale w-full text-left rounded-[28px] px-5 py-4 space-y-2.5 transition">
-  <div class="flex items-center justify-between gap-2">
-    <div class="flex items-center gap-1.5 min-w-0">
-      <span class="text-sm leading-none">🎯</span>
-      <span class="text-xs font-extrabold truncate ${isDarkHome ? 'text-[#F8F5FF]' : 'text-[#1E1B2E]'}">清債破關進度</span>
-    </div>
-    <span class="text-[10.5px] font-bold tabular-nums shrink-0 ${isDarkHome ? 'text-[#A89EC9]' : 'text-slate-500'}">剩餘 ${formatMoney(totalLiabilities, base)} ›</span>
-  </div>
-  <div class="relative h-[10px] rounded-full overflow-hidden ${isDarkHome ? 'bg-white/10' : 'bg-pink-100/80'}">
-    <div class="bm-debt-shimmer relative h-full rounded-full overflow-hidden bg-gradient-to-r from-pink-400 via-fuchsia-400 to-emerald-400 transition-all duration-500" style="width:${Math.max(4, debtClearPct)}%"></div>
-    <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/75" style="left:25%"></span>
-    <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/75" style="left:50%"></span>
-    <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/75" style="left:75%"></span>
-  </div>
-  <div class="flex items-center justify-between gap-2 text-[10px] font-bold tabular-nums">
-    <span class="${isDarkHome ? 'text-pink-300' : 'text-pink-600'}">已還 ${debtClearPct}%</span>
-    <span class="${isDarkHome ? 'text-[#A89EC9]' : 'text-slate-500'}">距 2027-06 無債起跑倒數 ${daysToDebtFree2706} 天</span>
-  </div>
-</button>` : ''}
 
 <!-- Block 3: Pure Single Quick-Log Capsule (Presets Reveal on Focus) -->
 <div>
@@ -5758,7 +5754,20 @@ ${showDebtClearBar ? `
   </div>
 
   <div class="pt-0.5 space-y-1">
-    ${(state.accounts || []).length ? (state.accounts || []).map(acc => {
+    ${(() => {
+      const allAccs = Array.isArray(state.accounts) ? state.accounts : [];
+      if (!allAccs.length) {
+        return `<div class="py-5 text-center text-xs ${state.theme?.darkMode ? 'text-[#A89EC9]' : 'text-slate-400'}">尚未新增帳戶，點右上角「+ 帳戶」開始建立 ✨</div>`;
+      }
+      const orderedAccs = [...allAccs].sort((a, b) => {
+        const aActive = Math.abs(Number(a.balance) || 0) > 0 ? 1 : 0;
+        const bActive = Math.abs(Number(b.balance) || 0) > 0 ? 1 : 0;
+        return bActive - aActive;
+      });
+      const canCollapse = orderedAccs.length > 4;
+      const expanded = !!window.__walletExpanded;
+      const visibleAccs = (canCollapse && !expanded) ? orderedAccs.slice(0, 4) : orderedAccs;
+      const rowsHtml = visibleAccs.map(acc => {
       const isDk = !!(state.theme && state.theme.darkMode);
       const eq = acc.currency !== base ? convertCurrency(acc.balance, acc.currency, base) : null;
       const isOverdraft = Number(acc.balance) < 0;
@@ -5789,24 +5798,30 @@ ${showDebtClearBar ? `
           </span>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-[13px] font-extrabold truncate ${isDk ? 'text-[#F8F5FF]' : 'text-slate-900'}">${acc.name}</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide ${isDk ? 'bg-white/10 text-purple-200/90 border border-white/10' : 'bg-pink-50/90 text-slate-600 border border-pink-100/80'}">${acc.currency}</span>
+              <span class="text-[14px] font-extrabold truncate ${isDk ? 'text-[#F8F5FF]' : 'text-slate-900'}">${acc.name}</span>
+              <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide ${isDk ? 'bg-white/10 text-purple-200/90 border border-white/10' : 'bg-pink-50/90 text-slate-600 border border-pink-100/80'}">${acc.currency}</span>
             </div>
-            ${(acc.bank || acc.last4) ? `<div class="text-[10px] truncate mt-0.5 ${isDk ? 'text-[#A89EC9]' : 'text-slate-400'}">${[acc.bank, acc.last4 ? `••${acc.last4}` : ''].filter(Boolean).join(' · ')}</div>` : ''}
+            ${(acc.bank || acc.last4) ? `<div class="text-[11px] truncate mt-0.5 ${isDk ? 'text-[#A89EC9]' : 'text-slate-400'}">${[acc.bank, acc.last4 ? `••${acc.last4}` : ''].filter(Boolean).join(' · ')}</div>` : ''}
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="text-right">
             <div class="flex items-center justify-end gap-1">
-              ${isOverdraft ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${isDk ? 'bg-rose-500/20 text-[#FB7185] border border-rose-400/25' : 'bg-rose-50 text-rose-600 border border-rose-200/70'}">透支</span>` : ''}
+              ${isOverdraft ? `<span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full ${isDk ? 'bg-rose-500/20 text-[#FB7185] border border-rose-400/25' : 'bg-rose-50 text-rose-600 border border-rose-200/70'}">透支</span>` : ''}
               <span class="text-[14px] font-black tabular-nums tracking-tight ${isOverdraft ? (isDk ? 'text-[#FB7185]' : 'text-[#F43F5E]') : (isDk ? 'text-[#F8F5FF]' : 'text-slate-900')}">${formatMoneyRich(acc.balance, acc.currency)}</span>
             </div>
-            ${eq !== null ? `<div class="text-[9px] tabular-nums ${isDk ? 'text-[#A89EC9]' : 'text-slate-400'}">≈ ${formatMoney(eq, base)}</div>` : ''}
+            ${eq !== null ? `<div class="text-[11px] tabular-nums ${isDk ? 'text-[#A89EC9]' : 'text-slate-400'}">≈ ${formatMoney(eq, base)}</div>` : ''}
           </div>
           <span class="text-sm font-bold leading-none ${isDk ? 'text-slate-500' : 'text-slate-300'}">›</span>
         </div>
       </button>`;
-    }).join('') : `<div class="py-5 text-center text-xs ${state.theme?.darkMode ? 'text-[#A89EC9]' : 'text-slate-400'}">尚未新增帳戶，點右上角「+ 帳戶」開始建立 ✨</div>`}
+      }).join('');
+      const expandBtnHtml = canCollapse ? `
+      <button type="button" id="toggleWalletExpandBtn" class="tap-scale w-full mt-1.5 py-2 rounded-full text-[11px] font-bold transition ${state.theme?.darkMode ? 'bg-white/5 hover:bg-white/10 text-[#A89EC9] border border-white/10' : 'bg-pink-50/70 hover:bg-pink-100/70 text-pink-700 border border-pink-100/80'}">
+        ${expanded ? '收合部分帳戶 ▴' : `展開全部帳戶（共 ${orderedAccs.length} 個）▾`}
+      </button>` : '';
+      return rowsHtml + expandBtnHtml;
+    })()}
   </div>
 </section>
 </div>
@@ -9780,6 +9795,11 @@ window.openAccountDetailModal && window.openAccountDetailModal(btn.dataset.openA
 });
 const addAccBtn = document.getElementById('openAddAccountModalBtn');
 if (addAccBtn) addAccBtn.addEventListener('click', () => window.openBankAccountModal && window.openBankAccountModal());
+document.getElementById('toggleWalletExpandBtn')?.addEventListener('click', () => {
+triggerHaptic(10);
+window.__walletExpanded = !window.__walletExpanded;
+renderApp();
+});
 document.querySelectorAll('[data-repeat-tx]').forEach(btn => {
 btn.addEventListener('click', () => {
 const orig = state.transactions.find(t => t.id === btn.dataset.repeatTx);
