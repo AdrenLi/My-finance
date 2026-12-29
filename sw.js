@@ -1,4 +1,4 @@
-const CACHE_NAME = 'buckme-app-v7.1';
+const CACHE_NAME = 'buckme-app-v7.2';
 const APP_SHELL_URLS = [
   './',
   './index.html',
