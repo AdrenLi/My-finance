@@ -28,6 +28,7 @@
 }
 body.dark-mode,
 .phone-dark {
+  color-scheme: dark;
   /* 深色櫻花夜空：Sakura Night Glass (#13111C) */
   --bm-bg-canvas: linear-gradient(180deg, #13111C 0%, #13111C 36px, rgba(19, 17, 28, 0) 96px), radial-gradient(circle at 18% 24%, rgba(244, 114, 182, 0.14) 0%, transparent 48%), radial-gradient(circle at 86% 30%, rgba(167, 139, 250, 0.12) 0%, transparent 46%), #13111C;
   --bm-surface-porcelain: rgba(30, 27, 43, 0.75);
@@ -1888,3 +1889,59 @@ body.dark-mode .hero-mascot-popover,
   color: #fce7f3 !important;
   box-shadow: 0 14px 32px -12px rgba(2, 1, 8, 0.85) !important;
 }
+
+/* === Buckme 7.1 全介面質感與微互動升級 === */
+.tap-scale {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+.tap-scale:active {
+  transform: scale(0.965);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(244, 114, 182, 0.72);
+  outline-offset: 2px;
+}
+
+/* 桌面端卡片微懸停質感（不影響手機捲動） */
+@media (hover: hover) {
+  .card-soft:hover,
+  .bm-sys-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--bm-shadow-elevated);
+  }
+}
+
+/* 夜間模式：彈窗內一般表單元件自動適配深色柔霧質感 */
+body.dark-mode .bm-sheet-panel input:not([type="checkbox"]):not([type="radio"]):not(.qa-hero-amount):not(.compact-pill-input),
+.phone-dark .bm-sheet-panel input:not([type="checkbox"]):not([type="radio"]):not(.qa-hero-amount):not(.compact-pill-input),
+body.dark-mode .bm-sheet-panel select:not(.qa-curr-select),
+.phone-dark .bm-sheet-panel select:not(.qa-curr-select),
+body.dark-mode .bm-sheet-panel textarea,
+.phone-dark .bm-sheet-panel textarea {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F8F5FF;
+}
+body.dark-mode .bm-sheet-panel input::placeholder,
+.phone-dark .bm-sheet-panel input::placeholder,
+body.dark-mode .bm-sheet-panel textarea::placeholder,
+.phone-dark .bm-sheet-panel textarea::placeholder {
+  color: rgba(216, 180, 254, 0.5);
+}
+
+/* 尊重系統「減少動態效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
