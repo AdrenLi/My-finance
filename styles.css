@@ -402,6 +402,18 @@ letter-spacing: -0.02em;
 .phone-frame {
 box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
+@media (max-width: 639px) {
+  .phone-frame {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
 .no-scrollbar::-webkit-scrollbar {
 display: none;
 }
