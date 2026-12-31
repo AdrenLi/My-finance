@@ -5986,8 +5986,24 @@ listEl.querySelectorAll('[data-payoff-lib]').forEach(btn => {
 btn.addEventListener('click', () => {
 const lb = state.liabilities.find(x => x.id === btn.dataset.payoffLib);
 if (!lb) return;
+const payAmt = Number(lb.amount || 0);
 const acc = getRepayAcc();
-if (acc) acc.balance -= convertCurrency(lb.amount, lb.currency, acc.currency);
+if (acc && payAmt > 0) acc.balance -= convertCurrency(payAmt, lb.currency, acc.currency);
+if (payAmt > 0) {
+  const now = new Date();
+  state.transactions.unshift({
+    id: 't_' + Date.now(),
+    type: 'expense',
+    amount: payAmt,
+    currency: lb.currency,
+    category: '居住帳單',
+    date: getLocalIsoDate(now),
+    time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+    note: `結清負債：${lb.name}`,
+    accountId: acc ? acc.id : '',
+    methodLabel: acc ? acc.name : ''
+  });
+}
 state.liabilities = state.liabilities.filter(x => x.id !== lb.id);
 renderLiabilityList();
 showToast(`已從 ${acc ? acc.name : '帳戶'} 結清「${lb.name}」`);
