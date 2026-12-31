@@ -5668,7 +5668,7 @@ function getNearestDueDayInfo(poolCards) {
 }
 function renderLiabilityList() {
 const base = state.baseCurrency || 'MOP';
-const { cashTotal, totalLiabilities } = getTotals();
+const { cashTotal, overdraftDebt, totalLiabilities } = getTotals();
 const cardDebt = (state.creditCards || []).reduce((s, c) => s + convertCurrency(c.used, c.currency, base), 0);
 const otherDebt = (state.liabilities || []).reduce((s, l) => s + convertCurrency(l.amount, l.currency, base), 0);
 const debtRatio = cashTotal > 0 ? Math.round((totalLiabilities / cashTotal) * 100) : (totalLiabilities > 0 ? 100 : 0);
@@ -5680,6 +5680,10 @@ badgeEl.textContent = totalLiabilities <= 0 ? '✨ 零負債超輕盈' : (debtRa
 }
 const splitEl = document.getElementById('libSplitRow');
 if (splitEl) {
+const hasOverdraft = overdraftDebt > 0;
+splitEl.className = hasOverdraft
+  ? 'grid grid-cols-3 gap-2 relative z-10 text-center'
+  : 'grid grid-cols-2 gap-2 relative z-10 text-center';
 splitEl.innerHTML = `
 <div class="rounded-2xl bg-white/15 backdrop-blur border border-white/15 py-1.5 px-2">
 <div class="text-[9px] text-white/80">信用卡應繳</div>
@@ -5688,7 +5692,11 @@ splitEl.innerHTML = `
 <div class="rounded-2xl bg-white/15 backdrop-blur border border-white/15 py-1.5 px-2">
 <div class="text-[9px] text-white/80">分期與貸款</div>
 <div class="text-xs font-extrabold tabular-nums">${formatMoney(otherDebt, base)}</div>
-</div>`;
+</div>` + (hasOverdraft ? `
+<div class="rounded-2xl bg-rose-500/25 backdrop-blur border border-rose-200/35 py-1.5 px-2">
+<div class="text-[9px] text-rose-100">帳戶透支</div>
+<div class="text-xs font-extrabold tabular-nums">${formatMoney(overdraftDebt, base)}</div>
+</div>` : '');
 }
 const repaySel = document.getElementById('libRepayAccountSelect');
 if (repaySel) {
