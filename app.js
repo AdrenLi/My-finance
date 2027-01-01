@@ -2438,6 +2438,7 @@ const heroModes = [
   {
     label: '實盤總淨資產',
     value: formatMoneyRich(netWorth, base),
+    isNegative: netWorth < 0,
     subHtml: `總資產 ${formatMoney(totalAssets, base)} <span class="opacity-45 mx-1.5">·</span> 負債 ${formatMoney(totalLiabilities, base)}`,
     showBudgetLink: budgetLimit <= 0,
     budgetLinkText: '設預算 →'
@@ -2445,6 +2446,7 @@ const heroModes = [
   {
     label: '今日可花額度',
     value: budgetLimit > 0 ? formatMoneyRich(dailySafe, base) : '未設預算',
+    isNegative: false,
     subHtml: budgetLimit > 0 ? `今日已花 ${formatMoney(todayExpense, base)} <span class="opacity-45 mx-1.5">·</span> 距結算 ${daysLeft} 天` : '設定月預算即可即時計算每日可花額度',
     showBudgetLink: true,
     budgetLinkText: budgetLimit > 0 ? '調預算 →' : '設預算 →'
@@ -2452,6 +2454,7 @@ const heroModes = [
   {
     label: '本月淨收支',
     value: formatMoneyRich(monthNet, base, false, true),
+    isNegative: monthNet < 0,
     subHtml: `收 +${formatMoney(monthIncome, base)} <span class="opacity-45 mx-1.5">·</span> 支 -${formatMoney(monthExpense, base)} <span class="opacity-45 mx-1.5">·</span> 儲蓄率 ${savingsRate}%`,
     showBudgetLink: false,
     budgetLinkText: ''
@@ -2504,7 +2507,7 @@ ${homeTopHeaderHtml}
     <!-- Layer 2: Fluid High-Contrast Tabular Amount -->
     <div>
       <button type="button" id="heroCycleViewBtn" title="點擊金額切換：總淨資產 / 今日額度 / 本月收支" class="tap-scale block w-full text-left px-0.5 py-0.5 focus:outline-none">
-        <span id="heroNetWorthValue" class="hero-amount-fluid bm-amount-transition block font-black tracking-tight tabular-nums truncate">${curHeroView.value}</span>
+        <span id="heroNetWorthValue" class="hero-amount-fluid bm-amount-transition ${curHeroView.isNegative ? 'is-negative' : ''} block font-black tracking-tight tabular-nums truncate">${curHeroView.value}</span>
       </button>
     </div>
 

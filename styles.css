@@ -969,9 +969,16 @@ body.dark-mode .home-companion-pill,
   line-height: 1.08;
   color: #1E1B2E;
 }
+.hero-aurora-card .hero-amount-fluid.is-negative {
+  color: #e11d48 !important;
+}
 body.dark-mode .hero-aurora-card .hero-amount-fluid,
 .phone-dark .hero-aurora-card .hero-amount-fluid {
   color: #ffffff !important;
+}
+body.dark-mode .hero-aurora-card .hero-amount-fluid.is-negative,
+.phone-dark .hero-aurora-card .hero-amount-fluid.is-negative {
+  color: #fb7185 !important;
 }
 .hero-aurora-card .hero-muted-copy {
   color: #6B7280;
